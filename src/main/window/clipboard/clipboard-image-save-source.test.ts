@@ -16,9 +16,8 @@ const decoded = vi.hoisted(() => ({
 }))
 
 const nativeClipboard = vi.hoisted(() => ({
-  read: vi.fn(async () => [
-    { types: ['image/png'], getType: async () => new Blob([new Uint8Array([2])]) }
-  ])
+  availableFormats: () => ['image/png'],
+  readBuffer: vi.fn((format: string) => Buffer.from(format === 'image/png' ? [2] : []))
 }))
 
 vi.mock('electron', () => ({
@@ -28,7 +27,7 @@ vi.mock('electron', () => ({
 
 afterEach(() => {
   decoded.createFromBuffer.mockClear()
-  nativeClipboard.read.mockClear()
+  nativeClipboard.readBuffer.mockClear()
 })
 
 function pngHeader(width: number, height: number): Uint8Array {
@@ -76,7 +75,7 @@ describe('saveRequestedClipboardImage', () => {
     await expect(
       saveRequestedClipboardImage({ eventImageBytes: new Uint8Array([1]) }, save)
     ).resolves.toBe('/saved/png-of-event-image')
-    expect(nativeClipboard.read).not.toHaveBeenCalled()
+    expect(nativeClipboard.readBuffer).not.toHaveBeenCalled()
   })
 
   it('reads the native clipboard when the paste event bytes hold no image', async () => {

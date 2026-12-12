@@ -21,10 +21,10 @@ export type StartedMacOSProviderSocket = {
   socketToken: string
 }
 
-// Darwin 22 is macOS 13; Orca.app's own 13.4 minimum already rules out 13.0-13.3.
-export function isMacOS13OrNewer(): boolean {
-  const darwinMajor = Number.parseInt(release().split('.')[0] ?? '', 10)
-  return Number.isFinite(darwinMajor) && darwinMajor >= 22
+// Computer Use requires macOS 13.4 (Darwin 22.5), even on older desktop builds.
+export function supportsMacOSComputerUse(): boolean {
+  const [major, minor] = release().split('.').map(Number)
+  return major > 22 || (major === 22 && minor >= 5)
 }
 
 // Suppress stale socket errors without retaining the client or crashing the process.

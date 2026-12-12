@@ -1,10 +1,10 @@
 import { resolveMacOSComputerUseExecutablePath } from './macos-native-provider-paths'
-import { isMacOS13OrNewer } from './macos-native-provider-transport'
+import { supportsMacOSComputerUse } from './macos-native-provider-transport'
 
 export function shouldUseMacOSNativeProvider(): boolean {
   return (
     process.platform === 'darwin' &&
-    isMacOS13OrNewer() &&
+    supportsMacOSComputerUse() &&
     resolveMacOSComputerUseExecutablePath() !== null
   )
 }

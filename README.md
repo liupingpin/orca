@@ -278,6 +278,18 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
 
 ### Desktop — macOS, Windows, Linux
 
+**Monterey source build (`mac-12.7.4` branch)** — The upstream DMG and Homebrew packages below require a newer macOS. On an Intel Mac running macOS 12.7.4, use Node 24, the pinned pnpm version and Apple Command Line Tools. Run these commands from the checkout:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:cli
+pnpm run build:electron-vite
+pnpm run build:native
+pnpm start
+```
+
+Run `pnpm start` again to reopen the local build. This branch pins Electron 43 (Chromium 150) for Monterey, so it does not receive newer Chromium security fixes. The native Computer Use helper requires macOS 13.4 and Swift 6 and is skipped on Monterey.
+
 - **[Download from orca.dev](https://orca.dev/download)**
 - Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
 

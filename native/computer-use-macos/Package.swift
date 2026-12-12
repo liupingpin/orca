@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "OrcaComputerUseMacOS",
     platforms: [
-        // Keep equal to MACOS_DEPLOYMENT_TARGET, the helper's LSMinimumSystemVersion (#20418).
+        // The helper's Info.plist uses this target independently of the desktop app.
         .macOS("13.4")
     ],
     products: [

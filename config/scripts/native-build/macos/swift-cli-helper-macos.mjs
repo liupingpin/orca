@@ -11,6 +11,12 @@ export function buildSwiftCliHelper({ nativeDir, executable, argv, minimumMacOSV
     return
   }
   const sourcePath = path.join(repoRoot, 'native', nativeDir, 'main.swift')
+  // Older Swift SDKs don't expose libproc functions through import Darwin.
+  const flags = []
+  if (nativeDir === 'process-footprint-macos' || nativeDir === 'socket-owner-macos') {
+    const sdk = execFileSync('xcrun', ['--sdk', 'macosx', '--show-sdk-path'], { encoding: 'utf8' })
+    flags.push('-import-objc-header', path.join(sdk.trim(), 'usr/include/libproc.h'))
+  }
   const outputPath =
     readArg(argv, '--output') ??
     path.join(repoRoot, 'native', nativeDir, '.build', 'release', executable)
@@ -23,7 +29,7 @@ export function buildSwiftCliHelper({ nativeDir, executable, argv, minimumMacOSV
       const output = path.join(workDir, `${executable}-${triple}`)
       execFileSync(
         'swiftc',
-        ['-O', sourcePath, '-target', `${triple}${minimumMacOSVersion}`, '-o', output],
+        ['-O', ...flags, sourcePath, '-target', `${triple}${minimumMacOSVersion}`, '-o', output],
         { stdio: 'inherit' }
       )
       return output

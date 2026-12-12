@@ -1,8 +1,4 @@
-import {
-  clipboardFormatSnapshot,
-  writeClipboardBuffer,
-  writeClipboardPng
-} from './clipboard-formats'
+import { clipboardFormatSnapshot, writeClipboardBuffer } from './clipboard-formats'
 import { app, clipboard, ipcMain, nativeImage } from 'electron'
 import type { IpcHandleRegistrar } from '../../ipc/lazy-ipc-handle-group'
 import { randomUUID } from 'node:crypto'
@@ -52,7 +48,6 @@ import { readClipboardImageSource } from './clipboard-image-source'
 import { readClipboardPlainText } from './clipboard-plain-text-read'
 import { buildClipboardImageThumbnail } from './clipboard-image-thumbnail'
 import { readClipboardNativeImage } from './clipboard-native-image'
-import { clipboardImagePngBytes } from './clipboard-image-png-encode'
 import {
   ClipboardPublisherBusyError,
   publishClipboardOperation,
@@ -147,7 +142,7 @@ export function registerClipboardHandlers(
     return assertClipboardTextWithinLimitWithYield(
       await readClipboardPlainText({
         ...clipboardFormatSnapshot(),
-        readText: () => clipboard.readText()
+        readText: async () => clipboard.readText()
       }),
       options
     )
@@ -162,7 +157,7 @@ export function registerClipboardHandlers(
   ipc.handle('clipboard:readSelectionText', async (event, options?: ReadClipboardTextOptions) => {
     assertTrustedClipboardSender(event)
     return assertClipboardTextWithinLimitWithYield(
-      process.platform === 'linux' ? await clipboard.selection.readText() : '',
+      process.platform === 'linux' ? clipboard.readText('selection') : '',
       options
     )
   })
@@ -269,7 +264,7 @@ export function registerClipboardHandlers(
     assertTrustedClipboardSender(event)
     const safeText = await assertClipboardTextWriteWithinLimitWithYield(text)
     if (process.platform === 'linux') {
-      await clipboard.selection.writeText(safeText)
+      clipboard.writeText(safeText, 'selection')
     }
   })
   ipc.handle('clipboard:writeImage', (event, dataUrl: string) => {
@@ -291,7 +286,7 @@ export function registerClipboardHandlers(
         throw new Error('Clipboard image could not be decoded')
       }
       assertClipboardImageDimensionsWithinLimit(image.getSize())
-      await writeClipboardPng(clipboardImagePngBytes(buffer, image))
+      clipboard.writeImage(image)
     })
   })
 }

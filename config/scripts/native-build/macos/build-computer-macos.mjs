@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { MACOS_DEPLOYMENT_TARGET } from '../posix/build-provider-exec.mjs'
+import { release } from 'node:os'
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../..')
 const packagePath = path.join(repoRoot, 'native', 'computer-use-macos')
@@ -24,23 +24,19 @@ if (process.platform !== 'darwin') {
   process.exit(0)
 }
 
-assertPackageMatchesDeploymentTarget()
+if (Number.parseInt(release(), 10) < 22 && process.env.ORCA_MAC_RELEASE !== '1') {
+  console.log('Skipping Computer Use on macOS 12 (requires macOS 13.4 and Swift 6).')
+  process.exit(0)
+}
+
+const manifest = readFileSync(path.join(packagePath, 'Package.swift'), 'utf8')
+const helperTarget = manifest.match(/\.macOS\("([0-9]+\.[0-9]+)"\)/)?.[1]
+if (!helperTarget) {
+  throw new Error('Missing macOS deployment target in Computer Use Package.swift')
+}
 buildUniversalBinary()
 chmodSync(binaryPath, 0o755)
 createHelperApp()
-
-// Why: the binary's minos comes from Package.swift and the plist floor from
-// MACOS_DEPLOYMENT_TARGET; if they drift, Launch Services rejects the helper (#20418).
-function assertPackageMatchesDeploymentTarget() {
-  const manifest = readFileSync(path.join(packagePath, 'Package.swift'), 'utf8')
-  const packageTarget = manifest.match(/\.macOS\("([^"]+)"\)/)?.[1]
-  if (packageTarget !== MACOS_DEPLOYMENT_TARGET) {
-    console.error(
-      `Package.swift platform .macOS(${packageTarget ?? '<unparsed>'}) must equal MACOS_DEPLOYMENT_TARGET (${MACOS_DEPLOYMENT_TARGET}).`
-    )
-    process.exit(1)
-  }
-}
 
 function buildUniversalBinary() {
   const builtBinaries = universalTriples.map((triple) => {
@@ -148,7 +144,7 @@ function infoPlist() {
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>LSMinimumSystemVersion</key>
-  <string>${MACOS_DEPLOYMENT_TARGET}</string>
+  <string>${helperTarget}</string>
   <key>LSUIElement</key>
   <true/>
   <key>NSAccessibilityUsageDescription</key>

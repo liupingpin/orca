@@ -37,13 +37,14 @@
 #include <sys/syscall.h>
 #endif
 #if defined(__APPLE__)
+#include <dlfcn.h>
 #include <libproc.h>
 #include <limits.h>
 #include <mach/mach.h>
 #include <sys/proc.h>
 #include <sys/sysctl.h>
-// Newer than the deployment target; where it is missing no detached tool is ever signalled.
-extern int proc_signal_with_audittoken(audit_token_t *audittoken, int sig) __attribute__((weak_import));
+// Monterey exports this function but older SDKs omit it from the link stubs.
+static int (*signal_with_token)(audit_token_t *, int);
 #endif
 
 enum { OWNER_FD = 3, GATE_FD = 4, STATUS_FD = 5, OUTCOME_FD = 6, INPUT_FD = 7 };
@@ -1185,8 +1186,8 @@ static int signal_member(struct proc_row *row, int signal_number, int *sent) {
         mach_port_deallocate(mach_task_self(), name);
     }
     int alive = same_identity(row);
-    if (alive && held && signal_number != 0 && proc_signal_with_audittoken != NULL) {
-        *sent = proc_signal_with_audittoken(&token, signal_number) == 0;
+    if (alive && held && signal_number != 0 && signal_with_token != NULL) {
+        *sent = signal_with_token(&token, signal_number) == 0;
     }
     return alive;
 #endif
@@ -1341,7 +1342,7 @@ static int sweep_once(struct watcher *w, int signal_number) {
         w->reaper_start = reaper_row.start;
     }
 #else
-    if (proc_signal_with_audittoken == NULL) {
+    if (signal_with_token == NULL) {
         return TREE_UNPROVABLE;
     }
 #endif
@@ -2105,6 +2106,7 @@ int main(int argc, char *argv[]) {
     if (argc == 3 && strcmp(argv[1], "--process-row") == 0) {
         return print_process_row(argv[2]);
     }
+    signal_with_token = dlsym(RTLD_DEFAULT, "proc_signal_with_audittoken");
 #endif
 #if defined(__linux__)
     if (argc >= 4 && strcmp(argv[1], "--exec-without-inherited-fds") == 0) {
