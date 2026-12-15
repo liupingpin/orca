@@ -62,6 +62,7 @@ export async function recordedDeliveryResult(
 
 export type DispatchMachine = Pick<
   ConnectorMachine,
+  | 'sharesOnly'
   | 'runTrigger'
   | 'webhookNotice'
   | 'turnAutomations'
@@ -105,7 +106,7 @@ export function dispatchDelivery(
   carriedBefore?: Promise<boolean>
 ): DispatchedDelivery | null {
   const parsed = ConnectorDelivery.safeParse(raw)
-  if (!parsed.success) {
+  if (!parsed.success || (machine.sharesOnly && !parsed.data.kind.startsWith('share_'))) {
     const id = ConnectorDeliveryId.safeParse(raw)
     return id.success ? refuse(id.data.deliveryId, { outcome: 'unsupported' }) : null
   }

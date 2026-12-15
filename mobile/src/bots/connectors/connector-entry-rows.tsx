@@ -3,7 +3,6 @@
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import { Fragment, type ReactNode } from 'react'
 import { Blocks } from 'lucide-react-native'
-import { botLinearWorkspaces, botMembersFrom, botSlackApps } from '../../../../src/shared/bot-types'
 import {
   botConnectorEntries,
   botToolAppSignsIn,
@@ -36,15 +35,8 @@ type PhoneSignIn = NonNullable<MobileComposio['connections']>['connections'][num
 export type PhoneConnectorEntry = BotConnectorEntry<PhoneSignIn, PhoneOwnTool>
 
 /** The services the bot's own record says it has, for the Settings row. */
-export function connectorNames(bot: PhoneBot, hasHooks: boolean, t: Translate): string[] {
-  return [
-    (botSlackApps(bot).length > 0 || botMembersFrom(bot.members, 'slack').length > 0) &&
-      BOT_CONNECTOR_NAMES.slack,
-    botLinearWorkspaces(bot).length > 0 && BOT_CONNECTOR_NAMES.linear,
-    bot.github !== null && BOT_CONNECTOR_NAMES.github,
-    bot.google === true && BOT_CONNECTOR_NAMES.google,
-    hasHooks && t('bots.webhooks.name', 'Webhooks')
-  ].filter((name): name is string => typeof name === 'string')
+export function connectorNames(bot: PhoneBot, _hasHooks: boolean, t: Translate): string[] {
+  return bot.larkApps?.length ? [t('bots.lark.service.feishu', 'Feishu')] : []
 }
 
 /** The orgs the bot answers in: installed where the host is linked, less the ones removed from it. */
@@ -95,34 +87,9 @@ export type PhoneConnectorSources = Pick<
 /** The shared list from the phone's reads; Connectors draws it, Needs you lists what needs the owner. */
 export function phoneConnectorEntries(input: PhoneConnectorSources): PhoneConnectorEntry[] {
   const { bot, t } = input
-  const linear = input.linear.status === 'ready' ? input.linear.value : null
-  return botConnectorEntries(bot, {
-    slack: (teamId) => {
-      const face = slackRowFace(input.slack, teamId, input.hostName, t)
-      return {
-        workspace: face.workspace,
-        needsOwner: face.next !== null && face.next !== 'retry',
-        updateNeeded: face.next === 'update'
-      }
-    },
-    linearNeedsOwner: (workspace) => linearStatus(linear, workspace.workspaceId, t) !== undefined,
-    github: {
-      installations: input.githubState?.account ? input.githubState.installations : [],
-      needsOwner: githubStatus(input.githubState, [], t) !== undefined
-    },
-    // Listed before Google is read, as the phone always has: its page says what's wrong.
-    google: { emails: input.googleEmails },
-    composio: {
-      key: input.composio.status?.key,
-      added: input.composio.status?.added === true,
-      unread: input.composio.unread,
-      connections: input.composio.connections?.connections ?? []
-    },
+  return botConnectorEntries<PhoneOwnTool, PhoneSignIn>(bot, {
     tools: input.tools ? { own: input.tools.own, problems: input.tools.problems ?? {} } : null,
     words: {
-      webhooks: t('bots.webhooks.name', 'Webhooks'),
-      viaComposio: t('bots.composio.viaComposio', 'via Composio'),
-      composioApps: t('bots.composio.toolName', 'Composio apps'),
       titleSeparator: t('bots.connector.titleSeparator', ' · ')
     }
   })
@@ -183,6 +150,16 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
   for (const entry of phoneConnectorEntries(input)) {
     const title = botConnectorTitleLine(entry.title, separator)
     switch (entry.kind) {
+      case 'lark':
+        rows.push(
+          <ListRow
+            key={entry.key}
+            title={title}
+            leading={<MobileConnectorLogo source="lark" size={ICON} />}
+            subtitle={t('feishu.manageDesktop', 'Manage in Orca on your computer')}
+          />
+        )
+        break
       case 'slack': {
         const face = entry.teamId
           ? slackRowFace(input.slack, entry.teamId, input.hostName, t)

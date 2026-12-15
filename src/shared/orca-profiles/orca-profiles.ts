@@ -43,6 +43,7 @@ export type OrcaCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' |
 export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'reconnect-required'
 
 export type OrcaProfileAuthStatus = {
+  provider?: 'feishu'
   activeProfileId: string
   configured: boolean
   state: OrcaProfileAuthState

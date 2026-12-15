@@ -108,7 +108,7 @@ vi.mock('../../connector-cloud/connector-host-install', async () => {
           return wire.fetch(input, init)
         }
       })
-      return { refreshLinearLogins: () => {} }
+      return { stop: () => {} }
     }
   }
 })

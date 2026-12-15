@@ -13,7 +13,7 @@ import {
 } from '../google/google-bot-accounts'
 
 export type BotConnectorService = {
-  source: ConnectorOfferSource
+  source: ConnectorOfferSource | 'lark'
   tool: string
   /** Who what the tool does shows as: the bot's owner, or the bot itself. */
   actsAs: 'owner' | 'bot'
@@ -219,7 +219,7 @@ export function botConnectorServices(
 }
 
 function serviceLines(service: BotConnectorService, botName: string): string[] {
-  const name = CONNECTOR_OFFER_NAMES[service.source]
+  const name = service.source === 'lark' ? 'Feishu' : CONNECTOR_OFFER_NAMES[service.source]
   const as = service.actsAs === 'owner' ? 'as your owner' : `as ${botName}`
   const state = service.connectionUnknown
     ? `Couldn’t check connection. ${service.gap ?? ''}`.trim()
@@ -232,7 +232,7 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
         ? (service.gap ?? '')
         : `${service.actsAs === 'bot' ? 'Not connected.' : 'Not signed in.'} ${service.gap ?? ''}`.trim()
   const wakes =
-    service.source === 'slack' || service.source === 'google'
+    service.source === 'lark' || service.source === 'slack' || service.source === 'google'
       ? null
       : service.wakes
         ? `  Connected: Orca wakes ${botName} on @mentions and watched events here.`
@@ -253,7 +253,7 @@ export function formatBotConnectors(view: BotConnectorsView): string {
   return [
     ...view.services.flatMap((service) => serviceLines(service, view.bot)),
     '',
-    `Where ${view.bot} is (refs for automations):`,
+    `Where ${view.bot} is:`,
     ...(places.length > 0 ? places : [view.workspacesNote ?? 'Nowhere yet.'])
   ].join('\n')
 }

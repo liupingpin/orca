@@ -1,3 +1,4 @@
+import type { FeishuAccount } from './feishu-account'
 import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
@@ -49,6 +50,7 @@ export type OrcaAccountLifecycleHooks = {
 }
 
 export type OrcaAccountServicePorts = {
+  feishu?: FeishuAccount
   /** Hosts without a browser (orcad) never start the loopback flow, so they pass a refusing opener. */
   openBrowser: (url: string) => Promise<void>
   userDataPath?: () => string
@@ -70,6 +72,7 @@ export type AccountBoundLinks = {
 
 /** One Orca account per host; Electron-free so desktop and orcad share it. */
 export class OrcaAccountService {
+  private readonly feishu?: FeishuAccount
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string
   private readonly hooks: OrcaAccountLifecycleHooks
@@ -77,6 +80,7 @@ export class OrcaAccountService {
   private readonly signOutListeners = new Set<() => void>()
 
   constructor(ports: OrcaAccountServicePorts) {
+    this.feishu = ports.feishu
     this.openBrowser = ports.openBrowser
     this.userDataPath = ports.userDataPath ?? getProfileUserDataPath
     this.hooks = ports.hooks ?? {}
@@ -96,7 +100,7 @@ export class OrcaAccountService {
   }
 
   getAuthStatus(): OrcaProfileAuthStatus {
-    return getCurrentOrcaProfileAuthStatus(this.userDataPath())
+    return this.feishu?.status() ?? getCurrentOrcaProfileAuthStatus(this.userDataPath())
   }
 
   /** What a sign-in's approval page shows before it moves this host to another account: the
@@ -112,11 +116,9 @@ export class OrcaAccountService {
   }
 
   async connect(): Promise<ConnectCurrentOrcaProfileResult> {
-    const result = await connectCurrentOrcaProfile(
-      this.userDataPath(),
-      this.openBrowser,
-      this.mayCommit
-    )
+    const result = this.feishu
+      ? await this.feishu.connect(this.openBrowser)
+      : await connectCurrentOrcaProfile(this.userDataPath(), this.openBrowser, this.mayCommit)
     if (result.status === 'connected') {
       this.hooks.onAuthMutation?.()
       this.hooks.onSignedIn?.()
@@ -133,6 +135,9 @@ export class OrcaAccountService {
       'signal' | 'requireSealedStorage' | 'expectedLinkEpoch'
     > = {}
   ): Promise<ConnectCurrentOrcaProfileResult> {
+    if (this.feishu) {
+      return { status: 'unconfigured', auth: this.getAuthStatus() }
+    }
     const result = await signInCurrentOrcaProfileWithCode(this.userDataPath(), config, code, {
       ...guards,
       mayCommit: this.mayCommit
@@ -149,6 +154,9 @@ export class OrcaAccountService {
     args: CreateCloudLinkedOrcaProfileArgs,
     onCreated?: (profileId: string) => void
   ): Promise<CreateCloudLinkedOrcaProfileResult> {
+    if (this.feishu) {
+      return { status: 'unconfigured', auth: this.getAuthStatus() }
+    }
     const result = await createCloudLinkedOrcaProfile(this.userDataPath(), args)
     if (result.status === 'created') {
       onCreated?.(result.profile.id)
@@ -173,7 +181,9 @@ export class OrcaAccountService {
     notifyUnchanged?: boolean
   }): Promise<RefreshCurrentOrcaProfileAuthResult> {
     const previous = options?.notifyUnchanged === false ? this.getAuthStatus() : undefined
-    const result = await refreshCurrentOrcaProfileAuth(this.userDataPath())
+    const result = this.feishu
+      ? await this.feishu.refresh()
+      : await refreshCurrentOrcaProfileAuth(this.userDataPath())
     const statusChanged =
       result.status === 'refreshed' ||
       (result.status === 'reconnect-required' && previous?.state !== result.auth.state) ||
@@ -187,6 +197,9 @@ export class OrcaAccountService {
   }
 
   async selectOrg(orgId: string): Promise<SelectOrcaProfileOrgResult> {
+    if (this.feishu) {
+      return { status: 'unconfigured', auth: this.getAuthStatus() }
+    }
     const result = await selectCurrentOrcaProfileOrg(this.userDataPath(), orgId)
     if (result.status === 'selected') {
       this.hooks.onAuthMutation?.()
@@ -207,7 +220,9 @@ export class OrcaAccountService {
       listener()
     }
     this.hooks.onBeforeSignOut?.()
-    return signOutCurrentOrcaProfile(this.userDataPath()).finally(this.hooks.onAfterSignOut)
+    return (this.feishu?.signOut() ?? signOutCurrentOrcaProfile(this.userDataPath())).finally(
+      this.hooks.onAfterSignOut
+    )
   }
 }
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { BotSchema, type Bot } from '../../../../../shared/bot-types'
-import { botConnectorEntries } from '../../../../../shared/bots/bot-connector-entries'
 import { BOT_DISCORD_OFF } from '../../../../../shared/connector-bot-discord-contract'
 import { botsAnsweringThere } from '../connector-sign-out-confirm'
 import {
@@ -39,40 +38,6 @@ function sampleEntry(overrides: Partial<Bot> = {}): Bot {
 }
 
 describe('Discord connector entries and two-step setup', () => {
-  it('registers one connector entry per Discord server', () => {
-    const entries = botConnectorEntries(
-      sampleEntry({
-        discordServers: [
-          { guildId: GUILD_1, guildName: 'Northstar Labs' },
-          { guildId: GUILD_2, guildName: 'Fieldwork' }
-        ]
-      }),
-      {
-        slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
-        linearNeedsOwner: () => false,
-        discordNeedsOwner: (entry) => entry.guildId === GUILD_2,
-        github: { installations: [], needsOwner: false },
-        google: { emails: [] },
-        composio: { key: undefined, added: false, unread: false, connections: [] },
-        tools: { own: [], problems: {} },
-        words: {
-          webhooks: 'Webhooks',
-          viaComposio: 'via Composio',
-          composioApps: 'Composio apps',
-          titleSeparator: ' · '
-        }
-      }
-    )
-    expect(
-      entries
-        .filter((entry) => entry.kind === 'discord')
-        .map((entry) => [entry.kind, entry.key, entry.needsOwner])
-    ).toEqual([
-      ['discord', `discord:${GUILD_1}`, false],
-      ['discord', `discord:${GUILD_2}`, true]
-    ])
-  })
-
   it('enforces dark gate, two-step Link -> Install progression, and the 8-workspace cap', () => {
     const idle = { status: 'idle' as const }
     expect(

@@ -1,11 +1,8 @@
 // Bridges LarkRouter events to ExternalConversationSeam and delegates reply outbox draining.
-import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
 import type {
   ConversationEvent,
   ConversationSnapshot
 } from '../external-conversations/external-conversation-events'
-import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
-import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import {
   buildConnectorAsker,
   deliverLarkAnswer,
@@ -20,31 +17,15 @@ import {
 import { buildResolvedPromptCard, buildStatusCard } from './lark-cards'
 import { larkConversationExternalId, parseLarkConversationExternalId } from './lark-message-text'
 import { LarkReplyDrainer, larkReplyAccount } from './lark-reply-drainer'
-import type { LarkRestClient } from './lark-rest-client'
-import type { LarkPendingPrompt, LarkRoutedMessage, LarkRouter } from './lark-router'
-import type { LarkStateStore } from './lark-state-store'
+import type { LarkBridgeDeps } from './lark-host-service-types'
+import type { LarkPendingPrompt, LarkRoutedMessage } from './lark-router'
 
 export { larkReplyAccount } from './lark-reply-drainer'
 
 const DEFAULT_PATCH_THROTTLE_MS = 3_000
 const ACK_REACTION_EMOJI = 'OnIt'
 
-export type LarkBridgeDeps = {
-  seam: () => ExternalConversationSeam | null
-  host: () => ExternalConversationHost
-  stateStore: LarkStateStore
-  getClient: (appId: string) => LarkRestClient | null
-  listConnectedAppIds: () => string[]
-  getBotNameForApp: (appId: string) => string
-  getRouter: () => LarkRouter
-  replyJournal?: () => ConnectorReplyJournal | null
-  now?: () => number
-  patchThrottleMs?: number
-  outboxRetryBaseMs?: number
-}
-
 export class LarkBridge {
-  private readonly deps: LarkBridgeDeps
   private readonly now: () => number
   private readonly patchThrottleMs: number
   private readonly turns = new Map<string, ActiveLarkTurnUi[]>()
@@ -52,8 +33,7 @@ export class LarkBridge {
   private readonly drainer: LarkReplyDrainer
   private unwatch: (() => void) | null = null
 
-  constructor(deps: LarkBridgeDeps) {
-    this.deps = deps
+  constructor(private readonly deps: LarkBridgeDeps) {
     this.now = deps.now ?? Date.now
     this.patchThrottleMs = deps.patchThrottleMs ?? DEFAULT_PATCH_THROTTLE_MS
     this.drainer = new LarkReplyDrainer({
@@ -101,6 +81,27 @@ export class LarkBridge {
       }
     }
     this.drainer.clearApp(appId)
+  }
+
+  /** Only the live group turn can post an update. A queued ask cannot redirect it. */
+  async postUpdate(
+    externalId: string,
+    deliveryId: string,
+    text: string,
+    uuid: string
+  ): Promise<void> {
+    const turn = this.turns.get(externalId)?.[0]
+    if (!turn?.isGroup || !turn.deliveryIds.includes(deliveryId)) {
+      throw new Error('no_current_turn')
+    }
+    const client = this.deps.getClient(turn.appId)
+    if (!client) {
+      throw new Error('connector_not_connected')
+    }
+    await deliverLarkAnswer(client, turn, text, turn.botName, {
+      replyInThreadDisabled: this.replyInThreadDisabled,
+      uuid
+    })
   }
 
   drainReplies(onlyAppId?: string): Promise<void> {

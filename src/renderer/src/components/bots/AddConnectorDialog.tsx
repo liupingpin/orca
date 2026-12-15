@@ -1,12 +1,11 @@
-// Add apps to <bot>: every app the bot can be given, in one wide dialog filtered by chips. Each app is
-// listed once under its direct route; Composio's apps have a section of their own. Add opens the app's
-// setup: Orca's own connector dialogs, the Composio account and sign-in, Webhooks, or an app by URL.
 import React, { useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
-import { BotAppsCatalog, type BotAppsStep } from './apps/BotAppsCatalog'
+import { Button } from '@/components/ui/button'
+import { LarkIcon } from '../icons/LarkIcon'
+import { CustomAppStep } from './apps/BotAppUrlStep'
+import { refreshBotLark, useBotLark } from '@/lib/bot-lark-state'
 import type { Bot } from '../../../../shared/bot-types'
-import { GoogleAccountsStep, useGoogleSignedInFor } from './google/GoogleAccountsChoice'
 import { type BotConnectorId, manageConnectors } from './bot-connector-descriptions'
 
 export {
@@ -27,63 +26,69 @@ export function AddConnectorDialog({
   onAdd: (connector: BotConnectorId) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [step, setStep] = useState<BotAppsStep | null>(null)
-  // Google signed in on the bot's host: its Add continues here, on which accounts the bot may use.
-  const [googleStep, setGoogleStep] = useState(false)
-  const googleSignedIn = useGoogleSignedInFor(bot, open)
+  const [custom, setCustom] = useState(false)
+  const view = useBotLark(bot.hostId, open)
   const title = t('bots.apps.addAppsTitle', 'Add apps to {{bot}}', { bot: bot.name })
+  const close = () => onOpenChange(false)
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next)
-        if (!next) {
-          setStep(null)
-          setGoogleStep(false)
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        surface="security"
         size="flush"
-        showCloseButton={false}
+        showCloseButton={!custom}
         aria-describedby={undefined}
-        data-step={step !== null || googleStep}
-        className="flex h-175 max-h-[calc(100vh-4rem)] flex-col overflow-hidden sm:max-w-[min(57.5rem,calc(100vw-4rem))] data-[step=true]:h-auto data-[step=true]:sm:max-w-115"
+        className="sm:max-w-115"
       >
-        {step !== null || googleStep ? (
-          <DialogTitle className="sr-only">{title}</DialogTitle>
-        ) : null}
-        {open && googleStep ? (
-          <GoogleAccountsStep
+        <div className={custom ? 'sr-only' : 'px-6 pt-6 pr-12'}>
+          <DialogTitle>{title}</DialogTitle>
+        </div>
+        {custom ? (
+          <CustomAppStep
             bot={bot}
-            onBack={() => setGoogleStep(false)}
-            onClose={() => {
-              onOpenChange(false)
-              setGoogleStep(false)
-            }}
-          />
-        ) : open ? (
-          <BotAppsCatalog
-            bot={bot}
-            title={title}
-            onOpenChange={(next) => {
-              onOpenChange(next)
-              if (!next) {
-                setStep(null)
-              }
-            }}
+            onBack={() => setCustom(false)}
+            onClose={close}
             onManage={() => {
-              onOpenChange(false)
-              setStep(null)
+              close()
               manageConnectors(bot)
             }}
-            onAdd={(connector) =>
-              connector === 'google' && googleSignedIn ? setGoogleStep(true) : onAdd(connector)
-            }
-            step={step}
-            setStep={setStep}
           />
-        ) : null}
+        ) : (
+          <div className="space-y-3 px-6 pb-6">
+            <div className="flex items-center gap-3">
+              <LarkIcon className="size-5" />
+              <div className="flex-1">
+                <p className="text-sm font-medium">{t('bots.lark.service.feishu', 'Feishu')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('bots.apps.line.lark', 'Groups, threads, and direct messages')}
+                </p>
+              </div>
+              {view.status === 'ready' ? (
+                <Button size="sm" onClick={() => onAdd('lark')}>
+                  {t('bots.connectors.add', 'Add')}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={view.status === 'loading'}
+                  onClick={() => void refreshBotLark(bot.hostId)}
+                >
+                  {view.status === 'loading'
+                    ? t('common.loading', 'Loading…')
+                    : t('common.retry', 'Retry')}
+                </Button>
+              )}
+            </div>
+            {view.status === 'off' || view.status === 'failed' ? (
+              <p role="alert" className="text-xs text-destructive">
+                {t('feishu.hostUnavailable', 'Feishu is unavailable on this host.')}
+              </p>
+            ) : null}
+            <Button variant="link" size="sm" onClick={() => setCustom(true)}>
+              {t('feishu.customUrl', 'Add a custom MCP server by URL')}
+            </Button>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   )

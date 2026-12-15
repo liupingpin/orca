@@ -64,16 +64,8 @@ it('includes a key-missing tool in Needs you before any problems check runs', ()
       google: false
     },
     {
-      slack: () => ({ workspace: null, needsOwner: false, updateNeeded: false }),
-      linearNeedsOwner: () => false,
-      github: { installations: [], needsOwner: false },
-      google: null,
-      composio: { key: undefined, added: false, unread: false, connections: [] },
       tools: { own: [KEY_MISSING_TOOL, WORKING_TOOL], problems: {} },
       words: {
-        webhooks: 'Webhooks',
-        viaComposio: 'via Composio',
-        composioApps: 'Composio apps',
         titleSeparator: ' · '
       }
     }

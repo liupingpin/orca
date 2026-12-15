@@ -143,6 +143,49 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
     }
   }
 
+  if (authStatus?.provider === 'feishu') {
+    return (
+      <>
+        <OrcaAccountHeader
+          name={connected ? authStatus.cloud?.displayName : t('feishu.account', 'Feishu account')}
+          connected={connected}
+          line={
+            connected
+              ? authStatus.cloud?.email || t('bots.lark.service.feishu', 'Feishu')
+              : (authStatus.credentialError ??
+                (authStatus.state === 'reconnect-required'
+                  ? t('feishu.expired', 'Your session expired. Sign in with Feishu again.')
+                  : t(
+                      'feishu.setup',
+                      'Approve sign-in in your browser. On first use, Feishu may ask you to create an app.'
+                    )))
+          }
+        >
+          {connected ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={signingOut}
+              onClick={() => setSignOutOpen(true)}
+            >
+              {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
+            </Button>
+          ) : (
+            <OrcaSignInButton size="sm">
+              {t('feishu.signIn', 'Sign in with Feishu')}
+            </OrcaSignInButton>
+          )}
+          <OrcaSignInWaitNotice className="basis-full" />
+        </OrcaAccountHeader>
+        <OrcaProfileSignOutConfirmDialog
+          open={signOutOpen}
+          onOpenChange={setSignOutOpen}
+          onConfirm={() => void confirmSignOut()}
+          signingOut={signingOut}
+        />
+      </>
+    )
+  }
   return (
     <>
       <div className="space-y-6">

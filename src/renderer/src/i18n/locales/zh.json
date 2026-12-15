@@ -1,4 +1,18 @@
 {
+  "feishu": {
+    "account": "飞书账号",
+    "signIn": "使用飞书登录",
+    "signOut": "退出飞书登录？",
+    "signOutNote": "将从当前配置中移除飞书登录会话。各个 Bot 的飞书连接会继续运行。",
+    "expired": "登录已过期，请重新使用飞书登录。",
+    "setup": "请在浏览器中确认授权。首次使用时，飞书可能会提示你创建应用。",
+    "description": "管理 Orca 的飞书登录。",
+    "server": "管理 {{host}} 上的账号。",
+    "hostUnavailable": "此主机暂时无法使用飞书。",
+    "customUrl": "通过网址添加自定义 MCP 服务器",
+    "noBots": "还没有 Bot 接入飞书",
+    "emptyNote": "在飞书群聊或私聊中与 {{name}} 对话。"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",

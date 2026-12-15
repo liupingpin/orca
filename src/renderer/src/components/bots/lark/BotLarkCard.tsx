@@ -38,24 +38,10 @@ async function withBusy(
   }
 }
 
-export function BotLarkCard({
-  bot,
-  app,
-  title,
-  defaultOpen
-}: {
-  bot: Bot
-  app: BotLarkApp
-  title?: BotConnectorTitle
-  defaultOpen?: boolean
-}): React.JSX.Element {
+export function useLarkPeople(bot: Bot, app: BotLarkApp) {
   const t = useTranslate()
-  const confirm = useConfirmationDialog()
   const view = useBotLark(bot.hostId)
   const face = larkCardFace(app, view)
-  const [checkingApproval, setCheckingApproval] = useState(false)
-  const isLocal = bot.hostId === LOCAL_EXECUTION_HOST_ID
-  const hostLabel = useBotComputerLabel(bot.hostId) ?? t('bots.host.thisComputer', 'this computer')
   const service =
     app.region === 'feishu'
       ? t('bots.lark.service.feishu', 'Feishu')
@@ -128,6 +114,26 @@ export function BotLarkCard({
     t
   ])
 
+  return { people, service, place, appName, face }
+}
+
+export function BotLarkCard({
+  bot,
+  app,
+  title,
+  defaultOpen
+}: {
+  bot: Bot
+  app: BotLarkApp
+  title?: BotConnectorTitle
+  defaultOpen?: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const confirm = useConfirmationDialog()
+  const [checkingApproval, setCheckingApproval] = useState(false)
+  const isLocal = bot.hostId === LOCAL_EXECUTION_HOST_ID
+  const hostLabel = useBotComputerLabel(bot.hostId) ?? t('bots.host.thisComputer', 'this computer')
+  const { people, service, place, appName, face } = useLarkPeople(bot, app)
   const checkApproval = (): Promise<void> =>
     withBusy(setCheckingApproval, async () => {
       try {
@@ -265,7 +271,7 @@ export function BotLarkCard({
       name={title ?? service}
       description={face.description}
       status={face.status}
-      checking={view.status === 'loading'}
+      checking={face.kind === 'loading'}
       bot={bot}
       howToAsk={howToAsk}
       people={people}

@@ -1,31 +1,17 @@
-// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+import { teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import { BotAvatarSync } from './bot-avatar-sync'
-import { withBotsCloudClient } from './bots-cloud-client'
 import { createConnectorCloud } from './connector-cloud-install'
-import { ConnectorGitHubInstallations } from './connector-github-installations'
-import { ConnectorBotGoogle } from './connector-bot-google'
-import { getGoogleConnect } from '../google/google-connect'
-import { onGoogleAccountWritten } from '../google/google-credential-store'
-import type { ConnectorRuntimeKind } from './connector-machine'
-import { connectorAccount, connectorAccountCloudCall } from './connector-token-mint'
-import { botAccessHost } from '../bots/bot-access-host'
-import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-access-request-watch'
-import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
-import { WebhookHostService } from '../webhooks/webhook-host-service'
-import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
+import { connectorAccountCloudCall } from './connector-token-mint'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { Store } from '../persistence/loading-store/store'
-import { withGitHubMembersTagged } from '../../shared/bot-types'
-import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
-import { installTelegramHost } from '../telegram/telegram-host-install'
-import { installLarkHost } from '../lark/lark-host-install'
-import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
-
-const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
-
+// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+import type { ConnectorRuntimeKind } from './connector-machine'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { Store } from '../persistence/loading-store/store'
+import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
+import { larkConnectorOn } from '../lark/lark-switch'
+import { installLarkHost } from '../lark/lark-host-install'
 export type ConnectorHostOptions = {
   runtime: OrcaRuntimeService
   store: Store
@@ -38,17 +24,10 @@ export type ConnectorHostOptions = {
 }
 
 export type ConnectorHost = {
-  gitHubInstallations: ConnectorGitHubInstallations
-  /** Refreshes Connect Linear's logins that are near their end, e.g. once the computer wakes. */
-  refreshLinearLogins: () => void
   /** Stops the host work's timers, for a host that stops without exiting. */
   stop: () => void
 }
 
-/**
- * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
- */
 export function installConnectorHost({
   runtime,
   store,
@@ -56,171 +35,54 @@ export function installConnectorHost({
   kind,
   isFenced
 }: ConnectorHostOptions): ConnectorHost {
-  const account = () => connectorAccount(userDataPath)
-  // The connector's own account sends a share's invite email too, so every host kind emails it.
-  const authConfig = getOrcaCloudAuthConfig()
-  runtime.botCloudAuth = authConfig.configured
-    ? connectorAccountCloudCall(authConfig.config, userDataPath)
+  const auth = getOrcaCloudAuthConfig()
+  runtime.botCloudAuth = auth.configured
+    ? connectorAccountCloudCall(auth.config, userDataPath)
     : null
-  const gitHubInstallations = new ConnectorGitHubInstallations({
-    account,
-    fetchState: () =>
-      withBotsCloudClient(runtime.getConnectorCloud(), (client) => client.githubState())
-  })
-  const google = new ConnectorBotGoogle({
-    bots: () => store.getBots(),
-    accounts: () => getGoogleConnect()?.accounts() ?? null
-  })
-  const warnDropped = (error: unknown) =>
-    console.warn('[webhooks] could not drop a deleted hook from its automation', error)
-  const botFolder = (botId: string): string | null => {
-    const bot = store.getBots().find((entry) => entry.id === botId)
-    const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
-    return folder && !folder.connectionId ? folder.folderPath : null
-  }
-  const webhooks = new WebhookHostService({
-    userDataPath,
-    account,
-    cloud: () => runtime.getConnectorCloud(),
-    automations: {
-      list: () => store.listAutomations(),
-      runs: (automationId) => store.listAutomationRuns(automationId),
-      setTriggers: (id, on) => {
-        runtime.updateAutomation(id, { on }).catch(warnDropped)
-      },
-      remove: (id) => {
-        runtime.deleteAutomation(id).catch(warnDropped)
-      }
-    },
-    botFolder,
-    botFolders: () =>
-      store.getBots().flatMap((bot) => {
-        const folder = botFolder(bot.id)
-        return folder ? [folder] : []
-      }),
-    botExists: (botId) => store.getBots().some((entry) => entry.id === botId),
-    newerAgentBotIds: () =>
-      new Set(splitBotsByOlderBuildSupport(store.getBots()).newer.map((bot) => bot.id)),
-    bot: (botId) => store.getBots().find((entry) => entry.id === botId),
-    notifyOwner: (bot, automation, notice) =>
-      notifyBotCouldNotFinish(runtimeBotOwnerNotice(runtime), bot, automation, notice),
-    runForEvent: (automationId, event, gate) =>
-      runtime.runAutomationForEvent(automationId, event, gate)
-  })
   const avatars = new BotAvatarSync({
     bots: runtime.bots,
+    linked: (bot) => teamSharingOn() && Boolean(bot.shares?.length),
     cloud: () => runtime.getConnectorCloud()
   })
-  runtime.setConnectorCloud(
-    createConnectorCloud({
-      runtime,
-      store,
-      userDataPath,
-      kind,
-      isFenced,
-      gitHubInstallations,
-      webhooks,
-      google,
-      onHelloAnswered: () => avatars.changed()
-    })
-  )
-  const stops: (() => void)[] = []
-  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
-  const connector = runtime.getConnectorCloud()
-  if (connector) {
-    runtime.setWebhooks(webhooks)
-    const composio = installComposioUpkeep(runtime, webhooks)
-    stops.push(
-      () => webhooks.stop(),
-      () => composio.stop(),
-      // A sign-in or sign-out writes an account; Google on, its accounts or a share is a bot write.
-      onGoogleAccountWritten(() => void google.refresh()),
-      onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
-        connector.helloInputsChanged()
-        runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })
-      })
-    )
-    runtime.onClientEvent(
-      (event) => {
-        if (event.type === 'automationsChanged' || event.type === 'reposChanged') {
-          webhooks.changed()
-        }
-        // A deleted bot, hook or automation leaves Composio triggers to remove.
-        if (event.type === 'automationsChanged') {
-          composio.soon()
-        }
-      },
-      { consumesTerminalSideEffects: false }
-    )
-    runtime.onBotsWritten(() => webhooks.botsWritten())
-    void webhooks.start()
-  }
-  // Once the account's orgs are known, people saved before orgs had rows go in each of them.
-  gitHubInstallations.onChange(() => {
-    const ids = gitHubInstallations.ids()
-    for (const bot of store.getBots()) {
-      if (withGitHubMembersTagged(bot, ids) !== bot) {
-        runtime.bots
-          .update(bot.id, (saved) => ({ members: withGitHubMembersTagged(saved, ids).members }))
-          .catch((error: unknown) => console.warn('[bots] could not tag GitHub people', error))
-      }
-    }
+  const cloud = createConnectorCloud({
+    runtime,
+    store,
+    userDataPath,
+    kind,
+    isFenced,
+    onHelloAnswered: () => avatars.changed()
+  })
+  runtime.setConnectorCloud(cloud)
+  const offBack = cloud?.onBack((why) => avatars.retryOwed(why))
+  const offPolicy = onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
+    cloud?.helloInputsChanged()
+    avatars.changed()
+    runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })
   })
   runtime.onBotsWritten(() => avatars.changed())
-  stops.push(runtime.bots.slackIcons.onStored((botId) => avatars.iconStored(botId)))
-  // Turning bots on or off runs a pass of the pictures.
-  stops.push(
-    store.onSettingsChanged((updates) => {
-      // On, what was owed goes; off, the bytes kept for retries are let go. Clients hear it too, so a
-      // window that this host told its bots were off asks for their drawings again.
-      if (updates.botsEnabled !== undefined) {
-        avatars.changed()
-        runtime.notifyBotsChanged({ kinds: ['settings'] })
-      }
-    })
-  )
-  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
-  // pictures, so one that failed to send goes then.
-  stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
-  if (connector) {
-    stops.push(connector.onBack((why) => avatars.retryOwed(why)))
-  }
   avatars.changed()
-  // The host's store of Request access asks for its bots: their list, and the phones' push of new ones.
-  const accessWatch = createBotAccessRequestWatch({
-    ...botAccessHost(runtime),
-    botsEnabled: () => runtime.bots.enabled(),
-    notify: runtimeBotOwnerNotice(runtime).notify,
-    changed: () => runtime.notifyBotAccessRequestsChanged(),
-    seen: botAccessSeenFile(userDataPath),
-    now: () => Date.now()
-  })
-  runtime.botAccessWatch = accessWatch
-  runtime.connectorGitHubInstallations = gitHubInstallations
-  stops.push(accessWatch.start())
-  const telegramInstall = installTelegramHost({
-    deps: {
-      userDataPath,
-      getBots: () => store.getBots(),
-      seam: () => runtime.getExternalConversationSeam(),
-      host: () => runtimeConversationHost(runtime),
-      updateBot: (id, updater) => runtime.bots.update(id, updater),
-      onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] })
-    },
-    onInstance: (service) => {
-      runtime.telegramHost = service
+  const unwatch = store.onSettingsChanged((updates) => {
+    if (updates.botsEnabled !== undefined) {
+      avatars.changed()
+      if (runtime.bots.enabled()) {
+        if (runtime.larkHost) {
+          void runtime.larkHost
+            .syncSavedApps()
+            .catch((error) => console.warn('[lark] Could not resume Feishu', error))
+        } else {
+          void runtime.ensureLarkHost?.()
+        }
+      } else {
+        runtime.larkHost?.pauseAll()
+      }
+      runtime.notifyBotsChanged({ kinds: ['settings'] })
     }
   })
-  runtime.ensureTelegramHost = telegramInstall.ensureStarted
-  stops.push(() => {
-    runtime.ensureTelegramHost = null
-    telegramInstall.stop()
-  })
   const larkInstall = installLarkHost({
+    isEnabled: () => runtime.bots.enabled() && !isFenced() && larkConnectorOn(),
     deps: {
       userDataPath,
-      getBots: () => store.getBots(),
+      getBots: () => (runtime.bots.enabled() && !isFenced() ? store.getBots() : []),
       seam: () => runtime.getExternalConversationSeam(),
       host: () => runtimeConversationHost(runtime),
       onOwnerPaired: async (botId, appId, ownerOpenId) => {
@@ -237,17 +99,14 @@ export function installConnectorHost({
       runtime.larkHost = service
     }
   })
-  stops.push(larkInstall.stop)
-  // Connect Linear's login lasts a day: refresh it after startup's rush, and on wake where the host says.
-  const refreshLinearLogins = () => {
-    void import('../linear/accounts/linear-login-refresh')
-      .then(({ refreshDueLinearLogins }) => refreshDueLinearLogins())
-      .catch((error: unknown) => console.warn('[linear] login refresh failed', error))
-  }
-  setTimeout(refreshLinearLogins, LINEAR_LOGIN_REFRESH_DELAY_MS).unref?.()
+  runtime.ensureLarkHost = larkInstall.ensureStarted
   return {
-    gitHubInstallations,
-    refreshLinearLogins,
-    stop: () => stops.splice(0).forEach((stop) => stop())
+    stop: () => {
+      runtime.ensureLarkHost = null
+      offBack?.()
+      offPolicy()
+      unwatch()
+      larkInstall.stop()
+    }
   }
 }

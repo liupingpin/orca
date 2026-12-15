@@ -2,7 +2,7 @@ import type { Bot } from '../../shared/bot-types'
 import { botSlackIconLook } from '../../shared/bots/bot-slack-icon'
 import { BotSlackIconShownRecords } from '../bots/bot-slack-icon-shown'
 
-type PicturedBot = Pick<Bot, 'avatar' | 'avatarColor' | 'avatarOutfit'>
+export type PicturedBot = Pick<Bot, 'avatar' | 'avatarColor' | 'avatarOutfit'>
 
 // Per bot record (records are replaced on write, never changed in place): its look, so a pass over
 // unchanged bots derives none again.

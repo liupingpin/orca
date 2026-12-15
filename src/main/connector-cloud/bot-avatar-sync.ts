@@ -14,22 +14,13 @@ import type { BotSlackIcons } from '../bots/bot-slack-icon-store'
 import type { BotSlackIconShownRecords } from '../bots/bot-slack-icon-shown'
 import { BotAvatarOwed } from './bot-avatar-owed'
 import { connectorStopNeedsSignIn, SIGNED_OUT } from './connector-cloud-request'
-import { BotAvatarSent, lookOf, pictureKey } from './bot-avatar-sent'
+import { BotAvatarSent, lookOf, pictureKey, type PicturedBot } from './bot-avatar-sent'
 import type { ConnectorBack } from './connector-reach'
 import { botsCloudClient } from './bots-cloud-client'
 import type { ConnectorCloud } from './connector-cloud'
 
-type SyncedBot = Pick<
-  Bot,
-  | 'id'
-  | 'folderWorkspaceId'
-  | 'avatar'
-  | 'avatarColor'
-  | 'avatarOutfit'
-  | 'slack'
-  | 'github'
-  | 'discordServers'
->
+type SyncedBot = PicturedBot &
+  Pick<Bot, 'id' | 'folderWorkspaceId' | 'slack' | 'github' | 'discordServers' | 'shares'>
 
 // A failed send tries again after this, unless a bot write retries it first.
 const RETRY_MS = 60_000
@@ -71,6 +62,7 @@ export class BotAvatarSync {
         list: () => SyncedBot[]
         slackIcons: Pick<BotSlackIcons, 'read' | 'shownRecords'>
       }
+      linked?: (bot: SyncedBot) => boolean
       cloud: () => (Pick<ConnectorCloud, 'call'> & Pick<ConnectorCloud, 'knownAccount'>) | null
     }
   ) {
@@ -122,6 +114,10 @@ export class BotAvatarSync {
     }
   }
 
+  private linked(bot: SyncedBot): boolean {
+    return this.deps.linked?.(bot) ?? Boolean(bot.slack || bot.github || bot.discordServers?.length)
+  }
+
   // Only this bot is queued again: one stored icon never rereads the whole roster's pictures.
   private resend(botId: string): void {
     // With bots off it waits, unsent, for the next pass (the next bot write) instead of a timer.
@@ -129,7 +125,7 @@ export class BotAvatarSync {
       return
     }
     const bot = this.lookup.byId(botId)
-    if (bot && (bot.slack || bot.github || bot.discordServers?.length) && bot.avatar) {
+    if (bot && this.linked(bot) && bot.avatar) {
       this.queued.set(bot.id, bot)
       this.pump()
     }
@@ -153,7 +149,7 @@ export class BotAvatarSync {
       present.add(bot.id)
       // A bot that no longer needs its drawn icon (unlinked, or another kind of picture) lets its bytes go;
       // only a bot write changes that, so the retry timer's passes skip it.
-      const linked = Boolean(bot.slack || bot.github || bot.discordServers?.length)
+      const linked = this.linked(bot)
       if (!fromTimer && (!linked || !bot.avatar || !lookOf(bot))) {
         this.prepared.delete(bot.id)
       }

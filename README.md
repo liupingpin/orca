@@ -18,7 +18,7 @@
 <h2 align="center">Bots inside your agent IDE.</h2>
 
 <p align="center">
-  Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
+  Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Feishu or your phone. When it needs you, it's one tab away.
 </p>
 
 <h3 align="center"><a href="https://orca.dev/download"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
@@ -35,7 +35,7 @@
 
 ### Orca Bots
 
-Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
+Ask a bot in Feishu to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
 
 [Overview](https://orca.dev/bots) · [Security](https://orca.dev/docs/bots/security) · [Docs →](https://orca.dev/docs/bots)
 

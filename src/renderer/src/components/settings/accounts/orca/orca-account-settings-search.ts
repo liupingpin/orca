@@ -4,11 +4,8 @@ import { translateSearchKeyword } from '../../search/settings-search-keywords'
 
 export const getOrcaAccountSettingsSearchEntries = createLocalizedCatalog(() => [
   {
-    title: translate('auto.components.settings.orcaAccount.account', 'Orca account'),
-    description: translate(
-      'auto.components.settings.orcaAccount.searchDescription',
-      'Sign in or out of the account used by Artifacts and Orca Relay.'
-    ),
+    title: translate('feishu.account', 'Feishu account'),
+    description: translate('feishu.description', 'Manage your Feishu sign-in for Orca.'),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.orcaAccount.keywordAccount', 'account'),
       ...translateSearchKeyword('auto.components.settings.orcaAccount.keywordLogin', 'login'),

@@ -29,6 +29,7 @@ export const phoneBotSchema = z.looseObject({
   notifications: BotNotificationsSchema,
   members: salvagingArray(BotMemberSchema),
   // Only whether each is set: an automation's events need their connector.
+  larkApps: BotSchema.shape.larkApps,
   slack: BotSchema.shape.slack,
   // Every Slack workspace, for its Connectors rows.
   slackApps: BotSchema.shape.slackApps,

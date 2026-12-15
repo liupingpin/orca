@@ -1,3 +1,6 @@
+import { FeishuAccount } from '../orca-profiles/feishu-account'
+import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { isDeviceManaged } from '../orca-profiles/managed-policy/managed-policy-state'
 import { OrcaAccountService } from '../orca-profiles/orca-account-service'
 import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
 import { mainProcessConnectorCloud, refreshSharedBotHosts } from './cloud-startup/cloud-lifecycle'
@@ -9,6 +12,17 @@ import { scheduleTeamPolicyRefresh } from '../orca-profiles/cloud-auth/team-poli
 export function createDesktopOrcaAccountService(
   openBrowser: (url: string) => Promise<void>
 ): OrcaAccountService {
+  if (!isDeviceManaged()) {
+    const changed = () => {
+      broadcastOrcaProfileAuthStatusChanged()
+      redeclarePairedDesktopAccounts()
+    }
+    return new OrcaAccountService({
+      openBrowser,
+      feishu: new FeishuAccount(getProfileUserDataPath(), changed),
+      hooks: { onAuthMutation: changed, onAfterSignOut: changed }
+    })
+  }
   const account = new OrcaAccountService({
     openBrowser,
     accountBoundLinks: botAccountSwitchBlocker({

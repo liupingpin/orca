@@ -5,7 +5,6 @@ import { translate } from '@/i18n/i18n'
 import type { BotConnector } from '../bot-connectors'
 import {
   BOT_APP_CATEGORIES,
-  BOT_MCP_APPS,
   type BotAppCategory,
   type BotMcpApp
 } from '../../../../../shared/bots/bot-mcp-apps'
@@ -57,26 +56,7 @@ export type BotDirectApp = { category: BotAppCategory; composio?: readonly strin
 )
 
 export const DIRECT_APPS: readonly BotDirectApp[] = [
-  { route: 'connector', connector: 'github', category: 'coding', composio: ['github'] },
-  { route: 'connector', connector: 'slack', category: 'chat', composio: ['slack'] },
-  { route: 'connector', connector: 'discord', category: 'chat', composio: ['discord'] },
-  { route: 'connector', connector: 'telegram', category: 'chat' },
-  { route: 'connector', connector: 'lark', category: 'chat' },
-  { route: 'connector', connector: 'linear', category: 'docs', composio: ['linear'] },
-  { route: 'connector', connector: 'google', category: 'mail', composio: ['gmail'] },
-  ...BOT_MCP_APPS.map(
-    ({ id, name, line, url, variable, signIn, category, composio }): BotDirectApp => ({
-      route: 'mcp',
-      id,
-      name,
-      line,
-      url,
-      variable,
-      signIn,
-      category,
-      composio
-    })
-  )
+  { route: 'connector', connector: 'lark', category: 'chat' }
 ]
 
 /** A row's one line: what the app does for the bot, before it is added. */

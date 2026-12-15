@@ -1,33 +1,17 @@
 /** connector.* conversation handlers act on this host's seam, regardless of caller. */
 
-import {
-  cloudConversation,
-  CONNECTOR_REPLIES_OUTBOX_FEATURE
-} from '../../../../../shared/connectors/connector-cloud-contract'
 import { botReplyRefusal } from '../../../../external-conversations/external-conversation-bots'
 import {
   ConnectorReply,
-  ConnectorWakeReplyPlace,
-  CONNECTOR_REPLY_HTML_PAGE_AS_FILE
+  ConnectorWakeReplyPlace
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { defineMethod } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
-import { botTurnFor } from '../../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../../orchestration/addressing/orchestration-caller-identity'
-import { CONNECTOR_ACT_METHOD } from '../connector-act'
-import { connectorPostAttempts } from '../../../../external-conversations/connector-post-attempts'
-import {
-  connectorAcknowledgement,
-  observeSlackAction
-} from '../../../../external-conversations/connector-acknowledgement'
-import { CONNECTOR_REACT_METHOD } from '../connector-react'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-import { CONNECTOR_LEAVE_THREAD_METHOD } from '../connector-leave-thread'
-import { splitSlackHtmlReply } from '../../../../../shared/connectors/slack-html-reply'
-import type { ConnectorCloudFeature } from '../../../../../shared/connector-cloud-features'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import { botSessionAgent } from '../../../../bots/bot-preamble'
 import { botBackgroundCompletionStartsTurn } from '../../../../bots/bot-background-completion-wakeup'
@@ -45,7 +29,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
+  // Feishu group updates must come from the bot chat handling the original ask.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -66,84 +50,24 @@ export const CONNECTOR_METHODS = [
       if (botRefusal) {
         throw new Error(botRefusal)
       }
-      const conversation = cloudConversation(target.key)
-      if (!conversation) {
+      if (target.key.source !== 'lark' || target.bot?.kind !== 'bot' || review) {
         throw new Error('not_a_cloud_conversation')
       }
-      if (target.turnId === null) {
+      if (
+        !('sessionId' in params) ||
+        sessionCallerOf(context.orchestrationCaller)?.sessionId !== params.sessionId
+      ) {
+        throw new Error('not_this_bots_conversation')
+      }
+      if (target.turnId === null || !target.answerDeliveryId) {
         throw new Error('no_current_turn')
       }
-      const cloud = context.runtime.getConnectorCloud()
-      const acknowledge =
-        cloud && 'sessionId' in params
-          ? connectorAcknowledgement(params.sessionId, target)
-          : undefined
-      const turnFor =
-        'sessionId' in params
-          ? await botTurnFor(context.runtime, params.sessionId, {
-              verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
-            })
-          : // A terminal pane's reply names no chat whose turn Orca can read.
-            'someone_else'
-      // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
-      const features = cloud?.cloudFeatures()
-      if (
-        params.pagesAsFiles &&
-        conversation.source === 'slack' &&
-        'sessionId' in params &&
-        context.runtime.bots.enabled() &&
-        (['actions', 'files.direct', 'reply.files'] satisfies ConnectorCloudFeature[]).every(
-          (feature) => features?.has(feature)
-        ) &&
-        botOfSession(context.runtime.bots, params.sessionId) &&
-        splitSlackHtmlReply(text) !== null
-      ) {
-        throw new Error(CONNECTOR_REPLY_HTML_PAGE_AS_FILE)
-      }
-      // Under replies.outbox a reply naming its turn's request takes that request's answer key.
-      const keyed =
-        target.answerDeliveryId &&
-        cloud?.cloudFeatures()?.has(CONNECTOR_REPLIES_OUTBOX_FEATURE) === true
-          ? { answerDeliveryId: target.answerDeliveryId }
-          : {}
-      const refused = connectorPostAttempts.attempted(paneKey, replyId, target.key.externalId)
-      const refusedAcknowledgement = await acknowledge?.()
-      let observed: ReturnType<typeof observeSlackAction> | undefined
-      const sent = await cloud?.reply(
-        {
-          replyId,
-          conversation,
-          turnId: target.turnId,
-          text,
-          turnFor,
-          ...(review ? { review } : {}),
-          ...keyed
-        },
-        undefined,
-        refusedAcknowledgement
-          ? (transport) => (observed = observeSlackAction(transport)).transport
-          : undefined
-      )
-      // Never sent, or refused outright: nothing reached the thread. A lost answer may have posted.
-      const certain =
-        !sent ||
-        (!sent.ok && sent.status !== null && sent.status < 500 && sent.error !== 'post_uncertain')
-      if (certain) {
-        refused()
-      }
-      // A stopped client's reply never left; only a request that may have reached Slack keeps it.
-      if (!observed?.uncertain() && (certain || (observed && !observed.delivered()))) {
-        await refusedAcknowledgement?.()
-      }
-      if (!sent) {
+      const host = context.runtime.larkHost
+      if (!host) {
         throw new Error('connector_not_connected')
       }
-      if (!sent.ok) {
-        throw new Error(
-          sent.error === 'not_this_hosts_thread' ? 'not_this_hosts_thread' : 'connector_unavailable'
-        )
-      }
-      return { ...sent.value, place: target.place }
+      await host.bridge.postUpdate(target.key.externalId, target.answerDeliveryId, text, replyId)
+      return { status: 'posted' as const, place: target.place }
     }
   }),
   // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
@@ -174,10 +98,7 @@ export const CONNECTOR_METHODS = [
       )
       return placed ?? { place: null }
     }
-  }),
-  CONNECTOR_ACT_METHOD,
-  CONNECTOR_REACT_METHOD,
-  CONNECTOR_LEAVE_THREAD_METHOD
+  })
 ]
 
 /** Whether the chat's running turn answered a message of `conversation`, checked on the journal

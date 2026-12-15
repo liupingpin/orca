@@ -12,8 +12,8 @@ import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsGroupHeader } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
-import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-computers'
-import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
+import { useBotSettingsComputers } from './bot-settings-computers'
+import { BotComputerGroup } from './BotSettingsGroups'
 
 /** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
 export function BotsSettingsPane({
@@ -31,7 +31,6 @@ export function BotsSettingsPane({
 }): React.JSX.Element {
   const t = useTranslate()
   const computers = useBotSettingsComputers()
-  const accounts = useBotSettingsAccounts(computers)
   const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots)
   const enabled = !blocked && settings.botsEnabled !== false
   const sharingOffered = useTeamSharingOffered()
@@ -104,9 +103,6 @@ export function BotsSettingsPane({
       ) : null}
       {enabled ? (
         <div className="space-y-6">
-          {accounts.map((account) => (
-            <BotAccountGroup key={account.email ?? ''} account={account} />
-          ))}
           {computers.map((computer) => (
             <BotComputerGroup key={computer.hostId} computer={computer} />
           ))}

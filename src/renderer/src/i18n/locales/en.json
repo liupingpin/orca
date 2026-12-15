@@ -1,4 +1,18 @@
 {
+  "feishu": {
+    "account": "Feishu account",
+    "signIn": "Sign in with Feishu",
+    "signOut": "Sign out of Feishu?",
+    "signOutNote": "This removes your Feishu session from this profile. Bots keep their own Feishu connections.",
+    "expired": "Your session expired. Sign in with Feishu again.",
+    "setup": "Approve sign-in in your browser. On first use, Feishu may ask you to create an app.",
+    "description": "Manage your Feishu sign-in for Orca.",
+    "server": "Manage the account on {{host}}.",
+    "hostUnavailable": "Feishu is unavailable on this host.",
+    "customUrl": "Add a custom MCP server by URL",
+    "noBots": "No bots on Feishu yet",
+    "emptyNote": "Chat with {{name}} in Feishu groups and direct messages."
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",

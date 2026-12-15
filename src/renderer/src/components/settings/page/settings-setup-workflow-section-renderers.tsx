@@ -28,18 +28,11 @@ export function renderOrcaAccountSettingsSection(
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="orca-account"
-      title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
+      title={t('feishu.account', 'Feishu account')}
       description={
         serverName === null
-          ? t(
-              'auto.components.settings.orcaAccount.description',
-              'Share work instantly and reach your desktop from Orca Mobile wherever you are.'
-            )
-          : t(
-              'components.settings.orcaAccount.server.sectionDescription',
-              'The Orca account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
-              { host: serverName }
-            )
+          ? t('feishu.description', 'Manage your Feishu sign-in for Orca.')
+          : t('feishu.server', 'Manage the account on {{host}}.', { host: serverName })
       }
       searchEntries={navigation.getSectionSearchEntries('orca-account')}
     >

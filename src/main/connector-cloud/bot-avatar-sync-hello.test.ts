@@ -42,7 +42,11 @@ vi.mock('../orca-profiles/cloud-auth/profile-cloud-auth-config', () => ({
   })
 }))
 vi.mock('../../shared/app-lifecycle/app-environment', () => ({
-  getAppEnvironment: () => ({ isPackaged: () => false, getVersion: () => '1.0.0' })
+  getAppEnvironment: () => ({
+    isPackaged: () => false,
+    getVersion: () => '1.0.0',
+    getPath: () => userDataPath
+  })
 }))
 vi.mock('./connector-origin', () => ({
   resolveConnectorOrigin: () => state.fake.origin
@@ -78,7 +82,7 @@ vi.mock('../bots/bot-could-not-finish', () => ({
 }))
 vi.mock('../bots/team-share/team-sharing-switch', () => ({
   onTeamSharingSwitched: () => () => {},
-  teamSharingOn: () => false
+  teamSharingOn: () => true
 }))
 vi.mock('../automations/bot-automation-ref-migration', () => ({
   botPlaceMigrationOnHello: () => () => {}
@@ -115,12 +119,12 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
   state.fake = new FakeConnectorCloud()
   state.avatarAttempts = []
 
-  const discordBot = makeTestBot({
-    id: 'agent-discord-1',
+  const sharedBot = makeTestBot({
+    id: 'agent-shared-1',
     avatar: 'mascot:A1',
     slack: null,
     github: null,
-    discordServers: [{ guildId: '200000000000000001', guildName: 'Alpha Server' }]
+    shares: [{ kind: 'invite', shareId: 'share-mate', email: 'mate@example.com', addedAt: 1 }]
   })
   const seam = fakeSeam()
   const holder: { cloud: ConnectorCloud | null } = { cloud: null }
@@ -154,7 +158,7 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
     runAutomationForEvent: async () => {},
     bots: {
       enabled: () => true,
-      list: () => [discordBot],
+      list: () => [sharedBot],
       readAvatarImage: async () => null,
       slackIcons: {
         onStored: () => () => {},
@@ -164,7 +168,7 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
     }
   }
   const storeStub = {
-    getBots: () => [discordBot],
+    getBots: () => [sharedBot],
     getFolderWorkspaces: () => [],
     listAutomations: () => [],
     listAutomationRuns: () => [],
@@ -191,7 +195,7 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
     // Initial avatar upload lands before PUT /hello commits -> 404 unknown_bot (enters 60s backoff).
     await settle()
     expect(state.avatarAttempts).toEqual([
-      { path: `/v1/connector/bots/${discordBot.id}/avatar`, status: 404 }
+      { path: `/v1/connector/bots/${sharedBot.id}/avatar`, status: 404 }
     ])
     expect(state.fake.requestsTo(CONNECTOR_PATHS.hello)).toHaveLength(1)
 
@@ -200,10 +204,10 @@ it('retries a 404 avatar upload immediately when PUT /hello succeeds through ins
     state.fake.release(CONNECTOR_PATHS.hello)
     await settle()
     expect(state.avatarAttempts).toEqual([
-      { path: `/v1/connector/bots/${discordBot.id}/avatar`, status: 404 },
-      { path: `/v1/connector/bots/${discordBot.id}/avatar`, status: 204 }
+      { path: `/v1/connector/bots/${sharedBot.id}/avatar`, status: 404 },
+      { path: `/v1/connector/bots/${sharedBot.id}/avatar`, status: 204 }
     ])
-    expect(state.fake.registeredBots).toContain(discordBot.id)
+    expect(state.fake.registeredBots).toContain(sharedBot.id)
   } finally {
     holder.cloud?.signOutStarted()
     host.stop()

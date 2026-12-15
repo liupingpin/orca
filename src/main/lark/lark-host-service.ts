@@ -294,7 +294,7 @@ export class LarkHostService {
     this.connectRetryTimers.set(app.appId, timer)
   }
 
-  private pauseAll(): void {
+  pauseAll(): void {
     this.connectRetryTimers.forEach((timer) => clearTimeout(timer))
     this.connectRetryTimers.clear()
     this.connectAttempts.clear()

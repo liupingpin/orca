@@ -386,24 +386,25 @@ describe('LarkHostService + LarkBridge', () => {
   })
 
   it('supports Stop on the initial group status card, recalls superseded cards, and cleans up turn state at turn end', async () => {
-    const { server, fake } = await createHarness()
+    const { server, fake, service } = await createHarness()
 
     await server.pushEvent(APP_SCOUT, 'im.message.receive_v1', {
-      sender: { sender_id: { open_id: 'ou_member_sam' }, sender_type: 'user' },
-      message: {
-        message_id: 'om_grp_root',
-        chat_id: 'oc_eng',
-        chat_type: 'group',
-        message_type: 'text',
-        content: JSON.stringify({ text: '@_user_1 summarize README' }),
-        mentions: [{ key: '@_user_1', id: { open_id: 'ou_bot_scout' }, name: 'Scout' }]
-      }
+      ...groupMention('om_grp_root', 'oc_eng'),
+      sender: { sender_id: { open_id: 'ou_member_sam' }, sender_type: 'user' }
     })
     await vi.waitFor(() => expect(fake.starts).toHaveLength(1))
     const externalId = fake.starts[0]!.externalId
     const statusReply = server.ops.find(
       (op) => op.kind === 'reply' && op.targetId === 'om_grp_root' && op.replyInThread
     )!
+
+    await expect(
+      service.bridge.postUpdate(externalId, 'other', 'wrong turn', 'r1')
+    ).rejects.toThrow('no_current_turn')
+    await service.bridge.postUpdate(externalId, 'om_grp_root', 'Running tests', 'r2')
+    expect(server.ops.filter((op) => op.content?.includes('Running tests'))).toMatchObject([
+      { kind: 'reply', targetId: 'om_grp_root', replyInThread: true }
+    ])
 
     // Click Stop using the exact payload on the initial status card (patched to canonical threadId).
     const patchOp = server.ops.find(

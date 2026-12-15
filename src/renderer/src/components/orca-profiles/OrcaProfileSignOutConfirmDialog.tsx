@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,6 +29,7 @@ export function OrcaProfileSignOutConfirmDialog({
   returnFocusTo?: () => HTMLElement | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const feishu = useAppStore((s) => s.orcaProfileAuthStatus?.provider === 'feishu')
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -53,13 +55,20 @@ export function OrcaProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Orca?')}
+            {feishu
+              ? t('feishu.signOut', 'Sign out of Feishu?')
+              : t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Orca?')}
           </DialogTitle>
           <DialogDescription>
-            {t(
-              'auto.components.orca.profiles.signout.confirm.description',
-              "Artifacts and Orca Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
-            )}
+            {feishu
+              ? t(
+                  'feishu.signOutNote',
+                  'This removes your Feishu session from this profile. Bots keep their own Feishu connections.'
+                )
+              : t(
+                  'auto.components.orca.profiles.signout.confirm.description',
+                  "Artifacts and Orca Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
+                )}
           </DialogDescription>
         </DialogHeader>
 
