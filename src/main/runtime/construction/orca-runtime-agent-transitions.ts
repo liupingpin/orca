@@ -15,6 +15,7 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import { botsCloudClient } from '../../connector-cloud/bots-cloud-client'
 import type { ConnectorCloudFeature } from '../../../shared/connectors/connector-cloud-contract'
 import { cloudTriggerPeopleSearch } from '../../automations/bot-trigger-people'
+import { LOCAL_TRIGGERS, localGitHubPeople } from '../../github-triggers/github-trigger-people'
 import type { ExternalConversationSeam } from '../../external-conversations/external-conversation-seam'
 import { installExternalConversations } from '../../external-conversations/external-conversations-install'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -195,8 +196,12 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     this.automation.triggerPeople = (bot) =>
       cloud?.cloudFeatures()?.has('triggers.people' satisfies ConnectorCloudFeature)
         ? cloudTriggerPeopleSearch(botsCloudClient(cloud), bot)
-        : null
-    const takes = (feature: ConnectorCloudFeature) => cloud?.cloudFeatures()?.has(feature) ?? false
+        : localGitHubPeople
+    if (!cloud) {
+      this.automation.cloudTriggers = () => LOCAL_TRIGGERS
+      return
+    }
+    const takes = (feature: ConnectorCloudFeature) => cloud.cloudFeatures()?.has(feature) ?? false
     this.automation.cloudTriggers = () => ({
       own: takes('triggers.own'),
       github2: takes('triggers.github2'),

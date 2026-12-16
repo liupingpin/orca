@@ -124,11 +124,14 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['bot', 'reply'],
-    summary: 'Send an update to the Feishu group thread that started this turn',
-    usage: 'orca bot reply (--text <text> | --text-file <path|->) [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file'],
+    summary: 'Post to the Feishu thread or direct message that started this turn, before it ends',
+    usage:
+      'orca bot reply [--text <text> | --text-file <path|->] [--file <path>]... [--react <emoji>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'file', 'react'],
     notes: [
-      'Run this from the active Feishu group conversation. Orca posts your final answer automatically in groups and direct messages.',
+      "Run it from the bot's chat while it answers a Feishu message. Orca posts your final message itself; use this for progress, files or an emoji before then.",
+      '--file attaches a file or image (repeat it, up to 10, each up to 30 MB); each goes as its own message after the words.',
+      '--react puts an emoji on the message that woke you: a Feishu emoji type such as THUMBSUP, DONE or OK (:thumbsup: and :white_check_mark: work too).',
       TEXT_FILE
     ]
   },

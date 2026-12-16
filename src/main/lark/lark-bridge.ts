@@ -14,6 +14,7 @@ import {
   releaseTurnSlot,
   type ActiveLarkTurnUi
 } from './lark-bridge-delivery'
+import { larkEmojiType, liveLarkTurn, postLarkUpdate, type LarkUpdate } from './lark-bridge-reply'
 import { buildResolvedPromptCard, buildStatusCard } from './lark-cards'
 import { larkConversationExternalId, parseLarkConversationExternalId } from './lark-message-text'
 import { LarkReplyDrainer, larkReplyAccount } from './lark-reply-drainer'
@@ -83,25 +84,21 @@ export class LarkBridge {
     this.drainer.clearApp(appId)
   }
 
-  /** Only the live group turn can post an update. A queued ask cannot redirect it. */
   async postUpdate(
     externalId: string,
     deliveryId: string,
-    text: string,
+    update: LarkUpdate,
     uuid: string
   ): Promise<void> {
-    const turn = this.turns.get(externalId)?.[0]
-    if (!turn?.isGroup || !turn.deliveryIds.includes(deliveryId)) {
-      throw new Error('no_current_turn')
-    }
-    const client = this.deps.getClient(turn.appId)
-    if (!client) {
-      throw new Error('connector_not_connected')
-    }
-    await deliverLarkAnswer(client, turn, text, turn.botName, {
-      replyInThreadDisabled: this.replyInThreadDisabled,
-      uuid
-    })
+    const { turn, client } = liveLarkTurn(this.turns, this.deps.getClient, externalId, deliveryId)
+    const options = { replyInThreadDisabled: this.replyInThreadDisabled, uuid }
+    await postLarkUpdate(client, turn, update, options)
+  }
+
+  /** `orca bot reply`: only the live turn posts or reacts, before its final answer. */
+  async react(externalId: string, deliveryId: string, emoji: string): Promise<void> {
+    const { client } = liveLarkTurn(this.turns, this.deps.getClient, externalId, deliveryId)
+    await client.addReaction(deliveryId, larkEmojiType(emoji))
   }
 
   drainReplies(onlyAppId?: string): Promise<void> {

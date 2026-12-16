@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { LarkIcon } from '../icons/LarkIcon'
+import { GitHubIcon } from '../icons/GitHubIcon'
 import { CustomAppStep } from './apps/BotAppUrlStep'
 import { refreshBotLark, useBotLark } from '@/lib/bot-lark-state'
 import type { Bot } from '../../../../shared/bot-types'
@@ -78,6 +79,23 @@ export function AddConnectorDialog({
                     : t('common.retry', 'Retry')}
                 </Button>
               )}
+            </div>
+            <div className="flex items-center gap-3">
+              <GitHubIcon className="size-5" />
+              <div className="flex-1">
+                <p className="text-sm font-medium">GitHub</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(
+                    'bots.apps.line.githubLocal',
+                    'Automations on mentions, reviews and failing checks, through gh'
+                  )}
+                </p>
+              </div>
+              <Button size="sm" onClick={() => onAdd('github')}>
+                {bot.github?.repos
+                  ? t('bots.github.local.edit', 'Edit')
+                  : t('bots.connectors.add', 'Add')}
+              </Button>
             </div>
             {view.status === 'off' || view.status === 'failed' ? (
               <p role="alert" className="text-xs text-destructive">

@@ -63,7 +63,12 @@ export type OrcaAccountApprovalPrompt = {
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 // Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
-const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
+// Feishu's pages carry a host's device authorization (see feishuVerificationUrl in feishu-login.ts).
+const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = [
+  'https://login.onorca.dev/',
+  'https://accounts.feishu.cn/',
+  'https://open.feishu.cn/'
+]
 
 /** Whether `url` is an https page of Orca Cloud's own sign-in site. */
 export function isOrcaCloudSignInPage(url: string): boolean {

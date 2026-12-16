@@ -159,6 +159,13 @@ export function botConnectorEntries<
       }
     )
   }
+  if (bot.github?.repos) {
+    // Watched here by gh: one row for every repo, named by them.
+    add(
+      { kind: 'github', key: 'github', needsOwner: false },
+      { service: 'GitHub', place: bot.github.repos.join(', ') }
+    )
+  }
   for (const app of facts.tools ? botToolAppsOf(facts.tools.own, facts.tools.problems) : []) {
     add(
       { kind: 'app', key: `app:${app.tool.name}`, ...app, needsOwner: botToolAppNeedsOwner(app) },

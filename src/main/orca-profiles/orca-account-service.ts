@@ -126,6 +126,22 @@ export class OrcaAccountService {
     return result
   }
 
+  /** Feishu sign-in whose approval links another device opens (a host with no browser). */
+  async connectFeishuVia(
+    open: (url: string) => Promise<void>,
+    signal: AbortSignal
+  ): Promise<ConnectCurrentOrcaProfileResult> {
+    if (!this.feishu) {
+      return { status: 'unconfigured', auth: this.getAuthStatus() }
+    }
+    const result = await this.feishu.connect(open, signal)
+    if (result.status === 'connected') {
+      this.hooks.onAuthMutation?.()
+      this.hooks.onSignedIn?.()
+    }
+    return result
+  }
+
   /** Finishes a sign-in whose browser leg ran on another device. */
   async signInWithCode(
     config: OrcaCloudAuthConfig,
@@ -166,14 +182,23 @@ export class OrcaAccountService {
   }
 
   openConsole(section: OrcaCloudConsoleSection): Promise<OrcaCloudConsoleOpenResult> {
+    if (this.feishu) {
+      return Promise.resolve({ status: 'unconfigured' })
+    }
     return openOrcaCloudConsole(this.userDataPath(), section, this.openBrowser)
   }
 
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {
+    if (this.feishu) {
+      return Promise.resolve({ status: 'unconfigured' })
+    }
     return previewCurrentOrcaAccountDeletion(this.userDataPath())
   }
 
   accountDeletionStart(email: string, expectedUserId: string): Promise<AccountDeletionStartResult> {
+    if (this.feishu) {
+      return Promise.resolve({ status: 'failed', error: 'Feishu accounts are not Orca accounts.' })
+    }
     return startCurrentOrcaAccountDeletion(this.userDataPath(), email, expectedUserId)
   }
 

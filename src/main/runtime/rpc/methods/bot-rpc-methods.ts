@@ -4,6 +4,7 @@ import { BOT_TAKE_OVER_METHOD } from './bots-take-over'
 import { BOT_RUN_SEND_AGAIN_METHOD } from './bots-run-send-again'
 import { BOT_ACCESS_METHODS } from './bots-access'
 import { BOT_LARK_METHODS } from './bots-lark'
+import { BOT_LOCAL_GITHUB_METHODS } from './bots-github'
 import { BOT_LOOK_AROUND_METHODS } from './bots-look-around'
 import { BOT_TIDY_UP_METHODS } from './bots-tidy-up'
 import { BOT_WORK_METHODS } from './bots-work'
@@ -34,6 +35,7 @@ export const BOT_RPC_METHODS = [
   ...BOT_GROUP_METHODS,
   ...BOT_ACCESS_METHODS,
   ...BOT_LARK_METHODS,
+  ...BOT_LOCAL_GITHUB_METHODS,
   ...BOT_LOOK_AROUND_METHODS,
   ...BOT_TIDY_UP_METHODS,
   ...BOT_WORK_METHODS,

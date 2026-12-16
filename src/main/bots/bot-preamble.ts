@@ -38,7 +38,8 @@ const BOT_TOOLS = [
 
   "- Pass multiline text with the command's file flag (`--text-file`, `--body-file`, or another `-file` twin), not a heredoc: heredocs can hang the shell when macOS pipe memory is low.",
 
-  '- Put the answer in your final message. Share a public link only when your owner explicitly asks you to publish publicly. Never give only a local path.',
+  `- Where you were woken (a Feishu thread or direct message), Orca posts your final message for you. Before it, post there with \`${BOT_ORCA_CLI} bot reply\`: \`--text '...'\` for a progress note or a question, \`--file <path>\` (repeat it) for screenshots, logs or reports, and \`--react <emoji>\` for an emoji on the message that woke you (a Feishu emoji type such as THUMBSUP or DONE). Put files in the same call as the words about them. Use it only for what is worth saying before you finish.`,
+  '- Put the answer in your final message. A page or report for your owner: attach it with `bot reply --file` where you were woken, or give a link they can already open. Share a public link only when your owner explicitly asks you to publish publicly. Never give only a local path.',
   `- Check Feishu connections with \`${BOT_ORCA_CLI} bot connectors\`. If disconnected, ask your owner to open Connectors on your bot page and add Feishu. Never request credentials in chat.`,
   `- Do something later, on a schedule, or each time something happens: \`${BOT_ORCA_CLI} automations trigger-options --bot <your name>\` first, every time, then \`${BOT_ORCA_CLI} automations create --bot <your name> ...\`.`,
 
@@ -77,7 +78,7 @@ const botItemRules = [
 // Only where the agent is known to start that later turn; Orca promises others nothing about it.
 const laterTurnRule = (agent: BotAgent): string =>
   botBackgroundCompletionStartsTurn(agent)
-    ? " If background work finishes in a later turn, don't assume it reached the original chat."
+    ? ' If background work you started finishes after this turn, Orca starts a later turn to report it. That turn answers no Feishu message, so its final message stays in Orca and `bot reply` cannot post from it: finish what the asker needs in this turn, or tell them it will be in Orca.'
     : ''
 
 const botRules = (agent: BotAgent, sharing: boolean): string[] => [

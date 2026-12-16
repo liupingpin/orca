@@ -232,6 +232,10 @@ export class LarkRestClient {
     return { fileKey: asLarkString(asLarkRecord(res.data)?.file_key) ?? '' }
   }
 
+  authedMultipart(path: string, form: FormData): Promise<LarkRawRecord> {
+    return this.transport.authedMultipart(path, form)
+  }
+
   downloadMessageResource(input: {
     messageId: string
     fileKey: string

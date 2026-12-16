@@ -46,7 +46,7 @@ export type OrcaServerSignInDeps = {
     OrcaAccountService,
     'getAuthStatus' | 'signInWithCode' | 'selectOrg' | 'signOut' | 'refreshAuth'
   > &
-    Partial<Pick<OrcaAccountService, 'onSignOutStarted' | 'signInContext'>>
+    Partial<Pick<OrcaAccountService, 'onSignOutStarted' | 'signInContext' | 'connectFeishuVia'>>
   probe?: OrcaServerSignInProbe
   env?: NodeJS.ProcessEnv
   machineLabel?: () => string
@@ -67,6 +67,10 @@ export async function runServerSignIn(
   // Bound before any await: a sign-out or another sign-in after this point makes this one stale.
   const epoch = cloudConnectLinkEpoch()
   const isSuperseded = (): boolean => cloudConnectLinkEpoch() !== epoch
+  const connectFeishu = deps.account.connectFeishuVia?.bind(deps.account)
+  if (deps.account.getAuthStatus().provider === 'feishu' && connectFeishu) {
+    return runFeishuServerSignIn(deps, connectFeishu, provider, channel, publish)
+  }
   const configState = getOrcaCloudAuthConfig(deps.env)
   if (!configState.configured) {
     throw new Error(configState.setupMessage)
@@ -137,6 +141,40 @@ export async function runServerSignIn(
     )
   }
   console.info('[orca-account] Signed in')
+  return { account: publish() }
+}
+
+/** Feishu device authorization on a host with no browser: each approval link (app setup on first
+ * use, then sign-in) goes to the client as an approve-in-browser prompt. */
+async function runFeishuServerSignIn(
+  deps: OrcaServerSignInDeps,
+  connectFeishu: OrcaAccountService['connectFeishuVia'],
+  provider: SignInProvider,
+  channel: SignInChannel,
+  publish: () => OrcaAccountServerStatus
+): Promise<SignInResult> {
+  assertMayStart(deps, intentOf(provider))
+  const now = deps.approval?.now ?? Date.now
+  const machineLabel = (deps.machineLabel ?? hostname)().slice(0, 256)
+  const result = await connectFeishu(async (link) => {
+    channel.onPrompt({
+      kind: 'approve-in-browser',
+      verificationUrl: link,
+      userCode: new URL(link).searchParams.get('user_code') ?? '',
+      machineLabel,
+      expiresAt: now() + FLOW_TTL_MS
+    })
+  }, channel.signal)
+  if (result.status !== 'connected') {
+    throw new Error(
+      result.status === 'failed'
+        ? result.error
+        : result.status === 'timed-out'
+          ? 'This sign-in expired. Start it again.'
+          : 'The sign-in was stopped. Start it again.'
+    )
+  }
+  console.info('[orca-account] Signed in with Feishu')
   return { account: publish() }
 }
 

@@ -17,16 +17,22 @@ import { CONNECTOR_METHODS } from './connector'
 const CHAT = '55555555-5555-4555-8555-555555555555'
 const OTHER_CHAT = '66666666-6666-4666-8666-666666666666'
 
+const postUpdate = vi.fn(async () => {})
+const react = vi.fn(async () => {})
 const runtime = {
   getOrchestrationDb: () => ({}),
   bots: { enabled: () => true, list: () => [] },
   getExternalConversationSeam: () => ({
     replyTarget: () => ({
-      key: { source: 'slack', externalId: 'T1:C1:1712.1:UBOT' },
+      key: { source: 'lark', externalId: 'cli_app:oc_dm' },
       turnId: 2,
-      place: 'slack:T1:C1:1712.1'
+      worktreeId: 'folder:home',
+      bot: { kind: 'bot-chat', botId: 'bot-1' },
+      answerDeliveryId: 'om_ask',
+      place: 'Feishu'
     })
   }),
+  larkHost: { bridge: { postUpdate, react } },
   getConnectorCloud: () => ({ cloudFeatures: () => new Set<string>(), reply })
 }
 
@@ -52,23 +58,35 @@ function context(callerSessionId?: string): unknown {
 const replyHandler = CONNECTOR_METHODS.find((method) => method.name === 'connector.reply')!
   .handler as (params: unknown, context: unknown) => Promise<unknown>
 
-async function replySends(callerSessionId?: string): Promise<unknown> {
-  reply.mockClear()
-  await replyHandler({ sessionId: CHAT, replyId: 'r1', text: 'done' }, context(callerSessionId))
-  return reply.mock.calls[0]?.[0]?.turnFor
-}
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: connector.react's handler, called with the params and context it reads.
+const reactHandler = CONNECTOR_METHODS.find((method) => method.name === 'connector.react')!
+  .handler as (params: unknown, context: unknown) => Promise<unknown>
 
 describe('whom a bot turn acts for, by who asks', () => {
   beforeEach(() => {
     reply.mockReset()
     reply.mockResolvedValue({ ok: true, value: {} })
+    postUpdate.mockClear()
+    react.mockClear()
   })
 
-  it('connector.reply reads the turn only for the chat Orca verified as the caller', async () => {
-    expect(await replySends(CHAT)).toBe('owner')
-    expect(await replySends(OTHER_CHAT)).toBe('none')
-    // No verified session: a paired client, or a request with no evidence, is no trusted host.
-    expect(await replySends()).toBe('none')
+  it('posts to Feishu only for the chat Orca verified as the caller', async () => {
+    const params = { sessionId: CHAT, replyId: 'r1', text: 'done' }
+    await replyHandler(params, context(CHAT))
+    await reactHandler({ sessionId: CHAT, emoji: 'DONE' }, context(CHAT))
+    expect(postUpdate).toHaveBeenCalledWith('cli_app:oc_dm', 'om_ask', { text: 'done' }, 'r1')
+    expect(react).toHaveBeenCalledWith('cli_app:oc_dm', 'om_ask', 'DONE')
+    // Another chat, or no verified session (a paired client, no evidence), posts nothing.
+    for (const caller of [OTHER_CHAT, undefined]) {
+      await expect(replyHandler(params, context(caller))).rejects.toThrow(
+        'not_this_bots_conversation'
+      )
+      await expect(
+        reactHandler({ sessionId: CHAT, emoji: 'DONE' }, context(caller))
+      ).rejects.toThrow('not_this_bots_conversation')
+    }
+    expect(postUpdate).toHaveBeenCalledTimes(1)
+    expect(react).toHaveBeenCalledTimes(1)
   })
 
   it('reads the turn for the host’s own delivery of a run’s result', async () => {

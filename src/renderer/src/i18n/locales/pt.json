@@ -31099,10 +31099,7 @@
       "allTemplates": "Todos os modelos",
       "paletteLine": "Modelo de bot",
       "backlog-cleanup": {
-        "does": "Lista issues paradas, prováveis duplicatas e issues sem responsável.",
         "example1": "14 issues sem alterações desde agosto.",
-        "example2": "ORC-511 e ORC-688 parecem o mesmo bug.",
-        "firstChat": "Lista issues sem alterações há 60 dias, prováveis duplicatas e issues sem responsável, para uma equipe que você escolher.",
         "line": "Encontra issues paradas, duplicadas e sem responsável.",
         "name": "Limpeza de backlog",
         "reports": "Aqui, no dia 1 de cada mês",
@@ -31111,13 +31108,11 @@
             "what": "Lista de limpeza",
             "when": "Dia 1 de cada mês às 9h"
           }
-        },
-        "watches": "Issues do Linear da equipe que você escolher"
+        }
       },
       "briefing": {
         "does": "Escreve o que mudou, o que está bloqueado e o que precisa de uma decisão.",
         "example1": "Mobile v2: 6 issues fechadas, 2 aguardando design.",
-        "example2": "Precisa de uma decisão: ORC-902, texto da permissão de push.",
         "firstChat": "Escreve o que mudou, o que está bloqueado e o que precisa de uma decisão para os projetos que você escolher.",
         "line": "Um briefing semanal sobre os projetos que você escolher.",
         "name": "Briefing de projeto",
@@ -31127,56 +31122,27 @@
             "what": "O briefing",
             "when": "Sextas-feiras às 15h"
           }
-        },
-        "watches": "Projetos do Linear e repositórios do GitHub"
+        }
       },
       "bug-intake": {
-        "does": "Rascunha uma issue do Linear com passos de reprodução para cada relatório de bug; cria a issue depois que você aprova.",
-        "events": {
-          "bug-posted": {
-            "action": "Rascunhar uma issue",
-            "trigger": "Quando alguém posta no seu canal de bugs"
-          }
-        },
         "example1": "Rascunho: “Terminal congela após suspensão no macOS 27”, com os passos da thread.",
-        "example2": "Possível duplicata do ORC-702.",
-        "firstChat": "Lê o canal que você escolher e rascunha uma issue para cada novo relatório de bug. Ele só cria as issues depois que você aprova.",
-        "line": "Transforma relatórios de bug no Slack em issues acompanhadas, com passos de reprodução.",
-        "name": "Triagem de relatórios de bug",
-        "reports": "Aqui, quando um bug é relatado",
-        "watches": "O canal do Slack onde bugs são relatados"
+        "name": "Triagem de relatórios de bug"
       },
       "bug-investigation": {
         "does": "Reproduz o bug em um novo espaço de trabalho, encontra onde ele começa e propõe uma correção.",
-        "events": {
-          "linear-assigned": {
-            "action": "Investigar",
-            "trigger": "Quando uma issue do Linear é atribuída a você"
-          }
-        },
-        "example1": "ORC-640 reproduzido no Windows: colar descarta a última linha quando ela não termina com quebra de linha.",
         "example2": "Causa: o marcador de fim da colagem é enviado antes do último bloco. Iniciar uma correção?",
         "firstChat": "Dê a ele um relatório de bug ou o link de uma issue. Ele inicia um agente em um novo espaço de trabalho, que anota como reproduzir o bug e depois informa a causa. Só escreve uma correção depois que você concordar.",
         "line": "Reproduz um bug relatado e encontra onde começa.",
         "name": "Investigação de bug",
-        "reports": "Aqui, quando tem uma reprodução e uma causa",
-        "watches": "Relatórios de bug que você passa para ele e issues do Linear atribuídas a você"
+        "reports": "Aqui, quando tem uma reprodução e uma causa"
       },
       "ci-failures": {
         "does": "Distingue checks instáveis de falhas reais, explica cada falha e mantém uma lista dos checks instáveis.",
-        "events": {
-          "check-failed": {
-            "action": "Dizer se é instabilidade ou falha real",
-            "trigger": "Quando um check falha"
-          }
-        },
         "example1": "#4130 typecheck: uma exportação renomeada, dois pontos de chamada não atualizados. A correção é um commit.",
         "example2": "O mais instável da semana: teste terminal-resize, 4 de 30 execuções.",
         "firstChat": "Lê as execuções de checks das últimas duas semanas e lista os instáveis, depois explica cada check com falha nos seus pull requests abertos. Só inicia uma correção depois que você concordar.",
         "line": "Explica checks com falha e mantém uma lista dos instáveis.",
         "name": "Falhas de CI",
-        "needsSetup": "O GitHub ainda não consegue filtrar falhas por branch, então o bot analisa todas as falhas do repo e ignora as que não importam. Cada uma custa um turno.",
-        "reports": "Aqui, segundas-feiras às 9h e quando um check falha",
         "schedules": {
           "flaky-list": {
             "what": "Checks instáveis",
@@ -31203,20 +31169,10 @@
       },
       "deploy-watch": {
         "does": "Resume cada deploy a partir dos pull requests incluídos e sinaliza os que falharam.",
-        "events": {
-          "deploy-called": {
-            "action": "Resumir o deploy",
-            "trigger": "Quando sua ferramenta de deploy chama"
-          }
-        },
         "example1": "Deploy de produção às 14:02: 5 pull requests, incluindo a correção de retry do relay.",
         "example2": "O deploy de staging falhou no migrate: a coluna já existe.",
-        "firstChat": "Fornece um endereço de automação para sua ferramenta de deploy chamar e depois resume cada deploy a partir dos pull requests incluídos.",
         "line": "Publica o que mudou em cada deploy e sinaliza os que falharam.",
-        "name": "Monitor de deploys",
-        "needsSetup": "Sem conector de ferramenta de deploy: você adiciona o endereço da automação à sua ferramenta de deploy manualmente.",
-        "reports": "Aqui, após cada deploy",
-        "watches": "Chamadas da sua ferramenta de deploy"
+        "name": "Monitor de deploys"
       },
       "docs-upkeep": {
         "does": "Lista páginas de documentação que não correspondem mais ao que foi mesclado, com a linha que agora está errada.",
@@ -31234,31 +31190,8 @@
         },
         "watches": "Pull requests mesclados e a documentação nos repos que você escolher"
       },
-      "email-digest": {
-        "does": "Lista e-mails que precisam de uma resposta sua, mais novos primeiro. Nunca envia e-mail.",
-        "example1": "2 precisam de resposta: a data da revisão de segurança e uma dúvida sobre fatura.",
-        "example2": "14 newsletters ignoradas.",
-        "firstChat": "Lê a caixa de entrada de hoje e lista e-mails que precisam da sua resposta, mais novos primeiro. Ele nunca envia e-mail.",
-        "line": "Duas vezes ao dia, os e-mails que precisam da sua resposta.",
-        "name": "Resumo de e-mails",
-        "reports": "Aqui, dias úteis às 9h e 14h",
-        "schedules": {
-          "afternoon": {
-            "what": "E-mails que precisam de você",
-            "when": "Dias úteis às 14h"
-          },
-          "morning": {
-            "what": "E-mails que precisam de você",
-            "when": "Dias úteis às 9h"
-          }
-        },
-        "watches": "Sua caixa de entrada"
-      },
       "feedback": {
-        "does": "Agrupa o feedback em temas, com citações e contagens, e vincula issues existentes do Linear.",
-        "example1": "Tema principal: colar no terminal do Windows, 7 pessoas, vinculado à ORC-640.",
         "example2": "Novo esta semana: 3 pessoas pediram para exportar um bot.",
-        "firstChat": "Agrupa o feedback do último mês nos canais que você escolher em temas, com contagens e citações.",
         "line": "Transforma feedback em uma lista semanal de temas.",
         "name": "Resumo de feedback",
         "reports": "Aqui, segundas-feiras às 9h",
@@ -31267,14 +31200,10 @@
             "what": "Temas da semana",
             "when": "Segundas-feiras às 9h"
           }
-        },
-        "watches": "Canais de feedback do Slack"
+        }
       },
       "followup": {
         "does": "Encontra perguntas para você sem resposta, e coisas que você disse que faria.",
-        "example1": "Você disse a um colega “Vou verificar amanhã” no #design, há 2 dias.",
-        "example2": "ORC-881 tem uma pergunta para você de ontem.",
-        "firstChat": "Encontra perguntas para você sem resposta, e coisas que você disse que faria, em threads do Slack e comentários de issues.",
         "line": "Lembra você de respostas que ainda deve.",
         "name": "Respostas que você deve",
         "reports": "Aqui, diariamente às 16h",
@@ -31283,88 +31212,30 @@
             "what": "O que você ainda deve",
             "when": "Diariamente às 16h"
           }
-        },
-        "watches": "Threads do Slack e comentários do Linear"
+        }
       },
       "incident-notes": {
         "does": "Mantém uma linha do tempo com horários e depois redige um relatório pós-incidente sem atribuição de culpa.",
-        "events": {
-          "incident-posted": {
-            "action": "Adicionar à linha do tempo",
-            "trigger": "Quando alguém posta em um canal de incidentes"
-          }
-        },
         "example1": "14:02 alerta disparado; 14:09 reversão iniciada; 14:21 erros de volta ao normal.",
         "example2": "Rascunho do relatório pronto.",
-        "firstChat": "Acompanha o canal de incidentes que você escolher e as threads dele, mantém uma linha do tempo com horários e redige um relatório pós-incidente sem atribuição de culpa quando tudo terminar.",
-        "line": "Mantém uma linha do tempo em um canal de incidentes e redige o relatório.",
-        "name": "Notas de incidente",
-        "reports": "Aqui, durante e após um incidente",
-        "watches": "O canal de incidentes que você escolher e as threads dele"
+        "name": "Notas de incidente"
       },
       "issue-triage": {
         "does": "Propõe rótulos e duplicatas, e lista os detalhes que faltam, para cada nova issue.",
-        "events": {
-          "issue-opened": {
-            "action": "Propor rótulos e duplicatas",
-            "trigger": "Quando uma issue é aberta"
-          }
-        },
         "example1": "#2210: bug, windows, duplicata de #2188.",
         "example2": "#2214 não tem versão nem passos. Pedir?",
         "firstChat": "Analisa as novas issues da última semana em um repo que você escolher e propõe rótulos e duplicatas aqui.",
         "line": "Rotula novas issues, encontra duplicatas e pede os detalhes que faltam.",
         "name": "Triagem de issues do GitHub",
-        "reports": "Aqui, quando uma issue é aberta",
         "watches": "Novas issues nos repos que você escolher"
-      },
-      "meeting-prep": {
-        "does": "Antes de cada reunião, lista as issues, os pull requests e os documentos relacionados a ela.",
-        "events": {
-          "meeting-soon": {
-            "action": "Nota de preparação",
-            "trigger": "15 minutos antes de uma reunião"
-          }
-        },
-        "example1": "Sync do mobile às 11h: ORC-902 precisa de uma decisão; #4130 está esperando por você.",
-        "example2": "Doc: “Texto da permissão de push”.",
-        "firstChat": "Olha a agenda de hoje e escreve uma breve nota de preparação para cada reunião.",
-        "line": "Antes de cada reunião, as issues, os pull requests e os documentos relacionados a ela.",
-        "name": "Preparação para reunião",
-        "reports": "Aqui, antes de cada reunião",
-        "watches": "Sua agenda"
-      },
-      "oncall-handoff": {
-        "does": "Resume os alertas e incidentes da semana e lista acompanhamentos abertos.",
-        "example1": "12 alertas, 2 incidentes. O alerta de disco em cell-3 disparou 5 vezes.",
-        "example2": "3 acompanhamentos ainda abertos.",
-        "firstChat": "Lê seu canal de alertas e as issues de incidentes da última semana e escreve a passagem de turno.",
-        "line": "Um resumo semanal de alertas, incidentes e acompanhamentos abertos.",
-        "name": "Passagem de turno de plantão",
-        "needsSetup": "Sem conector de ferramenta de plantão: ele só lê os alertas publicados no Slack.",
-        "reports": "Aqui, sextas-feiras às 16h",
-        "schedules": {
-          "weekly-handoff": {
-            "what": "Passagem de turno",
-            "when": "Sextas-feiras às 16h"
-          }
-        },
-        "watches": "Seu canal de alertas e as issues de incidentes"
       },
       "pr-review": {
         "does": "Revisa cada um e lista mudanças arriscadas e testes ausentes, com arquivo e linha.",
-        "events": {
-          "review-requested": {
-            "action": "Revisar e postar aqui",
-            "trigger": "Quando pedirem sua revisão em um pull request"
-          }
-        },
         "example1": "#4121: o contador de retry nunca é zerado, então uma segunda queda interrompe as novas tentativas.",
         "example2": "Nenhum teste cobre o novo caminho de timeout.",
         "firstChat": "Pergunta quais repos cobrir, depois revisa os pull requests abertos que aguardam sua revisão e publica as conclusões aqui, com arquivo e linha. Ele só comenta no GitHub quando você autorizar.",
         "line": "Revisa os pull requests em que pedem sua revisão e lista alterações arriscadas.",
         "name": "Revisão de pull request",
-        "reports": "Aqui, quando uma revisão é solicitada",
         "watches": "Pull requests aguardando sua revisão, nos repos que você escolher"
       },
       "release-notes": {
@@ -31395,18 +31266,11 @@
       },
       "security-check": {
         "does": "Procura segredos vazados, injeção, falta de autenticação e padrões inseguros.",
-        "events": {
-          "pr-merged": {
-            "action": "Verificar",
-            "trigger": "Quando um pull request é mesclado"
-          }
-        },
         "example1": "#4133 registra os cabeçalhos completos da requisição, incluindo o token de autenticação.",
         "example2": "Nada mais esta semana.",
         "firstChat": "Revisa os pull requests mesclados na semana passada em um repo que você escolher e lista tudo o que merece uma segunda olhada, com arquivo e linha.",
         "line": "Analisa alterações mescladas em busca de segredos vazados e código arriscado.",
         "name": "Verificação de segurança",
-        "reports": "Aqui, às segundas-feiras às 9h e quando um pull request é mesclado",
         "schedules": {
           "weekly-review": {
             "what": "As mudanças mescladas da semana",
@@ -31418,18 +31282,12 @@
       "spec-drafts": {
         "does": "Rascunha uma especificação de uma página: problema, decisão, escopo e perguntas em aberto.",
         "example1": "Rascunho: “Compartilhamento de bots v2”. 3 decisões, 2 perguntas em aberto.",
-        "example2": "Salvo no seu Drive como um documento.",
-        "firstChat": "Dê a ele uma thread do Slack ou um documento. Ele rascunha uma especificação de uma página e pergunta sobre o que ficou em aberto.",
         "line": "Transforma uma discussão em uma especificação curta que você pode compartilhar.",
-        "name": "Redação de especificações",
-        "reports": "Aqui, quando você pedir",
-        "watches": "Threads do Slack e documentos que você passar para ele"
+        "name": "Redação de especificações"
       },
       "standup": {
         "does": "Escreve as notas de ontem e o plano de hoje.",
         "example1": "Ontem: mesclado #4121, retry do relay. Os agentes concluíram 2 espaços de trabalho.",
-        "example2": "Hoje: ORC-702, revisar #4130.",
-        "firstChat": "Escreve as notas de ontem a partir dos seus espaços de trabalho, pull requests mesclados e issues movidas. Você as copia para onde sua equipe as lê.",
         "line": "O que você e seus agentes fizeram ontem, e o que vem a seguir.",
         "name": "Notas diárias de standup",
         "reports": "Aqui, dias úteis às 9h",
@@ -31442,20 +31300,13 @@
         "watches": "Seus espaços de trabalho, pull requests e issues"
       },
       "support": {
-        "does": "Lista perguntas sem resposta com links e indica quais já têm uma issue no Linear.",
-        "example1": "3 novas perguntas no #help desde 11h. Mais antiga: SSH remoto continua desconectando, 2 horas.",
-        "example2": "“Posso exportar um bot?” já tem SUP-212.",
-        "firstChat": "Lista perguntas sem resposta nos canais do Slack que você escolher, com links, e indica quais já têm uma issue.",
-        "line": "Mantém uma lista de perguntas que ninguém respondeu.",
         "name": "Triagem de suporte",
         "reports": "Aqui, a cada 2 horas em dias úteis",
         "schedules": {
           "unanswered": {
-            "what": "Perguntas sem resposta",
             "when": "Dias úteis, a cada 2 horas das 9h às 17h"
           }
-        },
-        "watches": "Canais do Slack que você escolher"
+        }
       },
       "unreviewed-work": {
         "does": "Lista espaços de trabalho cujo agente terminou com alterações que ninguém revisou nem transformou em pull request.",

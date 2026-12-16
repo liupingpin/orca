@@ -399,9 +399,9 @@ describe('LarkHostService + LarkBridge', () => {
     )!
 
     await expect(
-      service.bridge.postUpdate(externalId, 'other', 'wrong turn', 'r1')
+      service.bridge.postUpdate(externalId, 'other', { text: 'wrong turn' }, 'r1')
     ).rejects.toThrow('no_current_turn')
-    await service.bridge.postUpdate(externalId, 'om_grp_root', 'Running tests', 'r2')
+    await service.bridge.postUpdate(externalId, 'om_grp_root', { text: 'Running tests' }, 'r2')
     expect(server.ops.filter((op) => op.content?.includes('Running tests'))).toMatchObject([
       { kind: 'reply', targetId: 'om_grp_root', replyInThread: true }
     ])

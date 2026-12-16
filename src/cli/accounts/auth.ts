@@ -123,6 +123,12 @@ export async function runAuthLogin(
         ].join('\n')
       )
     },
+    onPromptReplaced: (waiting) => {
+      const prompt = waiting.prompt
+      if (isOrcaAccountApprovalPrompt(prompt)) {
+        process.stderr.write(`\nNext, approve sign-in at:\n\n  ${prompt.verificationUrl}\n\n`)
+      }
+    },
     interrupted: {
       finished: `Interrupted, but the sign-in had already finished: this host is signed in. Run \`${resolveInvokedCliCommand()} auth logout\` to undo it.`,
       unconfirmed: `Interrupted, and the host didn't confirm the sign-in stopped. Run \`${resolveInvokedCliCommand()} auth status\` to check.`

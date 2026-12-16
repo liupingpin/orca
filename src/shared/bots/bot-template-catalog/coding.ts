@@ -1,4 +1,5 @@
 import type { BotTemplate } from '../bot-templates'
+import { GITHUB_EVENTS, USES_GH } from './setup-notes'
 
 export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
   {
@@ -25,6 +26,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
       }
     ],
     skills: ['pr-review-checklist'],
+    needsSetup: GITHUB_EVENTS,
     example: [
       '#4121: the retry counter is never reset, so a second outage stops retries.',
       'No test covers the new timeout path.'
@@ -38,24 +40,16 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
     firstChat:
       'Give it a bug report or an issue link. It starts an agent in a new workspace that writes down how to reproduce it, then reports the cause. It writes a fix only after you agree.',
     mascot: 'H1',
-    watches: 'Bug reports you hand it, and Linear issues assigned to you',
+    watches: 'Bug reports you hand it, here or in Feishu',
     does: 'Reproduces the bug in a new workspace, finds where it starts, and proposes a fix.',
     reports: 'Here, when it has a repro and a cause',
-    connectors: ['github', 'linear'],
+    connectors: [],
     schedules: [],
-    events: [
-      {
-        id: 'linear-assigned',
-        name: 'When a Linear issue is assigned to you: investigate it',
-        source: 'linear',
-        event: 'assigned',
-        prompt:
-          'A Linear issue was assigned to my owner. If it is a bug, reproduce it with the bug-reproduction skill in a new workspace and report the steps and the cause here. Don’t start a fix until my owner agrees.'
-      }
-    ],
+    events: [],
     skills: ['bug-reproduction'],
+    needsSetup: USES_GH,
     example: [
-      'Reproduced ORC-640 on Windows: paste drops the last line when it has no newline.',
+      'Reproduced #640 on Windows: paste drops the last line when it has no newline.',
       'Cause: the paste end marker goes out before the final chunk. Start a fix?'
     ]
   },
@@ -70,7 +64,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
     watches: 'Packages in the repos you pick',
     does: 'Lists advisories and outdated packages, most urgent first; upgrades one group per pull request once agreed.',
     reports: 'Here, Mondays at 9 AM',
-    connectors: ['github'],
+    connectors: [],
     schedules: [
       {
         id: 'weekly-check',
@@ -83,6 +77,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
     ],
     events: [],
     skills: ['dependency-upgrade'],
+    needsSetup: USES_GH,
     example: [
       '1 advisory: http-client 6.19 has a high-severity fix in 6.21.',
       '4 minor upgrades can go in one pull request.'
@@ -128,7 +123,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
     watches: 'Your Orca workspaces and their pull requests',
     does: 'Lists workspaces that are done or abandoned, with uncommitted changes; removes only the ones you pick.',
     reports: 'Here, Fridays at 4 PM',
-    connectors: ['github'],
+    connectors: [],
     schedules: [
       {
         id: 'weekly-list',
@@ -141,6 +136,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
     ],
     events: [],
     skills: ['workspace-hygiene'],
+    needsSetup: USES_GH,
     example: [
       '6 workspaces are done: their pull requests merged this week.',
       '2 folders haven’t changed since Oct 20.'
@@ -179,6 +175,7 @@ export const BOT_TEMPLATES_CODING: readonly BotTemplate[] = [
       }
     ],
     skills: ['security-checklist'],
+    needsSetup: GITHUB_EVENTS,
     example: [
       '#4133 logs the full request headers, including the auth token.',
       'Nothing else this week.'

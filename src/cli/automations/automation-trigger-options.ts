@@ -97,7 +97,7 @@ export function formatAutomationTriggerOptions(
       ...(workflows ? [`  ${WORKFLOW_WAIT_RECIPE}`] : []),
       ...(older
         ? [
-            `  ${bot?.name ?? 'This bot'}'s Orca Cloud doesn't send ${GITHUB2_EVENT_KINDS.map((event) => `github.${event}`).join(', ')} or label= yet: to follow a pull request, wait on github.ci_failed, pr_merged, review, review_comment and comment until it updates.`
+            `  Orca doesn't send ${GITHUB2_EVENT_KINDS.map((event) => `github.${event}`).join(', ')} or label= yet: to follow a pull request, wait on github.ci_failed, pr_merged, review, review_comment and comment until it updates.`
           ]
         : [])
     ].join('\n')

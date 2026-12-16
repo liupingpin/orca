@@ -1,33 +1,35 @@
 import type { BotTemplate } from '../bot-templates'
+import { GITHUB_EVENTS, IN_FEISHU_USES_GH } from './setup-notes'
 
 export const BOT_TEMPLATES_SUPPORT: readonly BotTemplate[] = [
   {
     id: 'support',
     category: 'support',
     name: 'Support triage',
-    line: 'Keeps a list of questions nobody has answered.',
+    line: 'Answers questions in your Feishu group and lists the ones that need you.',
     firstChat:
-      'Lists unanswered questions in the Slack channels you pick, with links, and notes which already have an issue.',
+      'Add it to your Feishu support group. When someone mentions it with a question, it answers what it can and keeps a list of the ones that need you, noting which already have a GitHub issue.',
     mascot: 'A1',
-    watches: 'Slack channels you pick',
-    does: 'Lists unanswered questions with links, and notes which already have a Linear issue.',
+    watches: 'Questions people mention it with in Feishu',
+    does: 'Answers what it can, lists what needs you, and notes which already have a GitHub issue.',
     reports: 'Here, every 2 hours on weekdays',
-    connectors: ['slack', 'linear'],
+    connectors: [],
     schedules: [
       {
         id: 'unanswered',
         when: 'Weekdays, every 2 hours from 9 AM to 5 PM',
-        what: 'Unanswered questions',
+        what: 'Questions that need you',
         rrule: '0 9-17/2 * * 1-5',
         prompt:
-          'List new questions nobody has answered in the Slack channels my owner picked, oldest first, with links. Note which already have an issue.'
+          'From my notes, list the questions people asked me in Feishu since the last list that I couldn’t answer, oldest first, with who asked. Note which already have a GitHub issue (gh search issues).'
       }
     ],
     events: [],
     skills: ['issue-triage'],
+    needsSetup: IN_FEISHU_USES_GH,
     example: [
-      '3 new questions in #help since 11 AM. Oldest: SSH remote keeps disconnecting, 2 hours.',
-      '“Can I export a bot?” already has SUP-212.'
+      '3 questions since 11 AM need you. Oldest: SSH remote keeps disconnecting, 2 hours.',
+      '“Can I export a bot?” already has #212.'
     ]
   },
   {
@@ -36,12 +38,12 @@ export const BOT_TEMPLATES_SUPPORT: readonly BotTemplate[] = [
     name: 'Feedback digest',
     line: 'Turns feedback into a weekly list of themes.',
     firstChat:
-      'Groups the last month of feedback in the channels you pick into themes, with counts and quotes.',
+      'Mention it with feedback in your Feishu groups, or forward feedback to it. It keeps each piece and groups the week’s into themes, with counts and quotes.',
     mascot: 'F1',
-    watches: 'Slack feedback channels',
-    does: 'Groups feedback into themes with quotes and counts, and links existing Linear issues.',
+    watches: 'Feedback people mention it with or forward to it in Feishu',
+    does: 'Groups feedback into themes with quotes and counts, and links existing GitHub issues.',
     reports: 'Here, Mondays at 9 AM',
-    connectors: ['slack', 'linear'],
+    connectors: [],
     schedules: [
       {
         id: 'weekly-themes',
@@ -49,13 +51,14 @@ export const BOT_TEMPLATES_SUPPORT: readonly BotTemplate[] = [
         what: 'Themes of the week',
         rrule: '0 9 * * 1',
         prompt:
-          'Group last week’s feedback in the channels my owner picked into themes with the feedback-themes skill, biggest first.'
+          'Group last week’s feedback that people sent me in Feishu into themes with the feedback-themes skill, biggest first. Link existing GitHub issues.'
       }
     ],
     events: [],
     skills: ['feedback-themes'],
+    needsSetup: IN_FEISHU_USES_GH,
     example: [
-      'Top theme: pasting in the Windows terminal, 7 people, linked ORC-640.',
+      'Top theme: pasting in the Windows terminal, 7 people, linked #640.',
       'New this week: 3 people asked to export a bot.'
     ]
   },
@@ -63,29 +66,21 @@ export const BOT_TEMPLATES_SUPPORT: readonly BotTemplate[] = [
     id: 'bug-intake',
     category: 'support',
     name: 'Bug report intake',
-    line: 'Turns bug reports in Slack into tracked issues with repro steps.',
+    line: 'Turns bug reports in Feishu into GitHub issues with repro steps.',
     firstChat:
-      'Reads the channel you pick and drafts an issue for each new bug report. It files them only after you approve.',
+      'Mention it with a bug report in your Feishu group. It drafts a GitHub issue with repro steps and files it only after you approve.',
     mascot: 'Q1',
-    watches: 'The Slack channel where bugs are reported',
-    does: 'Drafts a Linear issue with repro steps for each bug report; files it once approved.',
-    reports: 'Here, when a bug is reported',
-    connectors: ['slack', 'linear'],
+    watches: 'Bug reports people mention it with in Feishu',
+    does: 'Drafts a GitHub issue with repro steps for each bug report; files it once approved.',
+    reports: 'In the Feishu thread, when a bug is reported',
+    connectors: [],
     schedules: [],
-    events: [
-      {
-        id: 'bug-posted',
-        name: 'When someone posts in your bugs channel: draft an issue',
-        source: 'slack',
-        event: 'message',
-        prompt:
-          'Someone posted in the bugs channel. If it reports a bug, draft an issue with the issue-triage skill: title, steps, expected and actual result, and any likely duplicate. Post the draft here; file it only after my owner approves.'
-      }
-    ],
+    events: [],
     skills: ['issue-triage'],
+    needsSetup: IN_FEISHU_USES_GH,
     example: [
       'Drafted: “Terminal freezes after sleep on macOS 27”, steps from the thread.',
-      'Possible duplicate of ORC-702.'
+      'Possible duplicate of #702.'
     ]
   },
   {
@@ -112,6 +107,7 @@ export const BOT_TEMPLATES_SUPPORT: readonly BotTemplate[] = [
       }
     ],
     skills: ['issue-triage'],
+    needsSetup: GITHUB_EVENTS,
     example: [
       '#2210: bug, windows, duplicate of #2188.',
       '#2214 has no version or steps. Ask for them?'

@@ -9,6 +9,7 @@ import { translate } from '@/i18n/i18n'
 import { useBotLark } from '@/lib/bot-lark-state'
 import { botLarkApps, type Bot } from '../../../../shared/bot-types'
 import { LarkIcon } from '../icons/LarkIcon'
+import { GitHubIcon } from '../icons/GitHubIcon'
 export type BotConnector = {
   id: 'slack' | 'discord' | 'telegram' | 'lark' | 'google' | 'linear' | 'github' | 'webhooks'
   label: string
@@ -29,6 +30,13 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
     Icon: LarkIcon,
     available: true,
     add: 'link'
+  },
+  {
+    id: 'github',
+    label: 'GitHub',
+    Icon: GitHubIcon,
+    available: true,
+    add: 'link'
   }
 ]
 
@@ -39,10 +47,14 @@ export function useBotConnectorAvailable(
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): (connector: BotConnector) => boolean {
   const lark = useBotLark(hostId)
-  return (connector) => connector.id === 'lark' && lark.status === 'ready'
+  return (connector) =>
+    connector.id === 'github' || (connector.id === 'lark' && lark.status === 'ready')
 }
 
 export function connectorAdded(bot: Bot, id: BotConnector['id']): boolean {
+  if (id === 'github') {
+    return bot.github?.repos !== undefined
+  }
   return id === 'lark' && botLarkApps(bot).length > 0
 }
 

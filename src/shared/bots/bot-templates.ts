@@ -103,7 +103,7 @@ export const BOT_TEMPLATES: readonly BotTemplate[] = [
   ...BOT_TEMPLATES_PLANNING,
   ...BOT_TEMPLATES_OPS,
   ...BOT_TEMPLATES_PERSONAL
-].map((template) => ({ ...template, connectors: [], events: [] }))
+]
 
 export function botTemplate(id: string | undefined): BotTemplate | null {
   return BOT_TEMPLATES.find((entry) => entry.id === id) ?? null

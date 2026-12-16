@@ -1,4 +1,5 @@
 import type { BotTemplate } from '../bot-templates'
+import { GITHUB_EVENTS, USES_GH } from './setup-notes'
 
 export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
   {
@@ -12,7 +13,7 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
     watches: 'Pull requests, checks and workspaces',
     does: 'Keeps a short readiness list: failing checks, pull requests waiting for review, open blockers.',
     reports: 'Here, weekday mornings',
-    connectors: ['github'],
+    connectors: [],
     schedules: [
       {
         id: 'readiness-list',
@@ -25,6 +26,7 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
     ],
     events: [],
     skills: ['release-readiness'],
+    needsSetup: USES_GH,
     example: [
       '1.5 is blocked by one failing check: typecheck on #4121.',
       'Two pull requests still need a review: #4108, #4130.'
@@ -41,10 +43,11 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
     watches: 'Pull requests merged since the last release',
     does: 'Drafts release notes for users in three groups: new, fixed, changed.',
     reports: 'Here, when you ask',
-    connectors: ['github'],
+    connectors: [],
     schedules: [],
     events: [],
     skills: ['release-notes-style'],
+    needsSetup: USES_GH,
     example: ['Draft for 1.5: 4 new, 9 fixed, 2 changed.', 'Biggest change: bots can share skills.']
   },
   {
@@ -80,8 +83,7 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
       }
     ],
     skills: ['ci-failure-triage'],
-    needsSetup:
-      'GitHub can’t filter failures by branch yet, so the bot looks at every failure in the repo and skips the ones that don’t matter. Each one costs a turn.',
+    needsSetup: GITHUB_EVENTS,
     example: [
       '#4130 typecheck: a renamed export, two call sites missed. Fix is one commit.',
       'Flakiest this week: terminal-resize test, 4 of 30 runs.'
@@ -93,26 +95,26 @@ export const BOT_TEMPLATES_RELEASES: readonly BotTemplate[] = [
     name: 'Deploy watch',
     line: 'Posts what changed in each deploy and flags failed ones.',
     firstChat:
-      'Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.',
+      'Asks which repos deploy through GitHub Actions and which workflow deploys, then summarizes each deploy from the pull requests it shipped.',
     mascot: 'I1',
-    watches: 'Calls from your deploy tool',
+    watches: 'Deploy workflow runs in the repos you pick',
     does: 'Summarizes each deploy from the pull requests it shipped, and flags failed ones.',
-    reports: 'Here, after each deploy',
-    connectors: ['github'],
-    schedules: [],
-    events: [
+    reports: 'Here, hourly on weekdays',
+    connectors: [],
+    schedules: [
       {
-        id: 'deploy-called',
-        name: 'When your deploy tool calls: summarize the deploy',
-        source: 'webhook',
-        event: 'call',
+        id: 'deploy-runs',
+        when: 'Weekdays, every hour from 9 AM to 6 PM',
+        what: 'Deploys since the last check',
+        rrule: '0 9-18 * * 1-5',
         prompt:
-          'The deploy tool called. Read what it sent, find the pull requests this deploy shipped, and post a short summary here. Lead with a failure if it failed.'
+          'List the deploy workflow runs since the last check in the repos my owner picked (gh run list --workflow <the deploy workflow>). For each, find the pull requests it shipped and post a short summary here. Lead with a failure if one failed. Stay quiet if nothing deployed.'
       }
     ],
+    events: [],
     skills: [],
     needsSetup:
-      'No deploy-tool connector: you add the automation’s address to your deploy tool by hand.',
+      'Watches only deploys that run in GitHub Actions, through the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.',
     example: [
       'Production deploy 14:02: 5 pull requests, including the relay retry fix.',
       'Staging deploy failed at migrate: column already exists.'

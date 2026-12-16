@@ -155,6 +155,11 @@ export class OrcaServerSignIn {
     this.listeners.clear()
   }
 
+  /** For account changes made outside a sign-in flow, such as a background token refresh. */
+  notifyChanged(): void {
+    this.publish()
+  }
+
   private publish(): OrcaAccountServerStatus {
     const status = this.status()
     for (const listener of this.listeners) {

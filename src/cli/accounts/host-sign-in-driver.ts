@@ -39,6 +39,8 @@ type DriveHostSignIn<T extends HostSignInFlow> = {
   accepts?: (waiting: T) => boolean
   /** Shows the prompt; may return what stops anything it started (a paste reader). */
   onWaiting: (waiting: T) => Promise<(() => void) | void>
+  /** Shows a prompt the host replaced while waiting. */
+  onPromptReplaced?: (waiting: T) => void
   /** What Ctrl+C says when the host had already finished, or didn't confirm it stopped. */
   interrupted: { finished: string; unconfirmed: string }
 }
@@ -90,7 +92,16 @@ export async function driveHostSignInAs<T extends HostSignInFlow, A>(
       return waiting
     }
     stop = (await step(args.onWaiting(waiting))) ?? stop
-    const done = await step(waitFor(waiting, (status) => SETTLED.has(status.phase)))
+    let shown = waiting.revision
+    const done = await step(
+      waitFor(waiting, (status) => {
+        if (status.phase === 'waiting' && status.revision > shown) {
+          shown = status.revision
+          args.onPromptReplaced?.(status)
+        }
+        return SETTLED.has(status.phase)
+      })
+    )
     finished = true
     return done
   } catch (error) {

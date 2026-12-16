@@ -237,6 +237,13 @@ export function handleFakeLarkHttp(
     sendJson(res, 200, { code: 0, data: { file_key: fileKey } })
     return
   }
+  if (path === '/open-apis/im/v1/images' && req.method === 'POST') {
+    const imageKey = `img_v3_${state.uploads.length + 1}`
+    const nameMatch = /filename="([^"]+)"/.exec(body)
+    state.uploads.push({ fileName: nameMatch?.[1] ?? 'image', fileKey: imageKey })
+    sendJson(res, 200, { code: 0, data: { image_key: imageKey } })
+    return
+  }
   if (path === '/open-apis/im/v1/chats' && req.method === 'GET') {
     sendJson(res, 200, {
       code: 0,

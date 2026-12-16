@@ -10,6 +10,7 @@ import {
 import { ACCOUNT_CONNECTORS, useBotConnectorAvailable } from '@/components/bots/bot-connectors'
 import { Button } from '@/components/ui/button'
 import { BotLarkCard } from '@/components/bots/lark/BotLarkCard'
+import { BotLocalGitHubCard } from '@/components/bots/github/BotLocalGitHubCard'
 import {
   BotConnectorPageShown,
   BotConnectorRowKey,
@@ -47,6 +48,8 @@ function BotConnectorEntryCard({
   switch (entry.kind) {
     case 'lark':
       return <BotLarkCard bot={bot} app={entry.lark} title={title} />
+    case 'github':
+      return <BotLocalGitHubCard bot={bot} title={title} />
     case 'app':
       return <BotToolAppRow bot={bot} entry={entry} title={title} />
     default:
@@ -73,9 +76,13 @@ function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }):
         ))}
       </div>
       <p className="max-w-64 text-xs leading-5 text-muted-foreground">
-        {t('feishu.emptyNote', 'Chat with {{name}} in Feishu groups and direct messages.', {
-          name: bot.name
-        })}
+        {t(
+          'feishu.emptyNote',
+          'Chat with {{name}} in Feishu groups and direct messages, or add GitHub to start its automations on new activity in your repos.',
+          {
+            name: bot.name
+          }
+        )}
       </p>
       {onAdd ? (
         <Button size="sm" onClick={onAdd}>

@@ -42,9 +42,7 @@ export function AppRailAccountMenuContent({
   viewAtOpenRef
 }: AppRailAccountMenuContentProps): React.JSX.Element {
   const t = useTranslate()
-  const feishu = useAppStore((s) => s.orcaProfileAuthStatus?.provider === 'feishu')
   const canSignIn = useAppStore((s) => s.orcaProfileAuthStatus?.configured === true)
-  const reconnect = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'reconnect-required')
   const signingIn = useAppStore((s) => Boolean(s.orcaProfileSignInProgress))
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
 
@@ -102,11 +100,7 @@ export function AppRailAccountMenuContent({
           )}
           {signingIn
             ? t('auto.components.OrcaSignInProgress.signingIn', 'Signing in…')
-            : feishu
-              ? t('feishu.signIn', 'Sign in with Feishu')
-              : reconnect
-                ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
-                : t('appRail.signIn', 'Sign in')}
+            : t('feishu.signIn', 'Sign in with Feishu')}
         </DropdownMenuItem>
       ) : null}
       {account || canSignIn ? <DropdownMenuSeparator /> : null}

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -105,6 +105,40 @@ it('cancels device authorization without committing an account', async () => {
     status: 'cancelled',
     auth: { state: 'local' }
   })
+})
+
+it('re-registers a deleted login app and shares the new one outside the profile', async () => {
+  const auth = account()
+  vi.stubEnv('ORCA_FEISHU_APP_ID', undefined)
+  vi.stubEnv('ORCA_FEISHU_APP_SECRET', undefined)
+  let registrations = 0
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    const form = new URLSearchParams(String(init.body))
+    const basic = new Headers(init.headers).get('Authorization') ?? ''
+    switch (new URL(url).pathname) {
+      case '/oauth/v1/app/registration':
+        if (form.get('action') === 'begin') {
+          return Response.json({ ...challenge, user_code: 'setup' })
+        }
+        registrations++
+        return Response.json({ client_id: `cli_${registrations}`, client_secret: 's' })
+      case '/oauth/v1/device_authorization':
+        return Buffer.from(basic.replace('Basic ', ''), 'base64').toString().startsWith('cli_1:')
+          ? Response.json({ error: 'invalid_client' }, { status: 400 })
+          : Response.json(challenge)
+      case '/oauth/v3/token':
+        return Response.json({ access_token: 'a', expires_in: 7200 })
+      case '/open-apis/authen/v1/user_info':
+        return Response.json({ code: 0, data: { open_id: 'ou_test', name: '小林' } })
+      default:
+        throw new Error('Unexpected endpoint')
+    }
+  })
+  const result = await auth.connect(async () => {})
+  expect(result.status).toBe('connected')
+  expect(registrations).toBe(2)
+  expect(auth.status().cloud?.userId).toBe('feishu:cli_2:ou_test')
+  expect(existsSync(join(dirs[0], 'feishu-login-app.enc'))).toBe(true)
 })
 
 it('registers a personal app once and persists a renewed login across restarts', async () => {

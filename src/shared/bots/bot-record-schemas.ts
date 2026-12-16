@@ -32,6 +32,7 @@ export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS.flatMap((a
 export const BOT_NAME_MAX_LENGTH = 64
 export const BOT_HANDED_PAIRED_WORKSPACES_MAX = 50
 export const BOT_MAX_MEMBERS = 200
+export const BOT_MAX_GITHUB_REPOS = 20
 
 const BotNameText = lazyZodSchema(() =>
   z
@@ -91,7 +92,12 @@ export const BotLinearSchema = lazyZodSchema(() =>
 /** The bot answers on GitHub, in every installation of Orca's one shared GitHub app the owner's link can see but the removed ones. */
 export const BotGitHubSchema = lazyZodSchema(() =>
   z.object({
-    removedInstallationIds: z.array(z.string().min(1)).max(100).optional()
+    removedInstallationIds: z.array(z.string().min(1)).max(100).optional(),
+    /** The repos this computer's gh watches for the bot's GitHub rules, as owner/name. */
+    repos: z
+      .array(z.string().regex(/^[\w.-]+\/[\w.-]+$/))
+      .max(BOT_MAX_GITHUB_REPOS)
+      .optional()
   })
 )
 

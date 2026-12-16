@@ -1,7 +1,11 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ConnectorReview } from '../../connector-review-contract'
-import { CONNECTOR_ACTION_VERBS, ConnectorActionArgs } from '../../connector-action-contract'
+import {
+  CONNECTOR_ACTION_VERBS,
+  CONNECTOR_REPLY_MAX_FILES,
+  ConnectorActionArgs
+} from '../../connector-action-contract'
 
 /** Why `connector.reply` refused; connector_unavailable comes after the host's own retries. */
 export const CONNECTOR_REPLY_ERROR_CODES = [
@@ -25,9 +29,25 @@ export const CONNECTOR_REPLY_HTML_PAGE_AS_FILE =
 export const CONNECTOR_REPLY_UNAVAILABLE =
   "Replies aren't available from this host yet; the agent's final message is posted to the thread when the turn ends."
 
+/** Feishu takes a file up to 30 MB. */
+export const CONNECTOR_REPLY_MAX_FILE_BYTES = 30 * 1024 * 1024
+
 const createReplyText = () => ({
   replyId: z.string().min(1, 'Missing reply id'),
-  text: z.string().min(1, 'Missing text'),
+  // Optional only with files: the handler refuses a reply with neither.
+  text: z.string().min(1, 'Missing text').optional(),
+  // The bot's chat runs on this host, so the host reads each file from its absolute path: a
+  // local RPC message is too small to carry the bytes.
+  files: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(255),
+        path: z.string().min(1).max(4096)
+      })
+    )
+    .min(1)
+    .max(CONNECTOR_REPLY_MAX_FILES)
+    .optional(),
   // Inline notes on the pull request the conversation is on; elsewhere they follow the text.
   review: ConnectorReview.optional(),
   // The caller can send a whole HTML page as a file; only then may Slack text holding one be refused.

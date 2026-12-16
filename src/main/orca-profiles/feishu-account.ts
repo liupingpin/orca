@@ -11,10 +11,12 @@ import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import {
   feishuApp,
+  type FeishuApp,
   FeishuAuthError,
   registerFeishuApp,
   verifyFeishuUser
 } from '../lark/feishu-login'
+import { readSharedFeishuApp, writeSharedFeishuApp } from './feishu-login-app-store'
 import { getOrcaProfileDirectory } from './profile-storage-paths'
 import { getOrcaProfileListState } from './profile-index-store'
 import { sealedStorageRefusal } from './cloud-session/profile-cloud-session-sealing'
@@ -147,12 +149,15 @@ export class FeishuAccount {
   }
 
   async connect(
-    openBrowser: (url: string) => Promise<void>
+    openBrowser: (url: string) => Promise<void>,
+    outerSignal?: AbortSignal
   ): Promise<ConnectCurrentOrcaProfileResult> {
     cancelOrcaCloudSignIn()
     const attempt = beginCloudConnectAttempt()
     const controller = new AbortController()
-    const { signal } = controller
+    const signal = outerSignal
+      ? AbortSignal.any([outerSignal, controller.signal])
+      : controller.signal
     const check = () => {
       if (signal.aborted || !isNewestCloudConnectAttempt(attempt)) {
         throw new FeishuAuthError('cancelled')
@@ -182,13 +187,31 @@ export class FeishuAccount {
           error: 'Set both ORCA_FEISHU_APP_ID and ORCA_FEISHU_APP_SECRET.'
         }
       }
-      let app = clientId && secret ? { client_id: clientId, client_secret: secret } : data.app
-      if (!app) {
-        app = await registerFeishuApp(open, signal)
-        check()
-        this.write({ profileId: data.profileId, app })
+      const pinned = clientId && secret ? { client_id: clientId, client_secret: secret } : undefined
+      const shared = pinned ? undefined : readSharedFeishuApp(this.root)
+      let app = pinned ?? shared ?? data.app
+      if (!pinned && !shared && app) {
+        // Adopt the app a profile registered before the login app was shared.
+        writeSharedFeishuApp(this.root, app)
       }
-      const user = await verifyFeishuUser(app, open, signal)
+      const register = async (): Promise<FeishuApp> => {
+        const created = await registerFeishuApp(open, signal)
+        check()
+        writeSharedFeishuApp(this.root, created)
+        return created
+      }
+      app ??= await register()
+      let user
+      try {
+        user = await verifyFeishuUser(app, open, signal)
+      } catch (error) {
+        if (pinned || !(error instanceof FeishuAuthError) || error.reason !== 'invalid-app') {
+          throw error
+        }
+        writeSharedFeishuApp(this.root, undefined)
+        app = await register()
+        user = await verifyFeishuUser(app, open, signal)
+      }
       check()
       this.epoch++
       this.write({ profileId: data.profileId, app, session: { ...user, linkedAt: Date.now() } })

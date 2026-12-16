@@ -7618,31 +7618,16 @@
         "firstChat": "Hangi repoların inceleneceğini sorar. Bu repolarda incelemenizi bekleyen açık pull request'leri inceler ve bulgularını dosya ve satır bilgisiyle burada paylaşır. Siz izin verene kadar GitHub'da yorum yazmaz.",
         "watches": "Seçtiğiniz repolarda incelemenizi bekleyen pull request'ler",
         "does": "Her birini inceler; riskli değişiklikleri ve eksik testleri dosya ve satır bilgisiyle listeler.",
-        "reports": "İnceleme istendiğinde, burada",
         "example1": "#4121: Yeniden deneme sayacı hiç sıfırlanmıyor; bu yüzden ikinci kesintide yeniden denemeler duruyor.",
-        "example2": "Yeni zaman aşımı durumunu kapsayan test yok.",
-        "events": {
-          "review-requested": {
-            "trigger": "Bir pull request'i incelemeniz istendiğinde",
-            "action": "İncele ve sonucu burada paylaş"
-          }
-        }
+        "example2": "Yeni zaman aşımı durumunu kapsayan test yok."
       },
       "bug-investigation": {
         "name": "Hata araştırması",
         "line": "Bildirilen hatayı yeniden üretir ve nereden kaynaklandığını bulur.",
         "firstChat": "Bir hata bildirimi veya sorun bağlantısı verin. Yeni bir çalışma alanında bir ajan başlatır. Ajan, hatayı yeniden üretme adımlarını kaydeder ve nedenini bildirir. Yalnızca onayınızdan sonra düzeltme yazar.",
-        "watches": "İlettiğiniz hata bildirimleri ve size atanan Linear sorunları",
         "does": "Hatayı yeni bir çalışma alanında yeniden üretir, nedenini bulur ve bir düzeltme önerir.",
         "reports": "Hatayı yeniden üretip nedenini bulduğunda, burada",
-        "example1": "ORC-640 Windows'ta yeniden üretildi: Metin yeni satır karakteriyle sonlanmıyorsa yapıştırma sırasında son satır kayboluyor.",
-        "example2": "Nedeni: Yapıştırma sonu işareti, son veri parçasından önce gönderiliyor. Düzeltmeye başlansın mı?",
-        "events": {
-          "linear-assigned": {
-            "trigger": "Size bir Linear sorunu atandığında",
-            "action": "Sorunu araştır"
-          }
-        }
+        "example2": "Nedeni: Yapıştırma sonu işareti, son veri parçasından önce gönderiliyor. Düzeltmeye başlansın mı?"
       },
       "dependency-updates": {
         "name": "Bağımlılık güncellemeleri",
@@ -7698,19 +7683,12 @@
         "firstChat": "Seçtiğiniz repoda geçen hafta merge edilen pull request'leri inceler. Yeniden bakılması gereken yerleri dosya ve satır bilgisiyle listeler.",
         "watches": "Seçtiğiniz repolarda merge edilen pull request'ler",
         "does": "Açığa çıkmış gizli bilgileri, enjeksiyon açıklarını, eksik kimlik doğrulamasını ve güvenli olmayan varsayılanları arar.",
-        "reports": "Pazartesi günleri saat 09.00'da ve bir pull request merge edildiğinde, burada",
         "example1": "#4133, kimlik doğrulama belirteci dahil tüm istek üst bilgilerini günlüğe yazıyor.",
         "example2": "Bu hafta başka bulgu yok.",
         "schedules": {
           "weekly-review": {
             "when": "Pazartesi günleri saat 09.00'da",
             "what": "Bu hafta merge edilen değişiklikler"
-          }
-        },
-        "events": {
-          "pr-merged": {
-            "trigger": "Bir pull request merge edildiğinde",
-            "action": "Kontrol et"
           }
         }
       },
@@ -7746,8 +7724,6 @@
         "firstChat": "Son iki haftanın kontrol sonuçlarını okuyup tutarsız sonuç verenleri listeler. Ardından açık pull request'lerinizdeki her başarısız kontrolü açıklar. Düzeltmeye yalnızca onayınızla başlar.",
         "watches": "Seçtiğiniz repolarda çalıştırılan kontroller",
         "does": "Tutarsız sonuçları gerçek hatalardan ayırır, her hatayı açıklar ve tutarsız kontrollerin listesini tutar.",
-        "reports": "Pazartesi günleri saat 09.00'da ve bir kontrol başarısız olduğunda, burada",
-        "needsSetup": "GitHub hataları henüz branch'e göre filtreleyemediği için bot repodaki her hatayı inceler ve ilgisiz olanları atlar. Her hata bir tur harcar.",
         "example1": "#4130 tür denetimi: Dışa aktarılan bir ad değiştirilmiş ama kullanıldığı iki yer güncellenmemiş. Tek commit ile düzeltilebilir.",
         "example2": "Bu hafta en tutarsız test: terminal-resize, 30 çalıştırmanın 4'ünde başarısız oldu.",
         "schedules": {
@@ -7755,55 +7731,28 @@
             "when": "Pazartesi günleri saat 09.00'da",
             "what": "Tutarsız sonuç veren kontroller"
           }
-        },
-        "events": {
-          "check-failed": {
-            "trigger": "Bir kontrol başarısız olduğunda",
-            "action": "Sonucun tutarsızlıktan mı yoksa gerçek bir hatadan mı kaynaklandığını belirt"
-          }
         }
       },
       "deploy-watch": {
         "name": "Dağıtım takibi",
         "line": "Her dağıtımda nelerin değiştiğini paylaşır ve başarısız dağıtımları işaretler.",
-        "firstChat": "Dağıtım aracınızın çağırabileceği bir otomasyon adresi verir. Her dağıtımı, içerdiği pull request'lere göre özetler.",
-        "watches": "Dağıtım aracınızdan gelen çağrılar",
         "does": "Her dağıtımı içerdiği pull request'lere göre özetler ve başarısız olanları işaretler.",
-        "reports": "Her dağıtımdan sonra, burada",
-        "needsSetup": "Dağıtım aracı için bağlayıcı yok. Otomasyonun adresini dağıtım aracınıza elle eklemeniz gerekir.",
         "example1": "Saat 14.02'deki üretim dağıtımı: Aktarıcının yeniden deneme düzeltmesi dahil 5 pull request.",
-        "example2": "Test ortamına dağıtım, veritabanı geçişinde durdu: Sütun zaten var.",
-        "events": {
-          "deploy-called": {
-            "trigger": "Dağıtım aracınız çağrı yaptığında",
-            "action": "Dağıtımı özetle"
-          }
-        }
+        "example2": "Test ortamına dağıtım, veritabanı geçişinde durdu: Sütun zaten var."
       },
       "support": {
         "name": "Destek taleplerini sınıflandırma",
-        "line": "Henüz yanıtlanmamış soruların listesini tutar.",
-        "firstChat": "Seçtiğiniz Slack kanallarındaki yanıtsız soruları bağlantılarıyla listeler ve hangileri için zaten sorun kaydı açıldığını belirtir.",
-        "watches": "Seçtiğiniz Slack kanalları",
-        "does": "Yanıtsız soruları bağlantılarıyla listeler; hangilerinin Linear kaydı olduğunu belirtir.",
         "reports": "Hafta içi iki saatte bir, burada",
-        "example1": "Saat 11.00'den beri #help kanalında 3 yeni soru var. En eskisi 2 saattir bekliyor: Uzak SSH bağlantısı sürekli kopuyor.",
-        "example2": "“Bir botu dışa aktarabilir miyim?” sorusu için SUP-212 kaydı zaten var.",
         "schedules": {
           "unanswered": {
-            "when": "Hafta içi 09.00–17.00 arasında iki saatte bir",
-            "what": "Yanıtsız sorular"
+            "when": "Hafta içi 09.00–17.00 arasında iki saatte bir"
           }
         }
       },
       "feedback": {
         "name": "Geri bildirim özeti",
         "line": "Geri bildirimlerden haftalık bir konu listesi hazırlar.",
-        "firstChat": "Seçtiğiniz kanallarda son bir ayda verilen geri bildirimleri konularına göre gruplar, her konu için sayılar ve alıntılar sunar.",
-        "watches": "Slack geri bildirim kanalları",
-        "does": "Geri bildirimleri konularına göre gruplar, sayı ve alıntılar verir ve mevcut Linear sorunlarına bağlantı ekler.",
         "reports": "Pazartesi günleri saat 09.00'da, burada",
-        "example1": "En çok konuşulan konu: Windows terminalinde yapıştırma. 7 kişi bildirdi; ilgili sorun ORC-640.",
         "example2": "Bu hafta yeni: 3 kişi botları dışa aktarmak istedi.",
         "schedules": {
           "weekly-themes": {
@@ -7814,19 +7763,7 @@
       },
       "bug-intake": {
         "name": "Hata bildirimlerini toplama",
-        "line": "Slack'teki hata bildirimlerini, yeniden üretme adımlarıyla birlikte takip edilebilen sorun kayıtlarına dönüştürür.",
-        "firstChat": "Seçtiğiniz kanalı okur ve her yeni hata bildirimi için bir sorun taslağı hazırlar. Kayıtları ancak onayınızdan sonra açar.",
-        "watches": "Hataların bildirildiği Slack kanalı",
-        "does": "Her hata bildirimi için yeniden üretme adımlarını içeren bir Linear sorun taslağı hazırlar. Onaylandığında kaydı açar.",
-        "reports": "Bir hata bildirildiğinde, burada",
-        "example1": "“macOS 27'de uyku modundan çıkınca terminal donuyor” taslağı oluşturuldu. Adımlar ileti dizisinden alındı.",
-        "example2": "ORC-702 ile aynı sorun olabilir.",
-        "events": {
-          "bug-posted": {
-            "trigger": "Hata kanalınızda bir ileti paylaşıldığında",
-            "action": "Sorun taslağı hazırla"
-          }
-        }
+        "example1": "“macOS 27'de uyku modundan çıkınca terminal donuyor” taslağı oluşturuldu. Adımlar ileti dizisinden alındı."
       },
       "issue-triage": {
         "name": "GitHub sorunlarını sınıflandırma",
@@ -7834,25 +7771,16 @@
         "firstChat": "Seçtiğiniz repoda son bir haftada açılan sorunları inceler. Etiket önerilerini ve olası yinelenen kayıtları burada gösterir.",
         "watches": "Seçtiğiniz repolardaki yeni sorunlar",
         "does": "Her yeni sorun için etiket önerir, olası yinelenen kayıtları belirtir ve eksik bilgileri listeler.",
-        "reports": "Bir sorun açıldığında, burada",
         "example1": "#2210: hata, Windows, #2188 ile aynı sorun.",
-        "example2": "#2214 için sürüm ve yeniden üretme adımları belirtilmemiş. Bu bilgiler istensin mi?",
-        "events": {
-          "issue-opened": {
-            "trigger": "Bir sorun açıldığında",
-            "action": "Etiket öner ve olası yinelenen kayıtları göster"
-          }
-        }
+        "example2": "#2214 için sürüm ve yeniden üretme adımları belirtilmemiş. Bu bilgiler istensin mi?"
       },
       "briefing": {
         "name": "Proje özeti",
         "line": "Seçtiğiniz projeler hakkında haftalık kısa bir özet.",
         "firstChat": "Seçtiğiniz projelerde nelerin değiştiğini, hangi işlerin ilerleyemediğini ve hangi konularda karar gerektiğini yazar.",
-        "watches": "Linear projeleri ve GitHub repoları",
         "does": "Değişiklikleri, engelleri ve karar bekleyen konuları özetler.",
         "reports": "Cuma günleri saat 15.00'te, burada",
         "example1": "Mobil v2: 6 sorun kapatıldı, 2 sorun tasarım ekibini bekliyor.",
-        "example2": "Karar bekliyor: ORC-902, anlık bildirim izni metni.",
         "schedules": {
           "weekly-brief": {
             "when": "Cuma günleri saat 15.00'te",
@@ -7879,22 +7807,14 @@
       "spec-drafts": {
         "name": "Teknik tanım taslağı",
         "line": "Bir tartışmayı paylaşabileceğiniz kısa bir teknik tanıma dönüştürür.",
-        "firstChat": "Bir Slack ileti dizisi veya belge verin. Tek sayfalık bir teknik tanım hazırlar ve açık kalan noktaları sorar.",
-        "watches": "Verdiğiniz Slack ileti dizileri ve belgeler",
         "does": "Sorunu, kararı, kapsamı ve açık soruları içeren tek sayfalık bir teknik tanım hazırlar.",
-        "reports": "Siz istediğinizde, burada",
-        "example1": "Taslak: “Bot paylaşımı v2”. 3 karar, 2 açık soru.",
-        "example2": "Drive'ınıza belge olarak kaydedildi."
+        "example1": "Taslak: “Bot paylaşımı v2”. 3 karar, 2 açık soru."
       },
       "backlog-cleanup": {
         "name": "Bekleyen işleri temizleme",
         "line": "Uzun süredir ele alınmayan, yinelenen ve sorumlusu olmayan sorunları bulur.",
-        "firstChat": "Seçtiğiniz ekipte 60 gündür dokunulmayan sorunları, olası yinelenen kayıtları ve sorumlusu olmayan sorunları listeler.",
-        "watches": "Seçtiğiniz ekibin Linear sorunları",
-        "does": "Uzun süredir ele alınmayan sorunları, olası yinelenen kayıtları ve sorumlusu olmayanları listeler.",
         "reports": "Her ayın ilk günü, burada",
         "example1": "Ağustostan beri 14 sorunda işlem yapılmadı.",
-        "example2": "ORC-511 ve ORC-688 aynı hatayı bildiriyor olabilir.",
         "schedules": {
           "monthly-list": {
             "when": "Her ayın ilk günü saat 09.00'da",
@@ -7904,46 +7824,15 @@
       },
       "incident-notes": {
         "name": "Olay notları",
-        "line": "Olay kanalında gelişmeleri zaman sırasıyla kaydeder ve rapor taslağı hazırlar.",
-        "firstChat": "Seçtiğiniz olay kanalını ve ileti dizilerini takip eder. Gelişmeleri saatleriyle kaydeder ve olay sona erdiğinde kimseyi suçlamadan süreci açıklayan bir rapor hazırlar.",
-        "watches": "Seçtiğiniz olay kanalı ve bu kanaldaki ileti dizileri",
         "does": "Gelişmeleri saatleriyle kaydeder, ardından kişileri suçlamadan süreci açıklayan bir rapor taslağı hazırlar.",
-        "reports": "Olay sırasında ve sonrasında, burada",
         "example1": "14.02: Uyarı verildi. 14.09: Geri alma başladı. 14.21: Hatalar normal düzeye indi.",
-        "example2": "Rapor taslağı hazır.",
-        "events": {
-          "incident-posted": {
-            "trigger": "Birisi olay kanalında ileti paylaştığında",
-            "action": "Zaman çizelgesine ekle"
-          }
-        }
-      },
-      "oncall-handoff": {
-        "name": "Nöbet devri",
-        "line": "Uyarıların, olayların ve takibi süren işlerin haftalık özeti.",
-        "firstChat": "Geçen haftanın uyarı kanalını ve olay kayıtlarını okuyarak nöbet devir notunu hazırlar.",
-        "watches": "Uyarı kanalınız ve olay kayıtlarınız",
-        "does": "Haftanın uyarı ve olaylarını özetler, takip gerektiren açık işleri listeler.",
-        "reports": "Cuma günleri saat 16.00'da, burada",
-        "needsSetup": "Nöbet bildirim aracı için bağlayıcı yok. Yalnızca Slack'te paylaşılan uyarıları okur.",
-        "example1": "12 uyarı, 2 olay. cell-3 için disk uyarısı 5 kez tetiklendi.",
-        "example2": "Takip gerektiren 3 iş hâlâ açık.",
-        "schedules": {
-          "weekly-handoff": {
-            "when": "Cuma günleri saat 16.00'da",
-            "what": "Devir notu"
-          }
-        }
+        "example2": "Rapor taslağı hazır."
       },
       "followup": {
         "name": "Yanıt bekleyenler",
         "line": "Henüz vermediğiniz yanıtları hatırlatır.",
-        "firstChat": "Slack ileti dizilerinde ve sorun yorumlarında size sorulan yanıtsız soruları ve yapacağınızı söylediğiniz işleri bulur.",
-        "watches": "Slack ileti dizileri ve Linear yorumları",
         "does": "Size yöneltilen yanıtsız soruları ve yapacağınızı söylediğiniz işleri bulur.",
         "reports": "Her gün saat 16.00'da, burada",
-        "example1": "2 gün önce #design kanalında bir ekip arkadaşınıza “Yarın bakacağım” dediniz.",
-        "example2": "ORC-881'de dünden beri yanıtınızı bekleyen bir soru var.",
         "schedules": {
           "daily-owed": {
             "when": "Her gün saat 16.00'da",
@@ -7954,52 +7843,14 @@
       "standup": {
         "name": "Günlük ekip toplantısı notları",
         "line": "Dün sizin ve ajanlarınızın yaptıkları ve sıradaki işler.",
-        "firstChat": "Çalışma alanlarınızı, merge edilen pull request'leri ve durumu değişen sorunları kullanarak dünkü notları yazar. Notları ekibinizin takip ettiği yerde paylaşabilirsiniz.",
         "watches": "Çalışma alanlarınız, pull request'leriniz ve sorunlarınız",
         "does": "Dünün notlarını ve bugünün planını yazar.",
         "reports": "Hafta içi saat 09.00'da, burada",
         "example1": "Dün: Aktarıcının yeniden deneme düzeltmesi #4121 merge edildi. Ajanlar iki çalışma alanındaki işi tamamladı.",
-        "example2": "Bugün: ORC-702 ve #4130 incelemesi.",
         "schedules": {
           "daily-notes": {
             "when": "Hafta içi saat 09.00'da",
             "what": "Günlük toplantı notları"
-          }
-        }
-      },
-      "email-digest": {
-        "name": "E-posta özeti",
-        "line": "Günde iki kez, yanıtınızı bekleyen e-postalar.",
-        "firstChat": "Bugünkü gelen kutunuzu okur ve yanıtınızı bekleyen e-postaları en yeniden başlayarak listeler. E-posta göndermez.",
-        "watches": "Gelen kutunuz",
-        "does": "Yanıtınızı bekleyen e-postaları en yeniden başlayarak listeler. Hiçbir zaman e-posta göndermez.",
-        "reports": "Hafta içi saat 09.00 ve 14.00'te, burada",
-        "example1": "İki e-posta yanıt bekliyor: Güvenlik incelemesinin tarihi ve faturayla ilgili bir soru.",
-        "example2": "14 bülten atlandı.",
-        "schedules": {
-          "morning": {
-            "when": "Hafta içi saat 09.00'da",
-            "what": "Yanıtınızı bekleyen e-postalar"
-          },
-          "afternoon": {
-            "when": "Hafta içi saat 14.00'te",
-            "what": "Yanıtınızı bekleyen e-postalar"
-          }
-        }
-      },
-      "meeting-prep": {
-        "name": "Toplantı hazırlığı",
-        "line": "Her toplantıdan önce o toplantıyla ilgili sorunlar, pull request'ler ve belgeler.",
-        "firstChat": "Bugünkü takviminizi inceler ve her toplantı için kısa bir hazırlık notu yazar.",
-        "watches": "Takviminiz",
-        "does": "Her toplantıdan önce ilgili sorunları, pull request'leri ve belgeleri listeler.",
-        "reports": "Her toplantıdan önce, burada",
-        "example1": "Saat 11.00'deki mobil ekip toplantısı: ORC-902 karar bekliyor; #4130 sizi bekliyor.",
-        "example2": "Belge: “Anlık bildirim izni metni”.",
-        "events": {
-          "meeting-soon": {
-            "trigger": "Toplantıdan 15 dakika önce",
-            "action": "Hazırlık notu"
           }
         }
       }

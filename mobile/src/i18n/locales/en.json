@@ -6635,6 +6635,7 @@
         "watches": "Pull requests waiting on your review, in the repos you pick",
         "does": "Reviews each one and lists risky changes and missing tests, with file and line.",
         "reports": "Here, when a review is requested",
+        "needsSetup": "Add GitHub in the bot’s Connectors and pick the repos to watch. Orca checks them with the GitHub CLI (gh) on this computer about once a minute while it runs; run gh auth login once if it isn’t signed in.",
         "example1": "#4121: the retry counter is never reset, so a second outage stops retries.",
         "example2": "No test covers the new timeout path.",
         "events": {
@@ -6648,17 +6649,12 @@
         "name": "Bug investigation",
         "line": "Reproduces a reported bug and finds where it starts.",
         "firstChat": "Give it a bug report or an issue link. It starts an agent in a new workspace that writes down how to reproduce it, then reports the cause. It writes a fix only after you agree.",
-        "watches": "Bug reports you hand it, and Linear issues assigned to you",
+        "watches": "Bug reports you hand it, here or in Feishu",
         "does": "Reproduces the bug in a new workspace, finds where it starts, and proposes a fix.",
         "reports": "Here, when it has a repro and a cause",
-        "example1": "Reproduced ORC-640 on Windows: paste drops the last line when it has no newline.",
-        "example2": "Cause: the paste end marker goes out before the final chunk. Start a fix?",
-        "events": {
-          "linear-assigned": {
-            "trigger": "When a Linear issue is assigned to you",
-            "action": "Investigate it"
-          }
-        }
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
+        "example1": "Reproduced #640 on Windows: paste drops the last line when it has no newline.",
+        "example2": "Cause: the paste end marker goes out before the final chunk. Start a fix?"
       },
       "dependency-updates": {
         "name": "Dependency updates",
@@ -6667,6 +6663,7 @@
         "watches": "Packages in the repos you pick",
         "does": "Lists advisories and outdated packages, most urgent first; upgrades one group per pull request once agreed.",
         "reports": "Here, Mondays at 9 AM",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "1 advisory: http-client 6.19 has a high-severity fix in 6.21.",
         "example2": "4 minor upgrades can go in one pull request.",
         "schedules": {
@@ -6699,6 +6696,7 @@
         "watches": "Your Orca workspaces and their pull requests",
         "does": "Lists workspaces that are done or abandoned, with uncommitted changes; removes only the ones you pick.",
         "reports": "Here, Fridays at 4 PM",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "6 workspaces are done: their pull requests merged this week.",
         "example2": "2 folders haven’t changed since Oct 20.",
         "schedules": {
@@ -6715,6 +6713,7 @@
         "watches": "Merged pull requests in the repos you pick",
         "does": "Checks them for leaked secrets, injection, missing auth and unsafe defaults.",
         "reports": "Here, Mondays at 9 AM and when a pull request merges",
+        "needsSetup": "Add GitHub in the bot’s Connectors and pick the repos to watch. Orca checks them with the GitHub CLI (gh) on this computer about once a minute while it runs; run gh auth login once if it isn’t signed in.",
         "example1": "#4133 logs the full request headers, including the auth token.",
         "example2": "Nothing else this week.",
         "schedules": {
@@ -6737,6 +6736,7 @@
         "watches": "Pull requests, checks and workspaces",
         "does": "Keeps a short readiness list: failing checks, pull requests waiting for review, open blockers.",
         "reports": "Here, weekday mornings",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "1.5 is blocked by one failing check: typecheck on #4121.",
         "example2": "Two pull requests still need a review: #4108, #4130.",
         "schedules": {
@@ -6753,6 +6753,7 @@
         "watches": "Pull requests merged since the last release",
         "does": "Drafts release notes for users in three groups: new, fixed, changed.",
         "reports": "Here, when you ask",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "Draft for 1.5: 4 new, 9 fixed, 2 changed.",
         "example2": "Biggest change: bots can share skills."
       },
@@ -6763,7 +6764,7 @@
         "watches": "Check runs in the repos you pick",
         "does": "Tells flaky checks from real failures, explains each failure, and keeps a list of flaky checks.",
         "reports": "Here, Mondays at 9 AM and when a check fails",
-        "needsSetup": "GitHub can’t filter failures by branch yet, so the bot looks at every failure in the repo and skips the ones that don’t matter. Each one costs a turn.",
+        "needsSetup": "Add GitHub in the bot’s Connectors and pick the repos to watch. Orca checks them with the GitHub CLI (gh) on this computer about once a minute while it runs; run gh auth login once if it isn’t signed in.",
         "example1": "#4130 typecheck: a renamed export, two call sites missed. Fix is one commit.",
         "example2": "Flakiest this week: terminal-resize test, 4 of 30 runs.",
         "schedules": {
@@ -6782,44 +6783,46 @@
       "deploy-watch": {
         "name": "Deploy watch",
         "line": "Posts what changed in each deploy and flags failed ones.",
-        "firstChat": "Gives you an automation address for your deploy tool to call, then summarizes each deploy from the pull requests it shipped.",
-        "watches": "Calls from your deploy tool",
+        "firstChat": "Asks which repos deploy through GitHub Actions and which workflow deploys, then summarizes each deploy from the pull requests it shipped.",
+        "watches": "Deploy workflow runs in the repos you pick",
         "does": "Summarizes each deploy from the pull requests it shipped, and flags failed ones.",
-        "reports": "Here, after each deploy",
-        "needsSetup": "No deploy-tool connector: you add the automation’s address to your deploy tool by hand.",
+        "reports": "Here, hourly on weekdays",
+        "needsSetup": "Watches only deploys that run in GitHub Actions, through the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "Production deploy 14:02: 5 pull requests, including the relay retry fix.",
         "example2": "Staging deploy failed at migrate: column already exists.",
-        "events": {
-          "deploy-called": {
-            "trigger": "When your deploy tool calls",
-            "action": "Summarize the deploy"
+        "schedules": {
+          "deploy-runs": {
+            "when": "Weekdays, every hour from 9 AM to 6 PM",
+            "what": "Deploys since the last check"
           }
         }
       },
       "support": {
         "name": "Support triage",
-        "line": "Keeps a list of questions nobody has answered.",
-        "firstChat": "Lists unanswered questions in the Slack channels you pick, with links, and notes which already have an issue.",
-        "watches": "Slack channels you pick",
-        "does": "Lists unanswered questions with links, and notes which already have a Linear issue.",
+        "line": "Answers questions in your Feishu group and lists the ones that need you.",
+        "firstChat": "Add it to your Feishu support group. When someone mentions it with a question, it answers what it can and keeps a list of the ones that need you, noting which already have a GitHub issue.",
+        "watches": "Questions people mention it with in Feishu",
+        "does": "Answers what it can, lists what needs you, and notes which already have a GitHub issue.",
         "reports": "Here, every 2 hours on weekdays",
-        "example1": "3 new questions in #help since 11 AM. Oldest: SSH remote keeps disconnecting, 2 hours.",
-        "example2": "“Can I export a bot?” already has SUP-212.",
+        "needsSetup": "Add the bot to your Feishu group: it sees only messages that mention it, and direct messages. It reaches GitHub through the GitHub CLI (gh) on this computer; run gh auth login once if it isn’t signed in.",
+        "example1": "3 questions since 11 AM need you. Oldest: SSH remote keeps disconnecting, 2 hours.",
+        "example2": "“Can I export a bot?” already has #212.",
         "schedules": {
           "unanswered": {
             "when": "Weekdays, every 2 hours from 9 AM to 5 PM",
-            "what": "Unanswered questions"
+            "what": "Questions that need you"
           }
         }
       },
       "feedback": {
         "name": "Feedback digest",
         "line": "Turns feedback into a weekly list of themes.",
-        "firstChat": "Groups the last month of feedback in the channels you pick into themes, with counts and quotes.",
-        "watches": "Slack feedback channels",
-        "does": "Groups feedback into themes with quotes and counts, and links existing Linear issues.",
+        "firstChat": "Mention it with feedback in your Feishu groups, or forward feedback to it. It keeps each piece and groups the week’s into themes, with counts and quotes.",
+        "watches": "Feedback people mention it with or forward to it in Feishu",
+        "does": "Groups feedback into themes with quotes and counts, and links existing GitHub issues.",
         "reports": "Here, Mondays at 9 AM",
-        "example1": "Top theme: pasting in the Windows terminal, 7 people, linked ORC-640.",
+        "needsSetup": "Add the bot to your Feishu group: it sees only messages that mention it, and direct messages. It reaches GitHub through the GitHub CLI (gh) on this computer; run gh auth login once if it isn’t signed in.",
+        "example1": "Top theme: pasting in the Windows terminal, 7 people, linked #640.",
         "example2": "New this week: 3 people asked to export a bot.",
         "schedules": {
           "weekly-themes": {
@@ -6830,19 +6833,14 @@
       },
       "bug-intake": {
         "name": "Bug report intake",
-        "line": "Turns bug reports in Slack into tracked issues with repro steps.",
-        "firstChat": "Reads the channel you pick and drafts an issue for each new bug report. It files them only after you approve.",
-        "watches": "The Slack channel where bugs are reported",
-        "does": "Drafts a Linear issue with repro steps for each bug report; files it once approved.",
-        "reports": "Here, when a bug is reported",
+        "line": "Turns bug reports in Feishu into GitHub issues with repro steps.",
+        "firstChat": "Mention it with a bug report in your Feishu group. It drafts a GitHub issue with repro steps and files it only after you approve.",
+        "watches": "Bug reports people mention it with in Feishu",
+        "does": "Drafts a GitHub issue with repro steps for each bug report; files it once approved.",
+        "reports": "In the Feishu thread, when a bug is reported",
+        "needsSetup": "Add the bot to your Feishu group: it sees only messages that mention it, and direct messages. It reaches GitHub through the GitHub CLI (gh) on this computer; run gh auth login once if it isn’t signed in.",
         "example1": "Drafted: “Terminal freezes after sleep on macOS 27”, steps from the thread.",
-        "example2": "Possible duplicate of ORC-702.",
-        "events": {
-          "bug-posted": {
-            "trigger": "When someone posts in your bugs channel",
-            "action": "Draft an issue"
-          }
-        }
+        "example2": "Possible duplicate of #702."
       },
       "issue-triage": {
         "name": "GitHub issue triage",
@@ -6851,6 +6849,7 @@
         "watches": "New issues in the repos you pick",
         "does": "Proposes labels and duplicates, and lists missing details, for each new issue.",
         "reports": "Here, when an issue is opened",
+        "needsSetup": "Add GitHub in the bot’s Connectors and pick the repos to watch. Orca checks them with the GitHub CLI (gh) on this computer about once a minute while it runs; run gh auth login once if it isn’t signed in.",
         "example1": "#2210: bug, windows, duplicate of #2188.",
         "example2": "#2214 has no version or steps. Ask for them?",
         "events": {
@@ -6864,11 +6863,12 @@
         "name": "Project briefing",
         "line": "A weekly brief on the projects you pick.",
         "firstChat": "Writes what changed, what’s blocked and what needs a decision for the projects you pick.",
-        "watches": "Linear projects and GitHub repos",
+        "watches": "GitHub repos and milestones you pick",
         "does": "Writes what changed, what’s blocked and what needs a decision.",
         "reports": "Here, Fridays at 3 PM",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "Mobile v2: 6 issues closed, 2 waiting on design.",
-        "example2": "Needs a decision: ORC-902, push permission copy.",
+        "example2": "Needs a decision: #902, push permission copy.",
         "schedules": {
           "weekly-brief": {
             "when": "Fridays at 3 PM",
@@ -6883,6 +6883,7 @@
         "watches": "Merged pull requests and the docs in the repos you pick",
         "does": "Lists docs pages that no longer match what merged, with the line that is now wrong.",
         "reports": "Here, Wednesdays at 10 AM",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "docs/remote.md still says SSH needs a restart; #4108 removed that.",
         "example2": "1 more page mentions the old setting name.",
         "schedules": {
@@ -6895,22 +6896,24 @@
       "spec-drafts": {
         "name": "Spec drafting",
         "line": "Turns a discussion into a short spec you can share.",
-        "firstChat": "Give it a Slack thread or a doc. It drafts a one-page spec and asks about anything left open.",
-        "watches": "Slack threads and docs you hand it",
+        "firstChat": "Mention it in a Feishu thread, or paste notes here. It drafts a one-page spec and asks about anything left open.",
+        "watches": "Feishu threads it’s mentioned in, and notes you hand it",
         "does": "Drafts a one-page spec: problem, decision, scope, open questions.",
-        "reports": "Here, when you ask",
+        "reports": "Where you ask",
+        "needsSetup": "Add the bot to your Feishu group. It sees only messages that mention it, and direct messages.",
         "example1": "Draft: “Bot sharing v2”. 3 decisions, 2 open questions.",
-        "example2": "Saved to your Drive as a doc."
+        "example2": "Attached as a Markdown file."
       },
       "backlog-cleanup": {
         "name": "Backlog cleanup",
         "line": "Finds stale, duplicate and unowned issues.",
-        "firstChat": "Lists issues untouched for 60 days, likely duplicates and issues with no owner, for a team you pick.",
-        "watches": "Linear issues for the team you pick",
-        "does": "Lists stale issues, likely duplicates and issues with no owner.",
+        "firstChat": "Lists issues untouched for 60 days, likely duplicates and issues with no assignee, in a repo you pick.",
+        "watches": "GitHub issues in the repos you pick",
+        "does": "Lists stale issues, likely duplicates and issues with no assignee.",
         "reports": "Here, on the 1st of each month",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "14 issues untouched since August.",
-        "example2": "ORC-511 and ORC-688 look like the same bug.",
+        "example2": "#511 and #688 look like the same bug.",
         "schedules": {
           "monthly-list": {
             "when": "1st of each month at 9 AM",
@@ -6920,46 +6923,25 @@
       },
       "incident-notes": {
         "name": "Incident notes",
-        "line": "Keeps a timeline in an incident channel and drafts the write-up.",
-        "firstChat": "Follows the incident channel you pick and its threads, keeps a timestamped timeline, and drafts a blameless write-up when it’s over.",
-        "watches": "The incident channel you pick, and its threads",
+        "line": "Keeps an incident timeline from your Feishu group and drafts the write-up.",
+        "firstChat": "Add it to your incident’s Feishu group and mention it with each update. It keeps a timestamped timeline and drafts a blameless write-up when it’s over.",
+        "watches": "Updates people mention it with in the incident group",
         "does": "Keeps a timestamped timeline, then drafts a blameless write-up.",
-        "reports": "Here, during and after an incident",
+        "reports": "In the incident group, during and after an incident",
+        "needsSetup": "Add the bot to your Feishu group. It sees only messages that mention it, and direct messages.",
         "example1": "14:02 alert fired; 14:09 rollback started; 14:21 errors back to normal.",
-        "example2": "Write-up draft ready.",
-        "events": {
-          "incident-posted": {
-            "trigger": "When someone posts in an incident channel",
-            "action": "Add it to the timeline"
-          }
-        }
-      },
-      "oncall-handoff": {
-        "name": "On-call handoff",
-        "line": "A weekly summary of alerts, incidents and open follow-ups.",
-        "firstChat": "Reads your alert channel and incident issues from the past week and writes the handoff.",
-        "watches": "Your alert channel and incident issues",
-        "does": "Summarizes the week’s alerts and incidents, and lists open follow-ups.",
-        "reports": "Here, Fridays at 4 PM",
-        "needsSetup": "No paging-tool connector: it reads alerts only where they’re posted in Slack.",
-        "example1": "12 alerts, 2 incidents. Disk alert on cell-3 fired 5 times.",
-        "example2": "3 follow-ups still open.",
-        "schedules": {
-          "weekly-handoff": {
-            "when": "Fridays at 4 PM",
-            "what": "Handoff"
-          }
-        }
+        "example2": "Write-up draft ready."
       },
       "followup": {
         "name": "Replies you owe",
         "line": "Reminds you of replies you still owe.",
-        "firstChat": "Finds questions to you with no reply, and things you said you’d do, in Slack threads and issue comments.",
-        "watches": "Slack threads and Linear comments",
+        "firstChat": "Finds questions to you with no reply, and things you said you’d do, in GitHub issues and pull requests.",
+        "watches": "GitHub issues and pull requests that mention you",
         "does": "Finds questions to you with no reply, and things you said you’d do.",
         "reports": "Here, daily at 4 PM",
-        "example1": "You told a teammate “I’ll check tomorrow” in #design, 2 days ago.",
-        "example2": "ORC-881 has a question for you from yesterday.",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
+        "example1": "You told a teammate “I’ll check tomorrow” on #4108, 2 days ago.",
+        "example2": "#881 has a question for you from yesterday.",
         "schedules": {
           "daily-owed": {
             "when": "Daily at 4 PM",
@@ -6970,52 +6952,17 @@
       "standup": {
         "name": "Daily standup notes",
         "line": "What you and your agents did yesterday, and what’s next.",
-        "firstChat": "Writes yesterday’s notes from your workspaces, merged pull requests and moved issues. You copy them where your team reads them.",
+        "firstChat": "Writes yesterday’s notes from your workspaces, merged pull requests and closed issues. You copy them where your team reads them.",
         "watches": "Your workspaces, pull requests and issues",
         "does": "Writes yesterday’s notes and today’s plan.",
         "reports": "Here, weekdays at 9 AM",
+        "needsSetup": "Uses the GitHub CLI (gh) on this computer. If it isn’t signed in yet, run gh auth login once.",
         "example1": "Yesterday: merged #4121, relay retry. Agents finished 2 workspaces.",
-        "example2": "Today: ORC-702, review #4130.",
+        "example2": "Today: #702, review #4130.",
         "schedules": {
           "daily-notes": {
             "when": "Weekdays at 9 AM",
             "what": "Standup notes"
-          }
-        }
-      },
-      "email-digest": {
-        "name": "Email digest",
-        "line": "Twice a day, the emails that need a reply from you.",
-        "firstChat": "Reads today’s inbox and lists emails that need your reply, newest first. It never sends email.",
-        "watches": "Your inbox",
-        "does": "Lists emails that need a reply from you, newest first. Never sends email.",
-        "reports": "Here, weekdays at 9 AM and 2 PM",
-        "example1": "2 need a reply: the security review date, and an invoice question.",
-        "example2": "14 newsletters skipped.",
-        "schedules": {
-          "morning": {
-            "when": "Weekdays at 9 AM",
-            "what": "Emails that need you"
-          },
-          "afternoon": {
-            "when": "Weekdays at 2 PM",
-            "what": "Emails that need you"
-          }
-        }
-      },
-      "meeting-prep": {
-        "name": "Meeting prep",
-        "line": "Before each meeting, the issues, pull requests and docs it’s about.",
-        "firstChat": "Looks at today’s calendar and writes a short prep note for each meeting.",
-        "watches": "Your calendar",
-        "does": "Before each meeting, lists the issues, pull requests and docs it is about.",
-        "reports": "Here, before each meeting",
-        "example1": "Mobile sync at 11: ORC-902 needs a decision; #4130 is waiting on you.",
-        "example2": "Doc: “Push permission copy”.",
-        "events": {
-          "meeting-soon": {
-            "trigger": "15 minutes before a meeting",
-            "action": "Prep note"
           }
         }
       }

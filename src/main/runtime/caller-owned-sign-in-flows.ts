@@ -142,8 +142,9 @@ export class CallerOwnedSignInFlows<
       signal: flow.ended.signal,
       stopped: () => flow.stop,
       onPrompt: (prompt) => {
+        // A later prompt replaces the shown one (Feishu asks for app setup, then sign-in).
         if (
-          flow.status.phase === 'starting' &&
+          (flow.status.phase === 'starting' || flow.status.phase === 'waiting') &&
           !flow.stop &&
           this.policy.acceptsPrompt(flow.status.provider, prompt)
         ) {

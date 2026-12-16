@@ -132,7 +132,7 @@ async function replyPreferringThread<T>(
 export async function deliverLarkMessage(
   client: LarkRestClient,
   target: LarkDeliveryTarget,
-  msgType: 'interactive' | 'file',
+  msgType: 'interactive' | 'file' | 'image',
   content: Record<string, unknown>,
   options: { replyInThreadDisabled?: Set<string>; uuid?: string } = {}
 ): Promise<{ messageId: string }> {

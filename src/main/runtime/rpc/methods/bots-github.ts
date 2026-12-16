@@ -8,8 +8,32 @@ import {
   BotGitHubUsers
 } from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import { readGhSignIn } from '../../../bots/bot-local-sign-ins'
+import { ghRestGet } from '../../../github-triggers/github-rest-get'
+import type { LocalSignIns } from '../../../../shared/bots/bot-connectors-view'
 import { defineMethod } from '../core'
 import { withHostCloudClient } from './bots-slack'
+
+/** gh on this host, which a bot's GitHub connector watches its repos with; who it is signed in as. */
+async function localGitHub(): Promise<{ gh: LocalSignIns['gh']; login: string | null }> {
+  const gh = await readGhSignIn()
+  if (gh !== 'signed-in') {
+    return { gh, login: null }
+  }
+  const user = await ghRestGet('user').catch(() => null)
+  const login = user && typeof user === 'object' && 'login' in user ? user.login : null
+  return { gh, login: typeof login === 'string' ? login : null }
+}
+
+/** What a bot's local GitHub connector needs; the rest below is Orca Cloud's GitHub App. */
+export const BOT_LOCAL_GITHUB_METHODS = [
+  defineMethod({
+    name: 'bots.gh.status',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: null,
+    handler: async () => localGitHub()
+  })
+] as const
 
 export const BOT_GITHUB_METHODS = [
   defineMethod({

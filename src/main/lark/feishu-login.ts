@@ -20,7 +20,9 @@ const challenge = z.object({
 })
 
 export class FeishuAuthError extends Error {
-  constructor(readonly reason: 'cancelled' | 'timed-out' | 'reconnect-required' | 'failed') {
+  constructor(
+    readonly reason: 'cancelled' | 'timed-out' | 'reconnect-required' | 'invalid-app' | 'failed'
+  ) {
     super(reason)
   }
 }
@@ -50,6 +52,10 @@ async function form(
   }
   if (data.error === 'invalid_grant') {
     throw new FeishuAuthError('reconnect-required')
+  }
+  // The login app was deleted or its secret rotated in the Feishu console.
+  if (data.error === 'invalid_client' || data.error === 'unauthorized_client') {
+    throw new FeishuAuthError('invalid-app')
   }
   if (
     data.error !== 'authorization_pending' &&

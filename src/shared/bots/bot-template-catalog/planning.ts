@@ -1,4 +1,5 @@
 import type { BotTemplate } from '../bot-templates'
+import { IN_FEISHU, USES_GH } from './setup-notes'
 
 export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
   {
@@ -9,10 +10,10 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     firstChat:
       'Writes what changed, what’s blocked and what needs a decision for the projects you pick.',
     mascot: 'G1',
-    watches: 'Linear projects and GitHub repos',
+    watches: 'GitHub repos and milestones you pick',
     does: 'Writes what changed, what’s blocked and what needs a decision.',
     reports: 'Here, Fridays at 3 PM',
-    connectors: ['github', 'linear'],
+    connectors: [],
     schedules: [
       {
         id: 'weekly-brief',
@@ -25,9 +26,10 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     ],
     events: [],
     skills: ['status-brief'],
+    needsSetup: USES_GH,
     example: [
       'Mobile v2: 6 issues closed, 2 waiting on design.',
-      'Needs a decision: ORC-902, push permission copy.'
+      'Needs a decision: #902, push permission copy.'
     ]
   },
   {
@@ -41,7 +43,7 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     watches: 'Merged pull requests and the docs in the repos you pick',
     does: 'Lists docs pages that no longer match what merged, with the line that is now wrong.',
     reports: 'Here, Wednesdays at 10 AM',
-    connectors: ['github'],
+    connectors: [],
     schedules: [
       {
         id: 'weekly-docs',
@@ -54,6 +56,7 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     ],
     events: [],
     skills: [],
+    needsSetup: USES_GH,
     example: [
       'docs/remote.md still says SSH needs a restart; #4108 removed that.',
       '1 more page mentions the old setting name.'
@@ -65,18 +68,19 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     name: 'Spec drafting',
     line: 'Turns a discussion into a short spec you can share.',
     firstChat:
-      'Give it a Slack thread or a doc. It drafts a one-page spec and asks about anything left open.',
+      'Mention it in a Feishu thread, or paste notes here. It drafts a one-page spec and asks about anything left open.',
     mascot: 'T1',
-    watches: 'Slack threads and docs you hand it',
+    watches: 'Feishu threads it’s mentioned in, and notes you hand it',
     does: 'Drafts a one-page spec: problem, decision, scope, open questions.',
-    reports: 'Here, when you ask',
-    connectors: ['slack', 'google'],
+    reports: 'Where you ask',
+    connectors: [],
     schedules: [],
     events: [],
     skills: ['spec-format'],
+    needsSetup: IN_FEISHU,
     example: [
       'Draft: “Bot sharing v2”. 3 decisions, 2 open questions.',
-      'Saved to your Drive as a doc.'
+      'Attached as a Markdown file.'
     ]
   },
   {
@@ -85,12 +89,12 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
     name: 'Backlog cleanup',
     line: 'Finds stale, duplicate and unowned issues.',
     firstChat:
-      'Lists issues untouched for 60 days, likely duplicates and issues with no owner, for a team you pick.',
+      'Lists issues untouched for 60 days, likely duplicates and issues with no assignee, in a repo you pick.',
     mascot: 'P3',
-    watches: 'Linear issues for the team you pick',
-    does: 'Lists stale issues, likely duplicates and issues with no owner.',
+    watches: 'GitHub issues in the repos you pick',
+    does: 'Lists stale issues, likely duplicates and issues with no assignee.',
     reports: 'Here, on the 1st of each month',
-    connectors: ['linear'],
+    connectors: [],
     schedules: [
       {
         id: 'monthly-list',
@@ -98,11 +102,12 @@ export const BOT_TEMPLATES_PLANNING: readonly BotTemplate[] = [
         what: 'Cleanup list',
         rrule: '0 9 1 * *',
         prompt:
-          'List the team’s Linear issues untouched for 60 days, likely duplicates (using the issue-triage skill) and issues with no owner. Change nothing until my owner says so.'
+          'List the GitHub issues in the repos my owner picked that are untouched for 60 days, likely duplicates (using the issue-triage skill) and issues with no assignee. Change nothing until my owner says so.'
       }
     ],
     events: [],
     skills: ['issue-triage'],
-    example: ['14 issues untouched since August.', 'ORC-511 and ORC-688 look like the same bug.']
+    needsSetup: USES_GH,
+    example: ['14 issues untouched since August.', '#511 and #688 look like the same bug.']
   }
 ]

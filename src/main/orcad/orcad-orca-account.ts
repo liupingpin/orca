@@ -2,7 +2,13 @@ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
 import { OrcaAccountService } from '../orca-profiles/orca-account-service'
 import { flushUnsavedCloudSessions } from '../orca-profiles/cloud-session/profile-cloud-session-owner'
-import { installOrcaServerSignIn, OrcaServerSignIn } from '../orca-profiles/orca-server-sign-in'
+import {
+  getOrcaServerSignIn,
+  installOrcaServerSignIn,
+  OrcaServerSignIn
+} from '../orca-profiles/orca-server-sign-in'
+import { FeishuAccount } from '../orca-profiles/feishu-account'
+import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { GoogleConnect, installGoogleConnect } from '../google/google-connect'
 import type { BotController } from '../bots/bot-controller'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
@@ -55,6 +61,10 @@ export function installOrcadOrcaAccount(
         'This server has no browser. Sign it in from a paired client or `orca auth login`.'
       )
     },
+    // Feishu device authorization: a paired client or `orca auth login` opens the approval link.
+    feishu: new FeishuAccount(getProfileUserDataPath(), () =>
+      getOrcaServerSignIn()?.notifyChanged()
+    ),
     accountBoundLinks: botAccountSwitchBlocker({
       bots: () => runtime.bots,
       profileId: () => profileId
