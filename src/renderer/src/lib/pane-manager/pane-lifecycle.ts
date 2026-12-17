@@ -16,6 +16,7 @@ import {
 } from './terminal-input/terminal-linkifier-hover-reset-on-mouseleave'
 import { installTerminalLinkifierHoverResetOnWrite } from './terminal-input/terminal-linkifier-hover-reset-on-write'
 import { installTerminalBoxTableHoverTracker } from './terminal-tables/terminal-box-table-hover-tracker'
+import { installTerminalPromptIndex } from './terminal-prompts/terminal-prompt-index'
 import { attachDomRendererFocusClassSync } from './pane-focus/pane-dom-focus-class-sync'
 import { attachDomBlockFill } from './terminal-rendering/terminal-dom-block-fill'
 import { detachHiddenDomRenderer } from './terminal-rendering/terminal-hidden-dom-renderer'
@@ -83,6 +84,7 @@ export function openTerminal(
     linkTooltip
   )
   pane.boxTableHoverDisposable = installTerminalBoxTableHoverTracker(terminal)
+  pane.promptIndexDisposable = installTerminalPromptIndex(terminal)
 
   // Activate Unicode v11 before every restore/write path: xterm bakes widths into cells, and default v6 mismeasures CJK/emoji/ZWJ into broken glyphs.
   activateOrcaTerminalUnicodeProvider(terminal)
@@ -226,6 +228,8 @@ export function disposePane(
   pane.linkifierWindowBlurResetDisposable = null
   pane.boxTableHoverDisposable?.dispose()
   pane.boxTableHoverDisposable = null
+  pane.promptIndexDisposable?.dispose()
+  pane.promptIndexDisposable = null
   // Deregister the RTL shaping joiner: terminal.dispose() below does not.
   try {
     pane.arabicShapingJoinerCleanup?.()

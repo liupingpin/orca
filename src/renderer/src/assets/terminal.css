@@ -325,7 +325,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pane-focus-rim-flash::before {
+  .pane-focus-rim-flash::before,
+  .terminal-prompt-outline-flash {
     animation: none;
   }
 }
@@ -906,4 +907,14 @@
   font-family: inherit;
   color: #a1a1aa;
   background: rgba(24, 24, 27, 0.85);
+}
+
+/* Prompt outline jump: frame and tint the target row in the locate color, then fade out
+   (terminal-prompt-jump.ts). The frame stays visible on TUI rows that paint their own background. */
+.terminal-prompt-outline-flash {
+  background: color-mix(in srgb, var(--terminal-pane-locate) 28%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--terminal-pane-locate) 85%, transparent);
+  outline-offset: -2px;
+  animation: pane-focus-rim-flash 1.2s ease-out forwards;
+  pointer-events: none;
 }

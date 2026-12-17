@@ -52,6 +52,7 @@ export type TerminalShortcutAction =
   | { type: 'copySelection' }
   | { type: 'selectAll' }
   | { type: 'toggleSearch' }
+  | { type: 'togglePromptOutline' }
   | { type: 'clearActivePane' }
   | { type: 'focusPane'; direction: 'next' | 'previous' }
   | { type: 'equalizePaneSizes' }
@@ -126,6 +127,10 @@ export function resolveTerminalShortcutAction(
   if (!event.repeat) {
     if (matches('terminal.search')) {
       return { type: 'toggleSearch' }
+    }
+
+    if (matches('terminal.promptOutline')) {
+      return { type: 'togglePromptOutline' }
     }
 
     if (matches('terminal.clear')) {

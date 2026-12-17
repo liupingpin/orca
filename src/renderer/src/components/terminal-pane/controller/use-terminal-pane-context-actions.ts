@@ -18,6 +18,8 @@ export function useTerminalPaneContextActions(controller: TerminalPaneMountedCon
     handleRequestClosePane,
     handleStartRename,
     managerRef,
+    setPromptOutlineOpen,
+    setSearchOpen,
     paneCwdRef,
     paneTitlesRef,
     paneTransportsRef,
@@ -116,8 +118,20 @@ export function useTerminalPaneContextActions(controller: TerminalPaneMountedCon
     return manager.getActivePane()?.leafId ?? null
   }, [contextMenu.menuPaneId, managerRef])
   const contextMenuLeafId = getContextMenuLeafId()
+  const closePromptOutline = useCallback(() => setPromptOutlineOpen(false), [setPromptOutlineOpen])
+  const showPromptOutline = useCallback(
+    (paneId: number, open: boolean) => {
+      // The outline follows the active pane, so activate the pane it was asked for.
+      managerRef.current?.setActivePane(paneId, { focus: true })
+      setSearchOpen(false)
+      setPromptOutlineOpen(open)
+    },
+    [managerRef, setPromptOutlineOpen, setSearchOpen]
+  )
 
   return {
+    closePromptOutline,
+    showPromptOutline,
     handleRenameSubmit,
     handleRenameCancel,
     handleRenameBlur,

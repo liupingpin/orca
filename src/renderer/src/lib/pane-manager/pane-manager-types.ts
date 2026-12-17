@@ -196,6 +196,8 @@ export type ManagedPaneInternal = {
   linkifierWindowBlurResetDisposable?: IDisposable | null
   // Table copy hover tracker; owns xterm markers, released before terminal disposal.
   boxTableHoverDisposable?: IDisposable | null
+  // Prompt outline index; owns xterm markers, released before terminal disposal.
+  promptIndexDisposable?: IDisposable | null
   // Deregister explicitly: terminal.dispose() leaves character joiners registered.
   arabicShapingJoinerCleanup?: (() => void) | null
   // Split reparent’s delayed scroll restore owns the settle window; intermediate fits must not compete.

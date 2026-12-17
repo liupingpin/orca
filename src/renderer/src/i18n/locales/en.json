@@ -6556,7 +6556,9 @@
             "925f49f210": "Expand Pane",
             "df766809e0": "Collapse Pane",
             "cff67afad1": "Copy Context",
-            "15dd899676": "Add to {{value0}}…"
+            "15dd899676": "Add to {{value0}}…",
+            "promptOutline": "Prompt Outline",
+            "promptOutlineUnavailable": "Not available in a fullscreen TUI"
           },
           "TerminalErrorToast": {
             "e4aa243f8c": "Restart daemon",
@@ -6590,6 +6592,16 @@
             "failedDetail": "The shell process ended with exit code {{code}}. Its output is preserved.",
             "close": "Close",
             "restart": "Restart"
+          },
+          "TerminalPromptOutline": {
+            "filterPlaceholder": "Filter prompts…",
+            "close": "Close",
+            "empty": "No prompts found in this pane yet.",
+            "fullscreen": "Fullscreen programs (tmux, Codex CLI, …) manage the screen themselves, so the terminal has no buffer to read and the prompt outline can't be shown yet.",
+            "fullscreenTitle": "You're in a fullscreen TUI",
+            "locating": "Locating…",
+            "notFound": "Not found in scrollback",
+            "trimmed": "Scrolled out of history"
           },
           "TerminalPane": {
             "ac112e9036": "Remove title",
@@ -29346,7 +29358,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "terminalPromptOutline": "Prompt outline for active pane"
     },
     "group": {
       "global": "Global",

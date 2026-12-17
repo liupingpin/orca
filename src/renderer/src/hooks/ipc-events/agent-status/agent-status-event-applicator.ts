@@ -7,6 +7,7 @@ import { isDecorativeAgentTitleFrameChange } from '../../../../../shared/agent-s
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { normalizeProgramStatusFacet } from '../../../../../shared/program-status/facet'
 import { resolveAgentStatusTerminalTitle } from '@/lib/agent-status/evidence/agent-status-terminal-title'
+import { recordWorkingAgentPrompt } from '@/lib/pane-manager/terminal-prompts/terminal-prompt-feed'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import { resolveAgentPaneAuthorityKey } from '@/store/slices/agent-status/pane-authority/agent-pane-authority'
 import type { AgentStatusUpdate } from '@/store/slices/agent-status/contracts/agent-status-contract'
@@ -28,7 +29,8 @@ import {
 } from './agent-status-pane-routing-index'
 import {
   normalizeAgentStatusEvent,
-  normalizeAgentStatusMetadata
+  normalizeAgentStatusMetadata,
+  normalizeAgentStatusTiming
 } from './normalize-agent-status-event'
 import {
   applyProgramStatusOnlyUpdate,
@@ -233,16 +235,8 @@ export function createAgentStatusEventApplicator(
       paneKey,
       payload: statusPayloadWithProgramStatus,
       terminalTitle,
-      timing: {
-        updatedAt: data.receivedAt,
-        isReplay: data.isReplay,
-        ...(data.evidenceObservedAt !== undefined
-          ? { evidenceObservedAt: data.evidenceObservedAt }
-          : {}),
-        stateStartedAt: data.stateStartedAt,
-        ...(Number.isFinite(data.turnStartedAt) ? { turnStartedAt: data.turnStartedAt } : {}),
-        ...pickHostTurnEnd(data)
-      },
+      timing: normalizeAgentStatusTiming(data),
+
       routing: {
         tabId: ownerTabId,
         worktreeId: statusWorktreeId,
@@ -251,6 +245,8 @@ export function createAgentStatusEventApplicator(
       },
       metadata: normalizeAgentStatusMetadata(data, authorityRestartId)
     }
+    // The terminal prompt outline keeps exact prompt text outside the store.
+    recordWorkingAgentPrompt(paneKey, resolvedPayload, existingStatus?.prompt, data.receivedAt)
     // Why: replays are cached state, so they seed completion tracking unless they carry an unseen completion.
     const replayed =
       options?.replay === true || isSeenHostReplay(data, resolvedPayload.state, existingStatus)
