@@ -1,6 +1,10 @@
 import { SourceControlBranchPicker } from '../branches/SourceControlBranchPicker'
 import { BulkActionBar } from '../commit/bulk-action-bar'
 import { SourceControlHeaderToolbar } from './header-toolbar'
+import {
+  resolveSourceControlHeaderPullState,
+  SourceControlHeaderPullButton
+} from './header-pull-button'
 import { SourceControlNotesShelf } from '../notes/notes-shelf'
 import { SourceControlPanelContent } from './panel-content'
 import { SourceControlPanelDialogs } from './panel-dialogs'
@@ -98,6 +102,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     onOpenGitGraph: isGitHistoryVisible ? () => openGraph() : undefined,
     gitGraphDisabled: graphSupport.support !== true
   }
+  const pullState = resolveSourceControlHeaderPullState(model.dropdownItems, model.remoteStatus)
   const filter = {
     filterQuery,
     filterExpanded,
@@ -141,6 +146,15 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
             gitIdentityDisplay?.kind === 'branch' ? (
               <SourceControlBranchPicker model={model} />
             ) : undefined
+          }
+          pullControl={
+            pullState ? (
+              <SourceControlHeaderPullButton
+                state={pullState}
+                isPulling={model.inFlightRemoteOpKind === 'pull'}
+                onPull={() => model.handleActionInvoke('pull')}
+              />
+            ) : null
           }
           {...filter}
           visibleCreatePrHeaderAction={visibleCreatePrHeaderAction}

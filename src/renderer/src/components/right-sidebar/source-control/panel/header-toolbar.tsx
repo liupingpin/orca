@@ -38,6 +38,8 @@ type SourceControlHeaderToolbarProps = SourceControlFileFilterProps & {
   branchSummary: GitBranchCompareSummary | null
   compareBaseRef: string | null
   headControl?: React.ReactNode
+  /** Pull with its behind count; null when there is no upstream to pull from. */
+  pullControl?: React.ReactNode
   headDisplay?: WorktreeGitIdentityDisplay | null
   branchLineTotal?: GitBranchLineTotal | null
   operationRow?: React.ReactNode
@@ -64,6 +66,7 @@ export function SourceControlHeaderToolbar({
   compareBaseRef,
   headDisplay = null,
   headControl,
+  pullControl = null,
   branchLineTotal,
   operationRow,
   graphControl,
@@ -87,6 +90,16 @@ export function SourceControlHeaderToolbar({
   ) : visibleCreatePrHeaderAction ? (
     <CreatePrHeaderButton action={visibleCreatePrHeaderAction} onClick={onCreatePrHeaderClick} />
   ) : null
+  // Pull sits on the HEAD row, which every layout keeps, ahead of the review action.
+  const headActions =
+    pullControl && reviewControl ? (
+      <span className="flex shrink-0 items-center gap-1">
+        {pullControl}
+        {reviewControl}
+      </span>
+    ) : (
+      (pullControl ?? reviewControl)
+    )
 
   const branchContext = (
     <SourceControlBranchContextRow
@@ -95,7 +108,7 @@ export function SourceControlHeaderToolbar({
       headDisplay={headDisplay}
       headControl={headControl}
       branchLineTotal={branchLineTotal}
-      reviewControl={reviewControl}
+      reviewControl={headActions}
       operationRow={operationRow}
       onRetry={onRefreshBranchCompare}
     />
