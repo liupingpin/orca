@@ -5,6 +5,13 @@ import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership
 import { areSameFilePaths } from './definition-candidate-ranking'
 import { getNavigationModelContext } from './monaco-navigation-context'
 import { editorNavigationHistory, type EditorNavigationLocation } from './navigation-history'
+import {
+  beginCrossFileRestore,
+  clearPendingNavigationRestore,
+  isPendingRestoreFor,
+  isPendingRestoreInWorktree,
+  recordNavigationHistoryJump
+} from './navigation-history-jump'
 
 export type HistoryEditorContext = {
   worktreeId: string
@@ -30,33 +37,7 @@ const IGNORED_CURSOR_SOURCES = new Set([
   'redo'
 ])
 
-let pendingRestoreTimer: number | null = null
-let pendingRestoreScope: { worktreeId: string; filePath: string } | null = null
-
-export function clearPendingNavigationRestore(): void {
-  pendingRestoreScope = null
-  if (pendingRestoreTimer !== null) {
-    window.clearTimeout(pendingRestoreTimer)
-    pendingRestoreTimer = null
-  }
-}
-
-function beginCrossFileRestore(worktreeId: string, filePath: string): void {
-  clearPendingNavigationRestore()
-  pendingRestoreScope = { worktreeId, filePath }
-  // Safety expiry in case the target editor was already mounted and no reveal callback fired.
-  pendingRestoreTimer = window.setTimeout(() => {
-    clearPendingNavigationRestore()
-  }, 500)
-}
-
-function isPendingRestoreFor(worktreeId: string, filePath: string): boolean {
-  return (
-    pendingRestoreScope !== null &&
-    pendingRestoreScope.worktreeId === worktreeId &&
-    areSameFilePaths(pendingRestoreScope.filePath, filePath)
-  )
-}
+export { clearPendingNavigationRestore, recordNavigationHistoryJump }
 
 function resolveRuntimeEnvironmentId(worktreeId: string): string | null {
   return runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), worktreeId) ?? null
@@ -149,21 +130,6 @@ export function openSameFileNavigationJump(
   return true
 }
 
-/** Records an explicit jump (e.g. Go to Definition / Peek navigation) from origin to destination. */
-export function recordNavigationHistoryJump(
-  origin: EditorNavigationLocation | null,
-  destination: EditorNavigationLocation
-): void {
-  if (editorNavigationHistory.isRestoring()) {
-    return
-  }
-  clearPendingNavigationRestore()
-  if (origin) {
-    editorNavigationHistory.record(origin)
-  }
-  editorNavigationHistory.record(destination, { forceNewEntry: true })
-}
-
 /** Subscribes to explicit cursor movements and Quick Open / Go-to-Line jumps to populate history. */
 export function installEditorNavigationHistoryTracking(
   editorInstance: Monaco.editor.ICodeEditor,
@@ -246,7 +212,7 @@ export function navigateEditorHistory(
     return false
   }
   // During an in-flight cross-file restore, keep the committed `state.current` instead of reading an unrevealed line 1.
-  const suppressLivePos = pendingRestoreScope?.worktreeId === context.worktreeId
+  const suppressLivePos = isPendingRestoreInWorktree(context.worktreeId)
   const pos = suppressLivePos ? null : editorInstance.getPosition()
   const liveCurrent: EditorNavigationLocation | null = pos
     ? {
