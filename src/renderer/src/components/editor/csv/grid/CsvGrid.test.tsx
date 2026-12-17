@@ -82,3 +82,29 @@ it('moves frozen column offsets with manual resize', async () => {
   }
   expect(screen.getAllByRole('cell', { name: 'c' })[0]?.style.position).toBe('')
 })
+
+it('restores both scroll axes for the same cache key without sharing another key', async () => {
+  const grid = (scrollCacheKey: string) => (
+    <CsvGrid
+      scrollCacheKey={scrollCacheKey}
+      header={Array.from({ length: 40 }, (_, i) => `c${i}`)}
+      rowCount={1000}
+      columnCount={40}
+      sampleRows={[]}
+      getRow={(index) => [String(index)]}
+    />
+  )
+  const first = render(grid('pane-a/file.csv'))
+  const scroll = screen.getByTestId('csv-scroll')
+  scroll.scrollTop = 2800
+  scroll.scrollLeft = 960
+  fireEvent.scroll(scroll)
+  first.unmount()
+  const second = render(grid('pane-a/file.csv'))
+  await waitFor(() => expect(screen.getByTestId('csv-scroll').scrollTop).toBe(2800))
+  expect(screen.getByTestId('csv-scroll').scrollLeft).toBe(960)
+  second.unmount()
+  render(grid('pane-b/file.csv'))
+  expect(screen.getByTestId('csv-scroll').scrollTop).toBe(0)
+  expect(screen.getByTestId('csv-scroll').scrollLeft).toBe(0)
+})

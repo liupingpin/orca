@@ -18,6 +18,7 @@ import {
   csvFrozenGridLayout,
   csvPinnedColumnRange
 } from './csv-grid-frozen-layout'
+import { useCsvGridScroll, useCsvGridScrollRestoration } from './useCsvGridScroll'
 import type { CsvGridInteraction } from './csv-grid-interaction'
 import type { CsvColumnWidths } from './columns/csv-column-width-preferences'
 
@@ -35,6 +36,7 @@ export function CsvGrid({
   onOpenUrl,
   interaction,
   columnWidths,
+  scrollCacheKey,
   onColumnWidthsChange
 }: {
   header: string[]
@@ -46,6 +48,8 @@ export function CsvGrid({
   onOpenUrl?: (url: string, event: React.MouseEvent<HTMLAnchorElement>) => void
   interaction?: CsvGridInteraction
   columnWidths?: CsvColumnWidths
+  /** Remembers scroll position across remounts; scope it per pane so splits restore independently. */
+  scrollCacheKey?: string
   onColumnWidthsChange?: (widths: CsvColumnWidths) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -56,9 +60,8 @@ export function CsvGrid({
   const dragging = useRef(false)
   const scrolledFocusVersion = useRef(-1)
   const focusGrid = (): void => gridRef.current?.focus({ preventScroll: true })
-  const [requestedWindowStart, setWindowStart] = useState(0)
-  const windowStart = Math.min(
-    requestedWindowStart,
+  const { windowStart, setWindowStart, windowScrollKey, savedScroll } = useCsvGridScroll(
+    scrollCacheKey ?? gridId,
     Math.floor(Math.max(0, rowCount - 1) / SCROLL_WINDOW_ROWS) * SCROLL_WINDOW_ROWS
   )
   const [localWidths, setLocalWidths] = useState<CsvColumnWidths>({})
@@ -80,7 +83,9 @@ export function CsvGrid({
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
     overscan: 12,
-    paddingStart: ROW_HEIGHT
+    paddingStart: ROW_HEIGHT,
+    // Lay out the first frame at the restored offset instead of painting row 0 and jumping.
+    initialOffset: () => savedScroll?.top ?? 0
   })
   const columns = useVirtualizer({
     horizontal: true,
@@ -95,8 +100,10 @@ export function CsvGrid({
       rowNumberWidth +
       widths
         .slice(0, CSV_FROZEN_COLUMN_COUNT)
-        .reduce((sum, width, index) => sum + (widthOverrides[index] ?? width), 0)
+        .reduce((sum, width, index) => sum + (widthOverrides[index] ?? width), 0),
+    initialOffset: () => savedScroll?.left ?? 0
   })
+  useCsvGridScrollRestoration(scrollRef, windowScrollKey)
   useLayoutEffect(() => columns.measure(), [columns, widths, columnWidths])
   const virtualRows = rows.getVirtualItems()
   const virtualColumns = columns.getVirtualItems()
@@ -153,7 +160,15 @@ export function CsvGrid({
       columns.scrollToIndex(active.column, { align: 'auto' })
     }
     scrolledFocusVersion.current = interaction?.focusVersion ?? -1
-  }, [active, interaction?.editing, interaction?.focusVersion, rows, columns, windowStart])
+  }, [
+    active,
+    interaction?.editing,
+    interaction?.focusVersion,
+    rows,
+    columns,
+    windowStart,
+    setWindowStart
+  ])
   useEffect(() => {
     const finish = (): void => {
       dragging.current = false

@@ -20,6 +20,7 @@ export default function CsvViewer({
   worktreeId,
   runtimeEnvironmentId,
   preferenceKey,
+  scrollCacheKey,
   onContentChange,
   onSave,
   fileId,
@@ -31,6 +32,7 @@ export default function CsvViewer({
   worktreeId?: string
   runtimeEnvironmentId?: string | null
   preferenceKey?: string
+  scrollCacheKey?: string
   fileId?: string
   isDirty?: boolean
   onDirtyStateHint?: (dirty: boolean) => void
@@ -154,7 +156,8 @@ export default function CsvViewer({
         </div>
       ) : result.parsed?.rows.length ? (
         <CsvGrid
-          key={delimiter}
+          key={`${storedKey}:${scrollCacheKey ?? ''}`}
+          scrollCacheKey={scrollCacheKey ?? storedKey}
           header={header}
           rowCount={rowCount}
           columnCount={result.parsed.columnCount}
