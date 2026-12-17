@@ -29,6 +29,7 @@ import type { MonacoContentSyncMode } from '../model-lifetime/buffer-text/monaco
 import { useMonacoContentSyncBridge } from '../model-lifetime/buffer-text/use-monaco-content-sync-bridge'
 import { useMonacoMarkdownAnnotations } from '../markdown-source-tools/monaco/use-monaco-markdown-annotations'
 import { useMonacoEditorDecorations } from './use-monaco-editor-decorations'
+import { MonacoConflictSummaryPill } from './MonacoConflictSummaryPill'
 import { useMonacoGitBlame } from '../blame/use-monaco-git-blame'
 import { useMonacoEditorMount } from './use-monaco-editor-mount'
 import { snapshotMonacoViewState } from './monaco-view-state-persistence'
@@ -247,7 +248,8 @@ export default function MonacoEditor({
     content,
     language,
     markdownDocuments,
-    conflictDecorationsEnabled
+    conflictDecorationsEnabled,
+    readOnly
   })
 
   const handleMount = useMonacoEditorMount({
@@ -398,6 +400,7 @@ export default function MonacoEditor({
         keepCurrentModel
       />
 
+      {!readOnly && <MonacoConflictSummaryPill count={decorations.conflictBlockCount} />}
       {toastNode}
       {language === 'json' && !autoHeight && <JsonSchemaProblems editor={mountedEditor} />}
       <MonacoGutterContextMenu

@@ -26680,6 +26680,13 @@
         "stoppedBySignal": "已因信号 {{signal}} 停止。",
         "timedOut": "已超时。"
       }
+    },
+    "conflict": {
+      "acceptCurrent": "接受当前修改",
+      "acceptIncoming": "接受传入修改",
+      "acceptBoth": "同时接受",
+      "summarySingular": "存在 1 个冲突——使用每个冲突块上方的链接选择一侧",
+      "summaryPlural": "存在 {{count}} 个冲突——使用每个冲突块上方的链接选择一侧"
     }
   },
   "featureTips": {
