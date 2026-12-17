@@ -115,6 +115,8 @@ export const uiClipboardAndWindowControlsApi = {
   ): Promise<ClipboardPasteContent> => ipcRenderer.invoke('clipboard:readPasteContent', options),
   readSelectionClipboardText: (options?: ReadClipboardTextOptions): Promise<string> =>
     ipcRenderer.invoke('clipboard:readSelectionText', options),
+  readClipboardHtml: (options?: ReadClipboardTextOptions): Promise<string> =>
+    ipcRenderer.invoke('clipboard:readHtml', options),
   saveClipboardImageAsTempFile: (args?: {
     connectionId?: string | null
     runtimeEnvironmentId?: string | null

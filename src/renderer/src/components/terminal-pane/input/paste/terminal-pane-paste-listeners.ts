@@ -18,7 +18,7 @@ import {
   requestNativePasteForUnreadWindowsClipboard
 } from './terminal-unread-clipboard-native-paste'
 import { clipboardEventCopiedFilePaths } from '@/components/native-chat/paste/native-chat-clipboard-payload'
-import { APP_MENU_PASTE_EVENT } from '@/lib/clipboard/menu/app-menu-paste'
+import { APP_MENU_PASTE_EVENT, appMenuPasteMode } from '@/lib/clipboard/menu/app-menu-paste'
 import {
   APP_MENU_SELECTION_ACTION_EVENT,
   type AppMenuSelectionAction
@@ -54,6 +54,7 @@ export function registerTerminalPanePasteListeners({
     createPaneClipboardCopiedFiles,
     executePanePasteText,
     pasteFromClipboard,
+    resolvePaneClipboardHtmlReader,
     resolvePaneProtectedMultilinePasteOptions
   } = execution
   let suppressNextNativePaste = false
@@ -146,7 +147,9 @@ export function registerTerminalPanePasteListeners({
     const eventCarriedFiles = clipboardEventCarriesFiles(event)
     if (isClipboardEventPasteRequired()) {
       const eventText = getClipboardEventText(event)
+      const eventHtml = event.clipboardData?.getData('text/html') ?? ''
       pasteFromClipboard(pane, 'paste-event', {
+        readClipboardHtml: () => Promise.resolve(eventHtml),
         // Web-only: browsers expose copied files only to the paste event itself.
         readClipboardContent: async (options) => ({
           text: await assertClipboardTextWithinLimitWithYield(eventText, options),
@@ -198,6 +201,9 @@ export function registerTerminalPanePasteListeners({
       paneTransportsRef.current.get(pane.id)
     )
     void pasteTerminalClipboard({
+      // Paste and Match Style must stay literal, so its links are not turned into Markdown.
+      readClipboardHtml:
+        appMenuPasteMode(event) === 'paste' ? resolvePaneClipboardHtmlReader(pane) : undefined,
       readClipboardContent: window.api.ui.readClipboardPasteContent,
       saveClipboardImageAsTempFile: window.api.ui.saveClipboardImageAsTempFile,
       copiedFiles: createPaneClipboardCopiedFiles(pane),

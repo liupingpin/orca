@@ -25,6 +25,7 @@ import type {
 } from '../../../../../../shared/clipboard/clipboard-paste-content'
 import type { TerminalPaneCloseController } from '../../layout/close/use-terminal-pane-close-actions'
 import { resolveProtectedMultilinePasteOptionsForPane } from './terminal-agent-paste-bracketing'
+import { paneClipboardHtmlReader } from './terminal-pane-markdown-link-paste'
 import { resolveTerminalInputHostPlatform } from '../terminal-input-host-platform'
 import {
   reportUnpastedClipboardEventFiles,
@@ -145,6 +146,23 @@ export function createTerminalPanePasteExecution(
       : undefined
   }
 
+  // Only an agent pane's prompt keeps rich-text links; shells get the literal text.
+  const resolvePaneClipboardHtmlReader = (
+    pane: ManagedPane,
+    readHtml?: () => Promise<string>
+  ): (() => Promise<string>) | undefined => {
+    const state = useAppStore.getState()
+    return paneClipboardHtmlReader(
+      {
+        agentStatusByPaneKey: state.agentStatusByPaneKey,
+        paneForegroundAgentByPaneKey: state.paneForegroundAgentByPaneKey,
+        tabId,
+        leafId: pane.leafId
+      },
+      readHtml
+    )
+  }
+
   const createPaneClipboardCopiedFiles = (pane: ManagedPane) =>
     createTerminalClipboardCopiedFiles({
       managerRef,
@@ -160,6 +178,7 @@ export function createTerminalPanePasteExecution(
     source: Extract<TerminalPasteSource, 'keyboard' | 'paste-event'>,
     {
       readClipboardContent = window.api.ui.readClipboardPasteContent,
+      readClipboardHtml,
       eventCopiedFilePaths,
       eventCarriedFiles = false,
       isUnreadWindowsClipboardFallback = false
@@ -167,6 +186,8 @@ export function createTerminalPanePasteExecution(
       readClipboardContent?: (
         options: ReadClipboardPasteContentOptions
       ) => Promise<ClipboardPasteContent>
+      /** Overrides the IPC HTML read, e.g. with the paste event's own HTML in the web client. */
+      readClipboardHtml?: () => Promise<string>
       eventCopiedFilePaths?: string[]
       eventCarriedFiles?: boolean
       isUnreadWindowsClipboardFallback?: boolean
@@ -180,6 +201,7 @@ export function createTerminalPanePasteExecution(
     )
     const activeElementAtDispatch = document.activeElement
     void pasteTerminalClipboard({
+      readClipboardHtml: resolvePaneClipboardHtmlReader(pane, readClipboardHtml),
       readClipboardContent,
       saveClipboardImageAsTempFile: window.api.ui.saveClipboardImageAsTempFile,
       copiedFiles: createPaneClipboardCopiedFiles(pane),
@@ -215,6 +237,7 @@ export function createTerminalPanePasteExecution(
     createPaneClipboardCopiedFiles,
     executePanePasteText,
     pasteFromClipboard,
+    resolvePaneClipboardHtmlReader,
     resolvePaneProtectedMultilinePasteOptions
   }
 }

@@ -45,6 +45,13 @@ export function dispatchAppMenuPasteEvent(
   return event.defaultPrevented
 }
 
+/** The mode an APP_MENU_PASTE_EVENT carries; 'paste-and-match-style' must stay literal. */
+export function appMenuPasteMode(event: Event): 'paste' | 'paste-and-match-style' {
+  return event instanceof CustomEvent && event.detail === 'paste-and-match-style'
+    ? 'paste-and-match-style'
+    : 'paste'
+}
+
 function findFocusedAppMenuTextControlPasteTarget(
   activeElement: Element | null = typeof document === 'undefined' ? null : document.activeElement
 ): HTMLInputElement | HTMLTextAreaElement | null {

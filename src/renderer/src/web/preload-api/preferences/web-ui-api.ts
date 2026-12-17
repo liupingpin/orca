@@ -170,6 +170,8 @@ export function createWebUiApi(): WebUiApi {
     readClipboardPasteContent: readWebClipboardPasteContent,
     readSelectionClipboardText: () =>
       Promise.reject(new Error('Selection clipboard is unavailable in the web client')),
+    // The web terminal reads link HTML from the paste event itself.
+    readClipboardHtml: async () => '',
     saveClipboardImageAsTempFile: saveWebClipboardImageAsTempFile,
     savePastedTextAsFile: savePastedTextAsWebAgentSessionAttachment,
     clipboardHasImage,

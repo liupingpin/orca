@@ -55,6 +55,7 @@ import {
 } from './clipboard-text-publisher'
 import { clearSecretFromClipboard } from './clipboard-secret-clear'
 import { writeClipboardRichTextAndVerify } from './clipboard-text-write-verify'
+import { registerClipboardHtmlReadHandler } from './clipboard-html-read'
 import { assertRichClipboardPayloadWithinLimitWithYield } from '../../../shared/clipboard/clipboard-rich-text'
 import { restoreNativeChatPastes } from '../../native-chat/paste-files/native-chat-paste-files'
 import { savePastedTextAsFile, type SavePastedTextAsFileArgs } from './native-chat-pasted-text-file'
@@ -122,6 +123,7 @@ export function registerClipboardHandlers(
   if (ipc === ipcMain) {
     ipcMain.removeHandler('clipboard:readText')
     ipcMain.removeHandler('clipboard:readPasteContent')
+    ipcMain.removeHandler('clipboard:readHtml')
     ipcMain.removeHandler('clipboard:readSelectionText')
     ipcMain.removeHandler('clipboard:writeText')
     ipcMain.removeHandler('clipboard:writeTerminalText')
@@ -157,6 +159,7 @@ export function registerClipboardHandlers(
       return readClipboardPasteContent(options, !isTrustedClipboardSender(event))
     }
   )
+  registerClipboardHtmlReadHandler(ipc)
   ipc.handle('clipboard:readSelectionText', async (event, options?: ReadClipboardTextOptions) => {
     assertTrustedClipboardSender(event)
     return assertClipboardTextWithinLimitWithYield(

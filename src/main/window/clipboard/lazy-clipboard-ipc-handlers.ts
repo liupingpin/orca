@@ -5,6 +5,7 @@ import type { ClipboardHandlerOptions } from './clipboard-ipc-handlers'
 const CLIPBOARD_IPC_CHANNELS = [
   'clipboard:readText',
   'clipboard:readPasteContent',
+  'clipboard:readHtml',
   'clipboard:readSelectionText',
   'clipboard:writeText',
   'clipboard:writeTerminalText',

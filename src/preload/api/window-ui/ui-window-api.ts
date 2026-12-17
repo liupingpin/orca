@@ -19,6 +19,8 @@ export type UiWindowApi = {
     options?: ReadClipboardPasteContentOptions
   ) => Promise<ClipboardPasteContent>
   readSelectionClipboardText: (options?: ReadClipboardTextOptions) => Promise<string>
+  /** The clipboard's text/html flavor, '' when absent; rejects past options.maxBytes. */
+  readClipboardHtml: (options?: ReadClipboardTextOptions) => Promise<string>
   saveClipboardImageAsTempFile: (args?: {
     connectionId?: string | null
     runtimeEnvironmentId?: string | null
