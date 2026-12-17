@@ -8,6 +8,7 @@ const CLIPBOARD_IPC_CHANNELS = [
   'clipboard:readSelectionText',
   'clipboard:writeText',
   'clipboard:writeTerminalText',
+  'clipboard:writeRichText',
   'clipboard:writeSecretText',
   'clipboard:writeSelectionText',
   'clipboard:writeImage',

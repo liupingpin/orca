@@ -6526,6 +6526,13 @@
             "9d25de2920": "Create fork",
             "2b10412cfc": "Creating..."
           },
+          "TerminalBoxTableCopyButton": {
+            "copy": "Copy table",
+            "copied": "Copied",
+            "failed": "Couldn't copy",
+            "tableCopied": "Table copied",
+            "copyFailed": "Unable to copy table"
+          },
           "TerminalContextMenu": {
             "b4cdd9314e": "Clear Screen",
             "resetTerminal": "Reset Terminal",

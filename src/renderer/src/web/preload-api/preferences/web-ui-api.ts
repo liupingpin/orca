@@ -19,7 +19,8 @@ import {
   saveWebClipboardImageAsTempFile,
   writeWebClipboardImage,
   writeWebSecretClipboardText,
-  writeWebClipboardText
+  writeWebClipboardText,
+  writeWebRichClipboardText
 } from '../clipboard/web-clipboard-api'
 import {
   mergeContextualTourSeenIds,
@@ -178,6 +179,7 @@ export function createWebUiApi(): WebUiApi {
     readClipboardImageThumbnail: () => readClipboardImageThumbnail().catch(() => null),
     writeClipboardText: writeWebClipboardText,
     writeTerminalClipboardText: writeWebClipboardText,
+    writeRichClipboardText: writeWebRichClipboardText,
     writeSecretClipboardText: writeWebSecretClipboardText,
     writeSelectionClipboardText: () =>
       Promise.reject(new Error('Selection clipboard is unavailable in the web client')),

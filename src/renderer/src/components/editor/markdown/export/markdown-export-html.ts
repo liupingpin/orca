@@ -1,17 +1,9 @@
+import { escapeHtml } from '../../../../../../shared/text/html-text-escaping'
 import { EXPORT_CSS } from './export-css'
 
 type BuildMarkdownExportHtmlArgs = {
   title: string
   renderedHtml: string
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 }
 
 /** Build a standalone printToPDF document with inline CSS so temp-file loading is independent of the working directory. */

@@ -5495,6 +5495,13 @@
             "9d25de2920": "创建派生",
             "2b10412cfc": "创建中..."
           },
+          "TerminalBoxTableCopyButton": {
+            "copy": "复制表格",
+            "copied": "已复制",
+            "failed": "复制失败",
+            "tableCopied": "表格已复制",
+            "copyFailed": "无法复制表格"
+          },
           "TerminalContextMenu": {
             "b4cdd9314e": "清屏",
             "resetTerminal": "重置终端",

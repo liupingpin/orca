@@ -13,6 +13,7 @@ import type { RuntimeNavigationTarget } from '../../../shared/remote-runtime/ses
 import type { TerminalSurfaceCloseTarget } from '../../../shared/workspace-layout/terminal-surfaces/terminal-surface-close-target'
 import type { ClipboardImageThumbnail } from '../../../shared/clipboard/clipboard-image'
 import type { ReadClipboardTextOptions } from '../../../shared/clipboard/clipboard-text'
+import type { RichClipboardPayload } from '../../../shared/clipboard/clipboard-rich-text'
 import type {
   ClipboardPasteContent,
   ReadClipboardPasteContentOptions
@@ -151,6 +152,8 @@ export const uiClipboardAndWindowControlsApi = {
     ipcRenderer.invoke('clipboard:writeSecretText', text),
   writeTerminalClipboardText: (text: string): Promise<void> =>
     ipcRenderer.invoke('clipboard:writeTerminalText', text),
+  writeRichClipboardText: (payload: RichClipboardPayload): Promise<void> =>
+    ipcRenderer.invoke('clipboard:writeRichText', payload),
   writeSelectionClipboardText: (text: string): Promise<void> =>
     ipcRenderer.invoke('clipboard:writeSelectionText', text),
   writeClipboardImage: (dataUrl: string): Promise<void> =>

@@ -10,6 +10,7 @@ import TerminalPaneHeaderOverlay from '../titles/TerminalPaneHeaderOverlay'
 import { showsSplitPaneHeaders } from '../titles/split-pane-header-mode'
 import { AgentLaunchPaneNoticePortal } from '../launch-outcome/AgentLaunchPaneNotice'
 import { SessionRestoredBannerPortals } from '../session-restore/SessionRestoredBannerPortals'
+import { TerminalBoxTableCopyPortals } from '../tables/TerminalBoxTableCopyPortals'
 import { handleInternalTerminalFileDrop } from '../input/file-drop/terminal-drop-handler'
 import { TerminalPaneNativeChatPortal } from '../chat/TerminalPaneNativeChatPortal'
 import { TerminalPaneSleepingPortals } from '../session-restore/spawn-deferral/TerminalPaneSleepingPortals'
@@ -215,6 +216,7 @@ export function TerminalPaneSurface({
       {showsSplitPaneHeaders({ paneCount, expandedPaneId, isolatedPaneKey }) ? null : (
         <SessionRestoredBannerPortals panes={managedPanes} paneIds={sessionRestoredBannerPaneIds} />
       )}
+      <TerminalBoxTableCopyPortals panes={managedPanes} />
       <TerminalPaneNativeChatPortal controller={controller} />
       {Boolean(terminalManager) && (contextMenu.open || (isActive && hasOpenedContextMenu)) ? (
         <Suspense fallback={null}>

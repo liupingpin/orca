@@ -1,4 +1,5 @@
 import type { IDisposable, Terminal } from '@xterm/xterm'
+import { isTerminalBoxTableCopyTarget } from '@/lib/pane-manager/terminal-tables/terminal-box-table-copy-target'
 import { isTerminalOwnedLinkGesture } from './terminal-link-activation'
 
 const DRAG_THRESHOLD_PX = 4
@@ -25,6 +26,11 @@ export function installTerminalLinkPointerGesture(terminal: Terminal): TerminalL
     pending = null
   }
   const handleMouseDown = (event: MouseEvent): void => {
+    // A press on the table copy button is not a link gesture.
+    if (isTerminalBoxTableCopyTarget(event.target)) {
+      clear()
+      return
+    }
     if (!isTerminalOwnedLinkGesture(event)) {
       clear()
       return

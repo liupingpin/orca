@@ -54,6 +54,8 @@ import {
   publishClipboardText
 } from './clipboard-text-publisher'
 import { clearSecretFromClipboard } from './clipboard-secret-clear'
+import { writeClipboardRichTextAndVerify } from './clipboard-text-write-verify'
+import { assertRichClipboardPayloadWithinLimitWithYield } from '../../../shared/clipboard/clipboard-rich-text'
 import { restoreNativeChatPastes } from '../../native-chat/paste-files/native-chat-paste-files'
 import { savePastedTextAsFile, type SavePastedTextAsFileArgs } from './native-chat-pasted-text-file'
 import { agentSessionPastedImageName } from '../../../shared/agent-session/agent-session-attachments'
@@ -123,6 +125,7 @@ export function registerClipboardHandlers(
     ipcMain.removeHandler('clipboard:readSelectionText')
     ipcMain.removeHandler('clipboard:writeText')
     ipcMain.removeHandler('clipboard:writeTerminalText')
+    ipcMain.removeHandler('clipboard:writeRichText')
     ipcMain.removeHandler('clipboard:writeSecretText')
     ipcMain.removeHandler('clipboard:writeSelectionText')
     ipcMain.removeHandler('clipboard:writeImage')
@@ -259,6 +262,15 @@ export function registerClipboardHandlers(
   ipc.handle('clipboard:writeTerminalText', async (event, text: string) => {
     assertTrustedClipboardTextSender(event)
     return publishClipboardText(text)
+  })
+  // Text + HTML in one write so docs paste a real table and plain-text targets get Markdown.
+  ipc.handle('clipboard:writeRichText', async (event, payload: unknown) => {
+    assertTrustedClipboardTextSender(event)
+    const safePayload = await assertRichClipboardPayloadWithinLimitWithYield(payload)
+    const retainedBytes = (safePayload.text.length + safePayload.html.length) * 2
+    return publishClipboardOperation(retainedBytes, () =>
+      writeClipboardRichTextAndVerify(safePayload)
+    )
   })
   ipc.handle('clipboard:writeSelectionText', async (event, text: string) => {
     assertTrustedClipboardSender(event)
