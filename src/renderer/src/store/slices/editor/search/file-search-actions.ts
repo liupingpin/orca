@@ -46,6 +46,7 @@ export function createFileSearchActions(
   EditorSlice,
   | 'fileSearchStateByWorktree'
   | 'updateFileSearchState'
+  | 'ensureFileSearchState'
   | 'consumeFileSearchSeedRequest'
   | 'consumeFileSearchFocusRequest'
   | 'toggleFileSearchCollapsedFile'
@@ -72,6 +73,20 @@ export function createFileSearchActions(
             updates.results !== undefined && updates.results !== null
               ? trimBackgroundFileSearchResults(updated, worktreeId, s.activeWorktreeId)
               : updated
+        }
+      }),
+    ensureFileSearchState: (worktreeId) =>
+      set((s) => {
+        if (s.fileSearchStateByWorktree[worktreeId]) {
+          return s
+        }
+        // Why: the default carries the last-used include/exclude patterns, which only reach the
+        // fields and the first request once the entry exists; updateFileSearchState skips no-op writes.
+        return {
+          fileSearchStateByWorktree: {
+            ...s.fileSearchStateByWorktree,
+            [worktreeId]: defaultFileSearchState()
+          }
         }
       }),
     consumeFileSearchSeedRequest: (worktreeId, seedRequestId) =>

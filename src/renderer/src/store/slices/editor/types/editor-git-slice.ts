@@ -120,6 +120,8 @@ export type EditorGitSlice = {
 
   fileSearchStateByWorktree: Record<string, FileSearchWorktreeState>
   updateFileSearchState: (worktreeId: string, updates: Partial<FileSearchWorktreeState>) => void
+  /** Creates the worktree's search state from the defaults if it has none yet. */
+  ensureFileSearchState: (worktreeId: string) => void
   consumeFileSearchSeedRequest: (worktreeId: string, seedRequestId: number) => void
   consumeFileSearchFocusRequest: (worktreeId: string, focusRequestId: number) => void
   toggleFileSearchCollapsedFile: (worktreeId: string, filePath: string) => void
