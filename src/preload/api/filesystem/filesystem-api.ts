@@ -2,7 +2,11 @@ import type { WatchWorktreeResult } from '../../../shared/file-watch/watch-workt
 import type { PathExistenceResult } from '../../../shared/file-access/path-existence-batch'
 import type { PathStat } from '../../../shared/file-access/path-stat'
 import type { RuntimeFileReadChunkResult } from '../../../shared/file-content/runtime-file-read'
-import type { SearchOptions, SearchResult } from '../../../shared/file-search/code-search-types'
+import type {
+  SearchOptions,
+  SearchProgressEvent,
+  SearchResult
+} from '../../../shared/file-search/code-search-types'
 import type { PdfExportResult } from '../../../shared/document-preview/pdf-export-failure-copy'
 import type { DirEntry } from '../../../shared/file-listing/directory-entry'
 import type {
@@ -235,8 +239,10 @@ export type FilesystemApi = {
     cancelListFiles: (args: { requestToken: string }) => Promise<void>
     cancelSearch: (args: { requestToken: string }) => Promise<void>
     search: (
-      args: SearchOptions & { connectionId?: string; requestToken?: string }
+      args: SearchOptions & { connectionId?: string; requestToken?: string; streamId?: string }
     ) => Promise<SearchResult>
+    /** Completed-file batches of local searches that passed a `streamId`. */
+    onSearchProgress: (callback: (event: SearchProgressEvent) => void) => () => void
     importExternalPaths: (
       args: {
         sourcePaths: string[]

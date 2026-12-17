@@ -41,7 +41,8 @@ beforeEach(() => {
           new Promise<SearchResult>((resolve, reject) =>
             pending.push({ query: options.query, resolve, reject })
           ),
-        cancelSearch: async () => undefined
+        cancelSearch: async () => undefined,
+        onSearchProgress: () => () => undefined
       }
     }
   })

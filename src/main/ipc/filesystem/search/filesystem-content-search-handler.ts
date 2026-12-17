@@ -14,6 +14,7 @@ import { runBundledRipgrepTextSearch } from '../../../ripgrep/bundled-ripgrep-te
 import { assertBundledRipgrepRootDistroRunning } from '../../../ripgrep/bundled-ripgrep-wsl-distro-gate'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
+import { createSearchProgressSender } from './filesystem-search-progress-sender'
 
 const VALID_SEARCH_LANES = new Set(['sidebar', 'navigation', 'quick-open'])
 
@@ -31,13 +32,14 @@ export function registerFilesystemContentSearchHandler(
     'fs:search',
     async (
       event,
-      args: SearchOptions & { connectionId?: string; requestToken?: string }
+      args: SearchOptions & { connectionId?: string; requestToken?: string; streamId?: string }
     ): Promise<SearchResult> => {
       const controller = searches.begin(event, args.requestToken)
       const signal = controller?.signal
       const {
         requestToken: _requestToken,
         connectionId: _connectionId,
+        streamId,
         searchLane,
         ...options
       } = args
@@ -78,6 +80,7 @@ export function registerFilesystemContentSearchHandler(
           wslDistro,
           wslDistroForOutput,
           signal,
+          onProgress: createSearchProgressSender(event.sender, streamId, args.connectionId),
           onSpawn: (child) => {
             activeTextSearches.set(searchKey, child)
             return () => {
