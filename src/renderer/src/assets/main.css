@@ -198,6 +198,16 @@
   --color-status-warning-foreground: var(--status-warning-foreground);
   --color-callout-note: var(--callout-note);
   --color-callout-important: var(--callout-important);
+  --color-csv-rainbow-1: var(--csv-rainbow-1);
+  --color-csv-rainbow-2: var(--csv-rainbow-2);
+  --color-csv-rainbow-3: var(--csv-rainbow-3);
+  --color-csv-rainbow-4: var(--csv-rainbow-4);
+  --color-csv-rainbow-5: var(--csv-rainbow-5);
+  --color-csv-rainbow-6: var(--csv-rainbow-6);
+  --color-csv-rainbow-7: var(--csv-rainbow-7);
+  --color-csv-rainbow-8: var(--csv-rainbow-8);
+  --color-csv-rainbow-9: var(--csv-rainbow-9);
+  --color-csv-rainbow-10: var(--csv-rainbow-10);
   --color-workspace-status-done: var(--workspace-status-done);
   --color-workspace-status-review: var(--workspace-status-review);
   --color-workspace-status-progress: var(--workspace-status-progress);
@@ -289,6 +299,18 @@
 
 :root {
   --workspace-tab-row-height: 32px;
+  /* CSV column colors (table and source views); each >= 4.5:1 on the editor background.
+     Monaco reads the hex copies in csv-rainbow-palette.ts. */
+  --csv-rainbow-1: #c5221f;
+  --csv-rainbow-2: #188038;
+  --csv-rainbow-3: #8a6100;
+  --csv-rainbow-4: #1967d2;
+  --csv-rainbow-5: #c2410c;
+  --csv-rainbow-6: #007b83;
+  --csv-rainbow-7: #b80672;
+  --csv-rainbow-8: #5b7a00;
+  --csv-rainbow-9: #7c3aed;
+  --csv-rainbow-10: #3c4043;
   --card-gutter: 6px;
   --pane-card-gap: 6px;
   --tab-strip-gap: 6px;
@@ -513,6 +535,17 @@
 
 .dark {
   --orca-security-background: #0a0a0a;
+  /* CSV column colors; see :root. */
+  --csv-rainbow-1: #f28b82;
+  --csv-rainbow-2: #81c995;
+  --csv-rainbow-3: #fdd663;
+  --csv-rainbow-4: #8ab4f8;
+  --csv-rainbow-5: #fcad70;
+  --csv-rainbow-6: #78d9ec;
+  --csv-rainbow-7: #ff8bcb;
+  --csv-rainbow-8: #c5e478;
+  --csv-rainbow-9: #c58af9;
+  --csv-rainbow-10: #e8eaed;
   --orca-security-foreground: #f0f0f0;
   --orca-security-card: #171717;
   --orca-security-card-foreground: #f0f0f0;

@@ -5,6 +5,7 @@ import {
   loadBuiltInMarkdownRules
 } from './markdown-monaco-theme-rules'
 import { createPierreTokensProvider } from './pierre-token-provider'
+import { csvBuiltInThemeRules } from './csv-rainbow-palette'
 
 type MonacoModule = {
   editor: Pick<typeof Monaco.editor, 'defineTheme'>
@@ -31,10 +32,16 @@ export async function createMarkdownTokensProvider(
   monaco.editor.defineTheme('vs-dark', {
     base: 'vs-dark',
     inherit: true,
-    rules: darkRules,
+    // Why the CSV rules: redefining a built-in replaces the rules register-csv gave it.
+    rules: [...darkRules, ...csvBuiltInThemeRules('dark')],
     colors: {}
   })
-  monaco.editor.defineTheme('vs', { base: 'vs', inherit: true, rules: lightRules, colors: {} })
+  monaco.editor.defineTheme('vs', {
+    base: 'vs',
+    inherit: true,
+    rules: [...lightRules, ...csvBuiltInThemeRules('light')],
+    colors: {}
+  })
 
   return provider
 }
