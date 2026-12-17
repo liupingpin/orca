@@ -19,10 +19,10 @@ export type SourceControlHeaderPullState = {
 
 /** Null without an upstream or a menu Pull item; the commit area's Publish owns that state. */
 export function resolveSourceControlHeaderPullState(
-  entries: readonly DropdownEntry[],
+  entries: readonly DropdownEntry[] | undefined,
   upstreamStatus: GitUpstreamStatus | undefined
 ): SourceControlHeaderPullState | null {
-  const item = entries.find((entry): entry is DropdownItem => entry.kind === 'pull') ?? null
+  const item = entries?.find((entry): entry is DropdownItem => entry.kind === 'pull') ?? null
   if (!item || !upstreamStatus?.hasUpstream) {
     return null
   }
