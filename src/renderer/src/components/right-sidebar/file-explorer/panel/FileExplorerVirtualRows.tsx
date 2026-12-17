@@ -54,6 +54,7 @@ type FileExplorerVirtualRowsProps = {
   onRequestDelete: (node: TreeNode) => void
   onCollapseFolderSubtree: (node: TreeNode) => void
   onFindInFolder: (node: TreeNode) => void
+  onToggleNested?: (node: TreeNode) => void
   onMoveDrop: (sourcePath: string, destDir: string) => void
   onDragTargetChange: (dir: string | null) => void
   onDragSourceChange: (path: string | null) => void
@@ -141,6 +142,7 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
     onRequestDelete,
     onCollapseFolderSubtree,
     onFindInFolder,
+    onToggleNested,
     onMoveDrop,
     onDragTargetChange,
     onDragSourceChange,
@@ -241,7 +243,7 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
               canOpenInOrcaBrowser={canOpenInOrcaBrowser(n.path)}
               canCollapseFolderSubtree={canCollapseFolderSubtree}
               targetDir={n.isDirectory ? n.path : dirname(n.path)}
-              targetDepth={n.isDirectory ? n.depth + 1 : n.depth}
+              targetDepth={n.isDirectory ? n.depth + 1 : n.isNestedChild ? n.depth - 1 : n.depth}
               selectionSize={selectedPaths.has(n.path) ? visibleSelectionCount : 1}
               onClick={(event) => onClick(n, event)}
               onDoubleClick={() => onDoubleClick(n)}
@@ -257,6 +259,7 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
               onRequestDelete={() => onRequestDelete(n)}
               onCollapseFolderSubtree={() => onCollapseFolderSubtree(n)}
               onFindInFolder={() => onFindInFolder(n)}
+              onToggleNested={onToggleNested ? () => onToggleNested(n) : undefined}
               onMoveDrop={onMoveDrop}
               onDragTargetChange={onDragTargetChange}
               onDragSourceChange={onDragSourceChange}

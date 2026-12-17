@@ -1,5 +1,5 @@
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
-import type { TreeNode } from '../tree/file-explorer-types'
+import { isExpandableTreeNode, type TreeNode } from '../tree/file-explorer-types'
 
 export type NavigationKey =
   | 'ArrowDown'
@@ -62,7 +62,7 @@ export function resolveFileExplorerNavigationTarget(args: {
     }
     case 'ArrowRight': {
       const node = rowProjection.getRowAtIndex(currentIndex)
-      if (!node || !node.isDirectory) {
+      if (!node || !isExpandableTreeNode(node)) {
         return { type: 'move', targetIndex: currentIndex }
       }
       if (!isExpanded(node.path)) {
@@ -76,7 +76,7 @@ export function resolveFileExplorerNavigationTarget(args: {
       if (!node) {
         return { type: 'no-op' }
       }
-      if (node.isDirectory && isExpanded(node.path)) {
+      if (isExpandableTreeNode(node) && isExpanded(node.path)) {
         return { type: 'toggle-collapse', currentIndex, dirPath: node.path }
       }
       const parent = rowProjection.getParentIndex(currentIndex)

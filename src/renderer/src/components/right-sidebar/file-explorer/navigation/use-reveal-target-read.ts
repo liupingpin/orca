@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
+import { useAppStore } from '@/store/index'
+import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
 import type { DirCache } from '../tree/file-explorer-types'
 import { getExplorerDisplayDepth } from './file-explorer-display-root'
 import type { FileExplorerRevealGenerations } from './file-explorer-reveal-generations'
@@ -40,4 +42,17 @@ export function useRevealTargetRead(
     },
     [checkedToken, dirCache, gens, loadDir, worktreePath]
   )
+}
+
+/** Expands the file-nesting parent hiding a reveal target; true while the next projection must show it. */
+export function expandRevealNestParent(
+  rowProjection: FileExplorerRowProjection,
+  worktreeId: string,
+  targetPath: string
+): boolean {
+  const nestParent = rowProjection.getCollapsedNestParentPath(targetPath)
+  if (nestParent) {
+    useAppStore.getState().expandNestParent(worktreeId, nestParent)
+  }
+  return nestParent !== null
 }

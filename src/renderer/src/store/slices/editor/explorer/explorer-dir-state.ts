@@ -18,6 +18,10 @@ export type ExplorerDirState = {
   collapseAllDirs: (worktreeId: string) => void
   collapseDirSubtree: (worktreeId: string, dirPath: string) => void
   toggleDir: (worktreeId: string, dirPath: string) => void
+  /** File-nesting parents shown expanded. Kept apart from expandedDirs, which the tree reads from disk. */
+  expandedNestParents: Record<string, Set<string>>
+  toggleNestParent: (worktreeId: string, filePath: string) => void
+  expandNestParent: (worktreeId: string, filePath: string) => void
   pendingExplorerReveal: PendingExplorerReveal | null
   revealInExplorer: (
     worktreeId: string,
@@ -33,29 +37,43 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
     collapseAllDirs: (worktreeId) =>
       set((s) => {
         const current = s.expandedDirs[worktreeId]
-        if (!current?.size) {
+        const currentNests = s.expandedNestParents[worktreeId]
+        if (!current?.size && !currentNests?.size) {
           return s
         }
         return {
           expandedDirs: {
             ...s.expandedDirs,
             [worktreeId]: new Set<string>()
+          },
+          expandedNestParents: {
+            ...s.expandedNestParents,
+            [worktreeId]: new Set<string>()
           }
         }
       }),
     collapseDirSubtree: (worktreeId, dirPath) =>
       set((s) => {
-        const current = s.expandedDirs[worktreeId]
-        if (!current?.size) {
+        const keepOutside = (current: Set<string> | undefined): Set<string> | null => {
+          if (!current?.size) {
+            return null
+          }
+          const next = new Set(
+            Array.from(current).filter((path) => !isPathInsideOrEqual(dirPath, path))
+          )
+          return next.size === current.size ? null : next
+        }
+        const nextDirs = keepOutside(s.expandedDirs[worktreeId])
+        const nextNests = keepOutside(s.expandedNestParents[worktreeId])
+        if (!nextDirs && !nextNests) {
           return s
         }
-        const next = new Set(
-          Array.from(current).filter((expandedDir) => !isPathInsideOrEqual(dirPath, expandedDir))
-        )
-        if (next.size === current.size) {
-          return s
+        return {
+          ...(nextDirs ? { expandedDirs: { ...s.expandedDirs, [worktreeId]: nextDirs } } : {}),
+          ...(nextNests
+            ? { expandedNestParents: { ...s.expandedNestParents, [worktreeId]: nextNests } }
+            : {})
         }
-        return { expandedDirs: { ...s.expandedDirs, [worktreeId]: next } }
       }),
     toggleDir: (worktreeId, dirPath) =>
       set((s) => {
@@ -67,6 +85,25 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
           next.add(dirPath)
         }
         return { expandedDirs: { ...s.expandedDirs, [worktreeId]: next } }
+      }),
+    expandedNestParents: {},
+    toggleNestParent: (worktreeId, filePath) =>
+      set((s) => {
+        const next = new Set(s.expandedNestParents[worktreeId] ?? [])
+        if (!next.delete(filePath)) {
+          next.add(filePath)
+        }
+        return { expandedNestParents: { ...s.expandedNestParents, [worktreeId]: next } }
+      }),
+    expandNestParent: (worktreeId, filePath) =>
+      set((s) => {
+        const current = s.expandedNestParents[worktreeId]
+        if (current?.has(filePath)) {
+          return s
+        }
+        const next = new Set(current ?? [])
+        next.add(filePath)
+        return { expandedNestParents: { ...s.expandedNestParents, [worktreeId]: next } }
       }),
     pendingExplorerReveal: null,
     revealInExplorer: (worktreeId, filePath, inlineAction) =>

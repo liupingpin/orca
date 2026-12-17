@@ -11,6 +11,7 @@ import {
   parsePredictiveEchoStyle
 } from '../../../../shared/terminal/predictive-echo/settings'
 import { normalizeOpenInApplications } from '../../../../shared/editor/launch/open-in-applications'
+import { normalizeFileNestingPatterns } from '../../../../shared/file-listing/file-nesting-patterns'
 
 import { normalizeTerminalShortcutPolicy } from '../../../../shared/keybindings/effective'
 import { normalizeAppIconId } from '../../../../shared/app-lifecycle/identity/app-icon'
@@ -230,6 +231,8 @@ export function normalizeLoadedGlobalSettings(
     openInApplications: normalizeOpenInApplications(parsed.settings?.openInApplications, {
       seedDefaults: true
     }),
+    fileNestingEnabled: parsed.settings?.fileNestingEnabled !== false,
+    fileNestingPatterns: normalizeFileNestingPatterns(parsed.settings?.fileNestingPatterns),
     allowedUncHosts: normalizeAllowedUncHosts(parsed.settings?.allowedUncHosts),
     pausedAccounts: normalizePausedAccounts(parsed.settings?.pausedAccounts, {
       claude: parsed.settings?.claudeManagedAccounts,
