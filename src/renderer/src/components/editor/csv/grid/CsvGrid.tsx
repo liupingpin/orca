@@ -1,9 +1,23 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { CsvColumnResizeHandle } from './columns/CsvColumnResizeHandle'
 import { CsvGridCell } from './CsvGridCell'
+import {
+  CSV_FROZEN_COLUMN_COUNT,
+  csvFrozenGridLayout,
+  csvPinnedColumnRange
+} from './csv-grid-frozen-layout'
 import type { CsvGridInteraction } from './csv-grid-interaction'
 import type { CsvColumnWidths } from './columns/csv-column-width-preferences'
 
@@ -74,7 +88,14 @@ export function CsvGrid({
     getScrollElement: () => scrollRef.current,
     estimateSize: (index) => widthOverrides[index] ?? widths[index] ?? 80,
     paddingStart: rowNumberWidth,
-    overscan: 2
+    overscan: 2,
+    rangeExtractor: csvPinnedColumnRange,
+    // scrollToIndex must land scrolled columns right of the pinned ones, not under them.
+    scrollPaddingStart:
+      rowNumberWidth +
+      widths
+        .slice(0, CSV_FROZEN_COLUMN_COUNT)
+        .reduce((sum, width, index) => sum + (widthOverrides[index] ?? width), 0)
   })
   useLayoutEffect(() => columns.measure(), [columns, widths, columnWidths])
   const virtualRows = rows.getVirtualItems()
@@ -128,7 +149,9 @@ export function CsvGrid({
     } else {
       scrollRef.current?.scrollTo({ top: 0 })
     }
-    columns.scrollToIndex(active.column, { align: 'auto' })
+    if (active.column >= CSV_FROZEN_COLUMN_COUNT) {
+      columns.scrollToIndex(active.column, { align: 'auto' })
+    }
     scrolledFocusVersion.current = interaction?.focusVersion ?? -1
   }, [active, interaction?.editing, interaction?.focusVersion, rows, columns, windowStart])
   useEffect(() => {
@@ -165,7 +188,13 @@ export function CsvGrid({
     (active.row === 0 || virtualRows.some((row) => row.index + windowStart + 1 === active.row))
 
   const totalWidth = columns.getTotalSize()
-  const gridTemplate = `${rowNumberWidth}px ${Math.max(0, (virtualColumns[0]?.start ?? rowNumberWidth) - rowNumberWidth)}px ${virtualColumns.map((column) => `${column.size}px`).join(' ')} ${Math.max(0, totalWidth - (virtualColumns.at(-1)?.end ?? rowNumberWidth))}px`
+  const { template: gridTemplate, firstScrollable } = csvFrozenGridLayout(
+    virtualColumns,
+    rowNumberWidth,
+    totalWidth
+  )
+  const stickyLeft = (column: { index: number; start: number }): number | undefined =>
+    column.index < CSV_FROZEN_COLUMN_COUNT ? column.start : undefined
   const moveWindow = (start: number): void => {
     setWindowStart(start)
     scrollRef.current?.scrollTo({ top: 0 })
@@ -253,25 +282,27 @@ export function CsvGrid({
             >
               #
             </div>
-            <div aria-hidden="true" />
             {virtualColumns.map((column) => (
-              <CsvGridCell
-                key={column.key}
-                id={`${gridId}-0-${column.index}`}
-                header
-                value={header[column.index] ?? ''}
-                row={0}
-                column={column.index}
-                interaction={interaction}
-                focusGrid={focusGrid}
-              >
-                <CsvColumnResizeHandle
-                  index={column.index}
-                  width={column.size}
-                  onResize={resize}
-                  onReset={reset}
-                />
-              </CsvGridCell>
+              <Fragment key={column.key}>
+                {column.index === firstScrollable ? <div aria-hidden="true" /> : null}
+                <CsvGridCell
+                  id={`${gridId}-0-${column.index}`}
+                  header
+                  value={header[column.index] ?? ''}
+                  row={0}
+                  column={column.index}
+                  stickyLeft={stickyLeft(column)}
+                  interaction={interaction}
+                  focusGrid={focusGrid}
+                >
+                  <CsvColumnResizeHandle
+                    index={column.index}
+                    width={column.size}
+                    onResize={resize}
+                    onReset={reset}
+                  />
+                </CsvGridCell>
+              </Fragment>
             ))}
             <div aria-hidden="true" />
           </div>
@@ -304,18 +335,20 @@ export function CsvGrid({
                   >
                     {index + 1}
                   </div>
-                  <div aria-hidden="true" />
                   {virtualColumns.map((column) => (
-                    <CsvGridCell
-                      key={column.key}
-                      id={`${gridId}-${index + 1}-${column.index}`}
-                      value={row ? (row[column.index] ?? '') : t('csv.loadingCell', 'Loading…')}
-                      row={index + 1}
-                      column={column.index}
-                      interaction={interaction}
-                      focusGrid={focusGrid}
-                      onOpenUrl={onOpenUrl}
-                    />
+                    <Fragment key={column.key}>
+                      {column.index === firstScrollable ? <div aria-hidden="true" /> : null}
+                      <CsvGridCell
+                        id={`${gridId}-${index + 1}-${column.index}`}
+                        value={row ? (row[column.index] ?? '') : t('csv.loadingCell', 'Loading…')}
+                        row={index + 1}
+                        column={column.index}
+                        stickyLeft={stickyLeft(column)}
+                        interaction={interaction}
+                        focusGrid={focusGrid}
+                        onOpenUrl={onOpenUrl}
+                      />
+                    </Fragment>
                   ))}
                   <div aria-hidden="true" />
                 </div>
