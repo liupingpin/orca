@@ -23888,7 +23888,8 @@
           "unmuteTab": "取消静音标签"
         },
         "EditorFileTabContextMenu": {
-          "closeOthers": "关闭其他"
+          "closeOthers": "关闭其他",
+          "revealInWorkspace": "定位到 Workspace 路径"
         },
         "CopyTabIdMenuItem": {
           "copied": "已复制标签页 ID",
@@ -25407,6 +25408,9 @@
     "editor": {
       "formatOnSave": {
         "failed": "无法格式化 {{file}}。将不经格式化直接保存：{{reason}}"
+      },
+      "EditorPanelHeader": {
+        "revealInWorkspace": "定位到 Workspace 路径"
       }
     },
     "tabGroup": {

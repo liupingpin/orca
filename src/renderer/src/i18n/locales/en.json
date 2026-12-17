@@ -25038,7 +25038,8 @@
           "unmuteTab": "Unmute Tab"
         },
         "EditorFileTabContextMenu": {
-          "closeOthers": "Close Others"
+          "closeOthers": "Close Others",
+          "revealInWorkspace": "Reveal in Workspace"
         },
         "CopyTabIdMenuItem": {
           "copied": "Tab ID copied",
@@ -26437,6 +26438,9 @@
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
+      },
+      "EditorPanelHeader": {
+        "revealInWorkspace": "Reveal in Workspace"
       }
     },
     "contextualTours": {
