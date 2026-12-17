@@ -13,6 +13,8 @@ import {
 } from '../form-controls/SettingsFormControls'
 import { useAvailableStatusBarToggles } from '../../status-bar/composition/use-available-status-bar-toggles'
 import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearance-search'
+import { getFileNestingEntry } from './appearance-file-nesting-search'
+import { FileNestingSetting } from './FileNestingSetting'
 import {
   getSidebarEntries,
   getLeftSidebarAppearanceEntry,
@@ -74,6 +76,7 @@ export function AppearanceWindowSidebarSection({
   const sidebarEntries = getSidebarEntries()
   const layoutEntries = getLayoutEntries()
   const followSymlinkEntry = getFollowSymlinkedDirectoriesEntry(t)
+  const fileNestingEntry = getFileNestingEntry(t)
   const statusBarTitle = t('auto.components.settings.AppearancePane.3a5d06686d', 'Status bar')
   const statusBarDescription = t(
     'auto.components.settings.AppearancePane.statusBarDescription',
@@ -386,6 +389,9 @@ export function AppearanceWindowSidebarSection({
                     })
                   }
                 />
+              </SearchableSetting>
+              <SearchableSetting {...fileNestingEntry}>
+                <FileNestingSetting settings={settings} updateSettings={updateSettings} />
               </SearchableSetting>
             </SettingsGroupSubsection>
           ) : null}

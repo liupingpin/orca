@@ -1669,6 +1669,19 @@
     },
     "followSymlinkedDirectories": "Follow symlinked directories",
     "followSymlinkedDirectoriesDescription": "Search linked folders in Quick Open and expand local linked folders in File Explorer.",
+    "fileNesting": {
+      "label": "Nest related files",
+      "description": "Collapse related files under their parent file in the file tree, e.g. foo_test.go under foo.go.",
+      "patternsLabel": "File nesting patterns",
+      "patternsDescription": "Parent file pattern => nested file patterns. Use ${capture} for the text matched by *.",
+      "placeholder": "e.g. *.ts => ${capture}.test.ts",
+      "remove": "Remove {{pattern}}",
+      "keywords": {
+        "nesting": "nesting",
+        "pattern": "pattern",
+        "test": "test"
+      }
+    },
     "accounts": {
       "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
       "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default."
@@ -1724,6 +1737,17 @@
     },
     "shortcuts": {
       "parseFailed": "Unable to parse shortcut.",
+      "hints": {
+        "title": "Shortcut hints",
+        "description": "Hold a modifier key to see the shortcuts it can still trigger.",
+        "rowDescription": "Appears after holding the key for about half a second.",
+        "sharedGroup": "Bound in several places",
+        "keywords": {
+          "hint": "hint",
+          "overlay": "overlay",
+          "modifier": "modifier"
+        }
+      },
       "validation": {
         "invalidFormat": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "mixedModifiers": "Use either Mod or a platform-specific modifier, not both.",

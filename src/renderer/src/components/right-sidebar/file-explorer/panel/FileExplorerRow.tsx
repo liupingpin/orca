@@ -59,6 +59,8 @@ export type FileExplorerRowProps = {
   onRequestDelete: () => void
   onCollapseFolderSubtree: () => void
   onFindInFolder: () => void
+  /** Expands or collapses the files nested under this file (file nesting). */
+  onToggleNested?: () => void
   onMoveDrop: (sourcePath: string, destDir: string) => void
   onDragTargetChange: (dir: string | null) => void
   onDragSourceChange: (path: string | null) => void
@@ -104,6 +106,7 @@ export function FileExplorerRow({
   onRequestDelete,
   onCollapseFolderSubtree,
   onFindInFolder,
+  onToggleNested,
   onMoveDrop,
   onDragTargetChange,
   onDragSourceChange,
@@ -214,7 +217,23 @@ export function FileExplorerRow({
             </>
           ) : (
             <>
-              <span className="size-3 shrink-0" />
+              {node.nestedChildCount ? (
+                <ChevronRight
+                  data-file-explorer-nest-toggle=""
+                  className={cn(
+                    'size-3 shrink-0 text-muted-foreground transition-transform',
+                    isExpanded && 'rotate-90'
+                  )}
+                  // The row click opens the file; only the chevron toggles its nested files.
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onToggleNested?.()
+                  }}
+                  onDoubleClick={(event) => event.stopPropagation()}
+                />
+              ) : (
+                <span className="size-3 shrink-0" />
+              )}
               {node.isSymlink ? (
                 <Link className="size-3 shrink-0 text-muted-foreground" />
               ) : (

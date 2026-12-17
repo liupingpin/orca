@@ -664,6 +664,19 @@
     },
     "followSymlinkedDirectories": "跟随符号链接目录",
     "followSymlinkedDirectoriesDescription": "在快速打开中搜索链接文件夹，并在文件资源管理器中展开本地链接文件夹",
+    "fileNesting": {
+      "label": "嵌套相关文件",
+      "description": "在文件树中把相关文件收在其父文件下，例如把 foo_test.go 收在 foo.go 下。",
+      "patternsLabel": "文件嵌套规则",
+      "patternsDescription": "父文件规则 => 被嵌套的文件规则。用 ${capture} 表示 * 匹配到的文字。",
+      "placeholder": "例如 *.ts => ${capture}.test.ts",
+      "remove": "删除 {{pattern}}",
+      "keywords": {
+        "nesting": "嵌套",
+        "pattern": "规则",
+        "test": "测试"
+      }
+    },
     "accounts": {
       "codexRemoveHome": "Orca 会删除此账户在 {{host}} 上的 Codex 文件夹，包括其中的登录信息和 MCP 登录。此操作无法撤销。如果此账户被选中，你下次启动的 Codex 将使用系统默认",
       "claudeRemoveProfile": "Orca 会删除此账户在 {{host}} 上自己的 Claude 文件夹及其中保存的登录信息，你的系统默认登录以及与其共享的聊天记录会保留。如果此账户被选中，你下次启动的 Claude 将使用系统默认"
@@ -738,6 +751,17 @@
     },
     "shortcuts": {
       "parseFailed": "无法解析快捷键",
+      "hints": {
+        "title": "快捷键提示",
+        "description": "按住修饰键，即可看到还能配合它触发的快捷键。",
+        "rowDescription": "按住约半秒后出现。",
+        "sharedGroup": "多处可用",
+        "keywords": {
+          "hint": "提示",
+          "overlay": "浮层",
+          "modifier": "修饰键"
+        }
+      },
       "validation": {
         "invalidFormat": "请使用 Ctrl+Shift+P 或 Cmd+K 这样的快捷键",
         "mixedModifiers": "请使用 Mod 或平台专用修饰键，不要同时使用两者",

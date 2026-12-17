@@ -33,6 +33,7 @@ export const DIRECT_PER_WORKTREE_RECORD_KEYS = [
   'gitGraphFiltersByWorktree',
   'notificationsMutedByWorktree',
   'expandedDirs',
+  'expandedNestParents',
   'recentlyClosedEditorTabsByWorktree',
   'recentlyClosedTerminalTabsByWorktree',
   'recentlyClosedTabKindsByWorktree',

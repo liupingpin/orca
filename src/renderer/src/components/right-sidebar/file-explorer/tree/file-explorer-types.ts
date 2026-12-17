@@ -34,6 +34,15 @@ export type TreeNode = {
   outsideProject?: true
   /** Host snapshot that produced this node. Destructive actions fail closed without it. */
   operationOwner?: FileExplorerOperationOwner
+  /** Projection-only: sibling files nested under this file (file nesting). */
+  nestedChildCount?: number
+  /** Projection-only: rendered one level deeper, under its nest parent. */
+  isNestedChild?: boolean
+}
+
+/** Folders and files with nested siblings both expand; only folders are read from disk. */
+export function isExpandableTreeNode(node: TreeNode): boolean {
+  return node.isDirectory || (node.nestedChildCount ?? 0) > 0
 }
 
 /** Keep loading outside dirCache to avoid rebuilding the tree; see file-explorer-dir-load-state.ts. */

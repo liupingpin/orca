@@ -4,12 +4,16 @@ import React, { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../store/index'
 import { KeybindingsFileActions } from './KeybindingsFileActions'
-import { SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
+import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { ShortcutFilterRail } from './ShortcutFilterRail'
 import type { ShortcutFilter } from './ShortcutFilterRail'
 import { ShortcutRowsList } from './ShortcutRowsList'
 import { ShortcutTerminalPolicyControl } from './ShortcutTerminalPolicyControl'
-import { getTerminalShortcutPolicySearchEntry } from './shortcuts-search'
+import {
+  getShortcutHintsSearchEntry,
+  getTerminalShortcutPolicySearchEntry
+} from './shortcuts-search'
+import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { clearRecordingActionForShortcutMutation } from './shortcut-recording-state'
 import { adjustRecordingIndexAfterRemove, removeBindingAt } from './shortcut-binding-list-mutations'
@@ -36,6 +40,7 @@ export function ShortcutsPane(): React.JSX.Element {
     (state) => state.settings?.terminalShortcutPolicy ?? 'orca-first'
   )
   const updateSettings = useAppStore((state) => state.updateSettings)
+  const shortcutHintsEnabled = useAppStore((state) => state.settings?.shortcutHintsEnabled === true)
   const disableKeybindingAction = useAppStore((state) => state.disableKeybindingAction)
   const {
     platform,
@@ -173,17 +178,36 @@ export function ShortcutsPane(): React.JSX.Element {
   }
 
   const showPolicy = matchesSettingsSearch(searchQuery, getTerminalShortcutPolicySearchEntry())
+  const shortcutHintsEntry = getShortcutHintsSearchEntry()
+  const showShortcutHints = matchesSettingsSearch(searchQuery, shortcutHintsEntry)
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 overflow-hidden">
       <section className="flex min-h-0 flex-1 flex-col space-y-3">
-        {showPolicy ? (
+        {showPolicy || showShortcutHints ? (
           <SettingsGroup>
-            <ShortcutTerminalPolicyControl
-              terminalShortcutPolicy={terminalShortcutPolicy}
-              keywords={getTerminalShortcutPolicySearchEntry().keywords}
-              updateSettings={updateSettings}
-            />
+            {showPolicy ? (
+              <ShortcutTerminalPolicyControl
+                terminalShortcutPolicy={terminalShortcutPolicy}
+                keywords={getTerminalShortcutPolicySearchEntry().keywords}
+                updateSettings={updateSettings}
+              />
+            ) : null}
+            {showShortcutHints ? (
+              <SearchableSetting id="shortcut-hints" {...shortcutHintsEntry} className="max-w-none">
+                <SettingsSwitchRow
+                  label={shortcutHintsEntry.title}
+                  description={t(
+                    'settings.shortcuts.hints.rowDescription',
+                    'Appears after holding the key for about half a second.'
+                  )}
+                  checked={shortcutHintsEnabled}
+                  onChange={() =>
+                    void updateSettings({ shortcutHintsEnabled: !shortcutHintsEnabled })
+                  }
+                />
+              </SearchableSetting>
+            ) : null}
           </SettingsGroup>
         ) : null}
 

@@ -12,7 +12,7 @@ import type { DirCache } from '../tree/file-explorer-types'
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
 import { fileExplorerRevealDirToReadOn } from '../tree/file-explorer-dir-pages'
 import { createRevealGenerations } from './file-explorer-reveal-generations'
-import { useRevealTargetRead } from './use-reveal-target-read'
+import { expandRevealNestParent, useRevealTargetRead } from './use-reveal-target-read'
 
 type UseFileExplorerRevealParams = {
   onRevealOutsideRoot?: () => void
@@ -247,8 +247,8 @@ export function useFileExplorerReveal({
     const targetRow = rowProjection.getRowByPath(targetPath)
     if (
       !targetRow &&
-      pendingExplorerReveal.flash === false &&
-      !ensureTargetRead(parentDirPath, targetPath)
+      (expandRevealNestParent(rowProjection, activeWorktreeId, targetPath) ||
+        (pendingExplorerReveal.flash === false && !ensureTargetRead(parentDirPath, targetPath)))
     ) {
       return
     }
