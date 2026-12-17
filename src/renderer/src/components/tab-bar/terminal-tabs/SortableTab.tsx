@@ -3,12 +3,12 @@ import { chatPaneAddressTabId } from '../../../../../shared/agent-session/view/s
 import React, { useCallback, useEffect } from 'react'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { Minimize2 } from 'lucide-react'
-import { stripLeadingAgentTitleDecoration } from '../../../../../shared/agent-status/title/agent-title-decoration'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { basename } from '@/lib/path'
 import { TabRenameInput } from '../strip/TabRenameInput'
 import { TabHoverCard } from '../strip/TabHoverCard'
 import type { SortableTabProps } from './sortable-tab-props'
+import { terminalTabDisplayTitle } from './terminal-tab-display-title'
 
 import { useAppStore } from '../../../store/index'
 import { getDropIndicatorClasses, getTabRootStateClasses } from '../strip/drop-indicator'
@@ -104,9 +104,7 @@ export default function SortableTab({
   // Why: shellOverride is stamped at create time, so changing the default shell later won't repaint existing tabs.
   const shellForIcon = tab.shellOverride
 
-  // Why: with a provider icon shown, strip the agent's own leading glyph so the tab doesn't show two icons for one agent.
-  const displayTitle =
-    tab.customTitle ?? (tabAgent ? stripLeadingAgentTitleDecoration(tab.title) : tab.title)
+  const displayTitle = terminalTabDisplayTitle(tab, Boolean(tabAgent))
 
   // Why: no transform/transition/opacity so tabs stay anchored during drag, only the insertion bar moves (see TabBar.tsx).
   const {

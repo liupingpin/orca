@@ -196,7 +196,8 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
       surfaceRef,
       bot,
       sharedBot: sharedBot ? { ownerAgents, hostShells } : null,
-      botGroup
+      botGroup,
+      homeBotFor
     },
     t
   )

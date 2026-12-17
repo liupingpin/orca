@@ -28487,6 +28487,9 @@
       }
     }
   },
+  "tabOverflowMenu": {
+    "trigger": "所有标签页"
+  },
   "jira": {
     "savedFilters": {
       "retry": "重试",

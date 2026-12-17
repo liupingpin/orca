@@ -16,6 +16,7 @@ import {
 } from './tab-strip-scroll-anchor'
 import {
   findOffscreenOpenedTabStripSlot,
+  findTabStripSlot,
   readTabStripSlotIds,
   revealTabStripSlot,
   updateTabStripDockAttributes
@@ -52,6 +53,7 @@ export function useTabStripOverflowNavigation({
   tabStripRef: RefObject<HTMLDivElement | null>
   tabStripOverflowState: TabStripOverflowState
   scrollTabStrip: (direction: 'start' | 'end', behavior?: ScrollBehavior) => void
+  revealTab: (visibleTabId: string) => void
   subscribeToStripResize: (listener: () => void) => () => void
 } {
   const isTabDragActive = useTabDragActive()
@@ -290,10 +292,30 @@ export function useTabStripOverflowNavigation({
   // Why last: it must follow every effect above that scrolls the strip.
   useNotifyTabStripScrollAfterCommit(tabStripRef, stripResizeListenersRef, commitStartScrollRef)
 
+  // Why: re-picking the active tab from the overflow menu changes no id, so the active-tab effect won't reveal it.
+  const revealTab = useCallback(
+    (visibleTabId: string): void => {
+      if (visibleTabId !== activeTabIdRef.current) {
+        return
+      }
+      const strip = tabStripRef.current
+      const slot = strip ? findTabStripSlot(strip, visibleTabId) : undefined
+      if (!strip || !slot) {
+        return
+      }
+      revealTabStripSlot(strip, slot)
+      stickToEndRef.current = isTabStripScrolledToEnd(strip)
+      requestAnimationFrame(updateTabStripOverflowState)
+      recordScrollAnchor()
+    },
+    [recordScrollAnchor, updateTabStripOverflowState]
+  )
+
   return {
     tabStripRef,
     tabStripOverflowState,
     scrollTabStrip,
+    revealTab,
     subscribeToStripResize
   }
 }

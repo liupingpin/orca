@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TabStripScrollIndicator } from './TabStripScrollIndicator'
 import { TabStripTooltipProvider } from './TabStripTooltipProvider'
+import { TabStripOverflowMenu } from './TabStripOverflowMenu'
 import type { useTabStripOverflowNavigation } from './tab-strip-overflow-navigation'
 import type { useTabStripDragScrollHandlers } from './tab-strip-drag-scroll'
 import type { TabBarProps } from '../tab-bar-props'
@@ -24,6 +25,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import type { TabBarNewTabMenuContentProps } from '../create-menu/TabBarNewTabMenuContent'
 import { PinnedHomeTabSlot } from './PinnedHomeTabSlot'
+import type { HomeBotLookup } from '../model/pinned-home-tab'
 import {
   newTabButtonHideClassName,
   type RenderedTabStrip,
@@ -66,7 +68,8 @@ export function renderTabBarSurface(
     surfaceRef,
     bot,
     sharedBot,
-    botGroup
+    botGroup,
+    homeBotFor
   }: {
     props: TabBarProps
     runtime: TabBarRuntimeModel
@@ -86,6 +89,8 @@ export function renderTabBarSurface(
     sharedBot: TabBarNewTabMenuContentProps['sharedBot']
     /** Set in a group's home, where the menu leads with a new thread. */
     botGroup: BotGroup | null
+    /** Finds the bot whose Home a chat is, so the overflow menu never offers to close it. */
+    homeBotFor: HomeBotLookup | null
   },
   t: Translate = translate
 ): React.JSX.Element {
@@ -215,6 +220,18 @@ export function renderTabBarSurface(
             {t('auto.components.tab.bar.TabBar.232e075b07', 'Scroll tabs right')}
           </TooltipContent>
         </Tooltip>
+      ) : null}
+      {tabStripOverflowState.hasOverflow ? (
+        <TabStripOverflowMenu
+          items={orderedItems}
+          worktreeId={worktreeId}
+          activeVisibleTabId={activeClientHostedBrowserRowId === null ? activeVisibleTabId : null}
+          generatedTabTitlesEnabled={runtime.generatedTabTitlesEnabled}
+          disambiguatedTerminalTitles={itemProjection.disambiguatedTerminalTitles}
+          actions={itemActions}
+          homeBotFor={homeBotFor}
+          revealTab={tabStripNavigation.revealTab}
+        />
       ) : null}
       <DropdownMenu
         open={newTabMenuOpen}

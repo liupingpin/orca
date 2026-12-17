@@ -28523,6 +28523,9 @@
       }
     }
   },
+  "tabOverflowMenu": {
+    "trigger": "All tabs"
+  },
   "updates": {
     "releaseNotReady": {
       "title": "No update yet"
