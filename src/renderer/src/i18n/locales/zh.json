@@ -26889,10 +26889,17 @@
     "recentValidationFailed": "无法检查最近的文件：{{error}}",
     "installRipgrepOnRemote": "在远程主机上安装 <code>ripgrep</code>，即可按 .gitignore 规则快速列出文件：",
     "scanTooLarge": "“快速打开”的扫描范围过大（{{reason}}）",
-    "goToFileOrSymbolPlaceholder": "转到文件（或输入 #符号）...",
+    "goToFileOrSymbolPlaceholder": "转到文件（或输入 #符号、%搜索内容）...",
     "workspaceSymbolsPrompt": "在 # 后输入至少 2 个字符以在工作区中搜索符号。",
     "workspaceSymbolsLoading": "正在搜索符号...",
-    "workspaceSymbolsEmpty": "没有匹配的符号。"
+    "workspaceSymbolsEmpty": "没有匹配的符号。",
+    "textSearchPrompt": "在 % 后输入要搜索的内容。",
+    "textSearchSearching": "正在搜索...",
+    "textSearchNoResults": "未找到匹配的内容。",
+    "textSearchTruncated": "仅显示前 {{count}} 条结果。请输入更精确的内容，或在搜索视图中打开。",
+    "textSearchMatchesFound_one": "找到 {{count}} 条匹配",
+    "textSearchMatchesFound_other": "找到 {{count}} 条匹配",
+    "openInSearchView": "在搜索视图中打开"
   },
   "checksPanel": {
     "unlinked": {

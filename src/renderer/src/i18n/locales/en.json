@@ -26937,10 +26937,17 @@
     "recentValidationFailed": "Recent files could not be checked: {{error}}",
     "installRipgrepOnRemote": "Install <code>ripgrep</code> on the remote to enable fast, gitignore-aware listing:",
     "scanTooLarge": "Quick Open scan too large ({{reason}}).",
-    "goToFileOrSymbolPlaceholder": "Go to file (or #symbol)...",
+    "goToFileOrSymbolPlaceholder": "Go to file (or #symbol, %text)...",
     "workspaceSymbolsPrompt": "Type at least 2 characters after # to search symbols across the workspace.",
     "workspaceSymbolsLoading": "Searching symbols...",
-    "workspaceSymbolsEmpty": "No matching symbols."
+    "workspaceSymbolsEmpty": "No matching symbols.",
+    "textSearchPrompt": "Type after % to search file contents.",
+    "textSearchSearching": "Searching...",
+    "textSearchNoResults": "No matching text.",
+    "textSearchTruncated": "Showing the first {{count}} matches. Refine your search, or open it in the Search view.",
+    "textSearchMatchesFound_one": "{{count}} match found",
+    "textSearchMatchesFound_other": "{{count}} matches found",
+    "openInSearchView": "Open in Search View"
   },
   "checksPanel": {
     "commentsUnavailable": "Could not load comments.",
