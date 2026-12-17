@@ -751,6 +751,17 @@
     },
     "shortcuts": {
       "parseFailed": "无法解析快捷键",
+      "hints": {
+        "title": "快捷键提示",
+        "description": "按住修饰键，即可看到还能配合它触发的快捷键。",
+        "rowDescription": "按住约半秒后出现。",
+        "sharedGroup": "多处可用",
+        "keywords": {
+          "hint": "提示",
+          "overlay": "浮层",
+          "modifier": "修饰键"
+        }
+      },
       "validation": {
         "invalidFormat": "请使用 Ctrl+Shift+P 或 Cmd+K 这样的快捷键",
         "mixedModifiers": "请使用 Mod 或平台专用修饰键，不要同时使用两者",

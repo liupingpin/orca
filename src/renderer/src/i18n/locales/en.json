@@ -1737,6 +1737,17 @@
     },
     "shortcuts": {
       "parseFailed": "Unable to parse shortcut.",
+      "hints": {
+        "title": "Shortcut hints",
+        "description": "Hold a modifier key to see the shortcuts it can still trigger.",
+        "rowDescription": "Appears after holding the key for about half a second.",
+        "sharedGroup": "Bound in several places",
+        "keywords": {
+          "hint": "hint",
+          "overlay": "overlay",
+          "modifier": "modifier"
+        }
+      },
       "validation": {
         "invalidFormat": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "mixedModifiers": "Use either Mod or a platform-specific modifier, not both.",
