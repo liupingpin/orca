@@ -27980,7 +27980,10 @@
       "toggle": "切换搜索详情",
       "active": "{{count}} 个已启用",
       "includeSummary": "包含：{{patterns}}",
-      "excludeSummary": "排除：{{patterns}}"
+      "excludeSummary": "排除：{{patterns}}",
+      "recentInclude": "最近使用的包含模式",
+      "recentExclude": "最近使用的排除模式",
+      "noRecentPatterns": "暂无最近使用的模式"
     },
     "includePatternTooLong": "包含模式过长",
     "excludePatternTooLong": "排除模式过长",

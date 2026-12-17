@@ -28074,7 +28074,10 @@
       "toggle": "Toggle search details",
       "active": "{{count}} active",
       "includeSummary": "Include: {{patterns}}",
-      "excludeSummary": "Exclude: {{patterns}}"
+      "excludeSummary": "Exclude: {{patterns}}",
+      "recentInclude": "Recent include patterns",
+      "recentExclude": "Recent exclude patterns",
+      "noRecentPatterns": "No recent patterns"
     },
     "unavailable": "Not available here",
     "includePatternTooLong": "Include pattern is too long",
