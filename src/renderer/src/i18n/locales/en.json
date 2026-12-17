@@ -2346,7 +2346,10 @@
       "title": "Editor keybindings",
       "default": "Default",
       "vim": "Vim",
-      "keywords": "vim keybindings keymap modal motions"
+      "keywords": "vim keybindings keymap modal motions",
+      "vimImeTitle": "Hold input method off in command modes",
+      "vimImeKeywords": "vim ime input method chinese japanese korean normal mode",
+      "vimImeDescription": "In Vim Normal and Visual modes, keep the input method from composing so keys act as commands. Insert mode restores it."
     },
     "editorEndOfLine": {
       "title": "End of line",

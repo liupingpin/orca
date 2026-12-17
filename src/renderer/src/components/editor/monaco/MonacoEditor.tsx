@@ -254,7 +254,8 @@ export default function MonacoEditor({
     readOnly,
     propsRef,
     vimStatusBarRef: vim.vimStatusBarRef,
-    vimModeEnabled: vim.vimModeEnabled
+    vimModeEnabled: vim.vimModeEnabled,
+    vimImeSuppressionEnabled: vim.vimImeSuppressionEnabled
   })
 
   const handleMount = useMonacoEditorMount({

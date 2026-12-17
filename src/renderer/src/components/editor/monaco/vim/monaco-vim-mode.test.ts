@@ -2,45 +2,65 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import type { editor } from 'monaco-editor'
+import type { MonacoVimModeOptions } from './monaco-vim-mode'
 
 type ExHandler = () => void
+type ModeHandler = (event: { mode?: string }) => void
+type EditContextHost = Element & { editContext?: unknown }
+type FakeEditor = editor.IStandaloneCodeEditor & { focus_: () => void; surface_: EditContextHost }
 
 // Fresh module and mock per test: the adapter keeps module-level `:w` routing state.
 async function loadModule() {
   vi.resetModules()
   const defineEx = vi.fn<(name: string, shorthand: string, handler: ExHandler) => void>()
   const vimDispose = vi.fn()
+  const modeHandlers: ModeHandler[] = []
   vi.doMock('monaco-vim', () => ({
-    initVimMode: vi.fn(() => ({ dispose: vimDispose, on: vi.fn() })),
+    initVimMode: vi.fn(() => ({
+      dispose: vimDispose,
+      on: (event: string, handler: ModeHandler) => {
+        if (event === 'vim-mode-change') {
+          modeHandlers.push(handler)
+        }
+      }
+    })),
     VimMode: { Vim: { defineEx } }
   }))
   const { installMonacoVimMode } = await import('./monaco-vim-mode')
   return {
-    install: (ed: editor.IStandaloneCodeEditor, onWrite: () => void) =>
-      installMonacoVimMode(ed, document.createElement('div'), onWrite),
+    install: (ed: FakeEditor, onWrite: () => void, options?: MonacoVimModeOptions) =>
+      installMonacoVimMode(ed, document.createElement('div'), onWrite, options),
     defineEx,
     vimDispose,
     runEx: (name: string) => {
       const handler = defineEx.mock.calls.find((args) => args[1] === name)?.[2]
       expect(handler).toBeTypeOf('function')
       handler?.()
-    }
+    },
+    modeHandlerCount: () => modeHandlers.length,
+    changeMode: (mode: string) => modeHandlers.forEach((handler) => handler({ mode }))
   }
 }
 
-function fakeEditor(hasFocus: boolean): editor.IStandaloneCodeEditor & { focus_: () => void } {
+function fakeEditor(hasFocus: boolean): FakeEditor {
   const focusHandlers: (() => void)[] = []
+  const dom = document.createElement('div')
+  const surface: EditContextHost = document.createElement('div')
+  surface.className = 'native-edit-context'
+  surface.editContext = { id: 'ctx' }
+  dom.appendChild(surface)
   const fake = {
     hasTextFocus: () => hasFocus,
-    getDomNode: () => null,
+    getDomNode: () => dom,
     onDidFocusEditorText: (callback: () => void) => {
       focusHandlers.push(callback)
       return { dispose: vi.fn() }
     },
-    focus_: () => focusHandlers.forEach((handler) => handler())
+    focus_: () => focusHandlers.forEach((handler) => handler()),
+    surface_: surface
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: monaco-vim is mocked, and installMonacoVimMode reads only the members this fake supplies.
-  return fake as unknown as editor.IStandaloneCodeEditor & { focus_: () => void }
+  return fake as unknown as FakeEditor
 }
 
 describe('installMonacoVimMode', () => {
@@ -104,5 +124,49 @@ describe('installMonacoVimMode', () => {
     await install(fakeEditor(false), vi.fn())
 
     expect(defineEx.mock.calls.map((call) => call[1])).toEqual(['w', 'wq', 'x'])
+  })
+
+  it('blocks text entry in normal and visual modes and restores it for insert', async () => {
+    const { install, changeMode } = await loadModule()
+    const ed = fakeEditor(true)
+    await install(ed, vi.fn())
+    // Vim opens in normal mode.
+    expect(ed.surface_.editContext).toBeUndefined()
+
+    changeMode('insert')
+    expect(ed.surface_.editContext).toBeDefined()
+
+    changeMode('visual')
+    expect(ed.surface_.editContext).toBeUndefined()
+  })
+
+  it('leaves an unrecognized mode typable rather than guessing', async () => {
+    const { install, changeMode } = await loadModule()
+    const ed = fakeEditor(true)
+    await install(ed, vi.fn())
+
+    changeMode('some-future-mode')
+
+    expect(ed.surface_.editContext).toBeDefined()
+  })
+
+  it('restores text entry when the adapter is disposed in a command mode', async () => {
+    const { install } = await loadModule()
+    const ed = fakeEditor(true)
+    const controller = await install(ed, vi.fn())
+
+    controller.dispose()
+
+    expect(ed.surface_.editContext).toBeDefined()
+  })
+
+  it('touches neither the surface nor the mode events when opted out', async () => {
+    const { install, modeHandlerCount } = await loadModule()
+    const ed = fakeEditor(true)
+
+    await install(ed, vi.fn(), { suppressImeInCommandModes: false })
+
+    expect(ed.surface_.editContext).toBeDefined()
+    expect(modeHandlerCount()).toBe(0)
   })
 })

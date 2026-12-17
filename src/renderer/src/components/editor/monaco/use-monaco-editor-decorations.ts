@@ -32,6 +32,7 @@ export function useMonacoEditorDecorations(params: {
   propsRef: MonacoEditorPropsRef
   vimStatusBarRef: MutableRefObject<HTMLDivElement | null>
   vimModeEnabled: boolean
+  vimImeSuppressionEnabled: boolean
 }): MonacoEditorDecorations {
   const {
     editorRef,
@@ -43,7 +44,8 @@ export function useMonacoEditorDecorations(params: {
     readOnly,
     propsRef,
     vimStatusBarRef,
-    vimModeEnabled
+    vimModeEnabled,
+    vimImeSuppressionEnabled
   } = params
   const uiLanguageRevision = useUiLanguageRevision()
 
@@ -77,7 +79,9 @@ export function useMonacoEditorDecorations(params: {
     }
     let cancelled = false
     let controller: VimModeController | null = null
-    installMonacoVimMode(ed, statusNode, () => propsRef.current.onSave(ed.getValue()))
+    installMonacoVimMode(ed, statusNode, () => propsRef.current.onSave(ed.getValue()), {
+      suppressImeInCommandModes: vimImeSuppressionEnabled
+    })
       .then((installed) => {
         if (cancelled) {
           installed.dispose()
@@ -92,7 +96,7 @@ export function useMonacoEditorDecorations(params: {
       cancelled = true
       controller?.dispose()
     }
-  }, [mountedEditor, vimModeEnabled, vimStatusBarRef, propsRef])
+  }, [mountedEditor, vimModeEnabled, vimImeSuppressionEnabled, vimStatusBarRef, propsRef])
 
   // The controller observes content edits; only language swaps lack that event and need this explicit refresh.
   useEffect(() => {

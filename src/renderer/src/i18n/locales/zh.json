@@ -837,7 +837,10 @@
       "title": "编辑器按键绑定",
       "default": "默认",
       "vim": "Vim",
-      "keywords": "按键绑定 键位 模式编辑 移动"
+      "keywords": "按键绑定 键位 模式编辑 移动",
+      "vimImeTitle": "在命令模式下暂停输入法",
+      "vimImeKeywords": "输入法 中文 日文 韩文 普通模式",
+      "vimImeDescription": "在 Vim 的 Normal 和 Visual 模式下，阻止输入法组字，让按键作为命令执行；进入 Insert 模式后恢复。"
     },
     "editorEndOfLine": {
       "title": "换行符",

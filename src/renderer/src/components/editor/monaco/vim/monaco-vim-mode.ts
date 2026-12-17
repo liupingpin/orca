@@ -1,4 +1,5 @@
 import type { editor } from 'monaco-editor'
+import { createVimCommandModeInputBlock } from './vim-command-mode-input-block'
 
 // monaco-vim emulates the keymap only: `gd`, `:%s` live preview and macro replay (`@q`) are unsupported.
 export type VimModeController = { dispose: () => void }
@@ -36,16 +37,37 @@ function ensureExCommands(vimMode: object): void {
   vimApi.defineEx('x', 'x', write)
 }
 
+export type MonacoVimModeOptions = {
+  /** Mirrors `editorVimDisableImeInCommandMode`; defaults on. */
+  suppressImeInCommandModes?: boolean
+}
+
+// An allowlist: a mode monaco-vim renames falls through to typable, never to a stuck block.
+const COMMAND_MODES = new Set(['normal', 'visual'])
+
 /** Enables Vim keybindings; `onWrite` runs for `:w`/`:wq`/`:x` while this editor holds focus. */
 export async function installMonacoVimMode(
   editorInstance: editor.IStandaloneCodeEditor,
   statusBarNode: HTMLElement,
-  onWrite: () => void
+  onWrite: () => void,
+  options: MonacoVimModeOptions = {}
 ): Promise<VimModeController> {
   // Loaded on demand so users on the default keymap never pull in the adapter.
   const { initVimMode, VimMode } = await import('monaco-vim')
   ensureExCommands(VimMode)
   const vim = initVimMode(editorInstance, statusBarNode)
+  // Opted out leaves the editor exactly as before: no block, no subscription.
+  const inputBlock =
+    options.suppressImeInCommandModes === false
+      ? null
+      : createVimCommandModeInputBlock(editorInstance)
+  if (inputBlock) {
+    // Vim starts in normal mode.
+    inputBlock.setCommandMode(true)
+    vim.on('vim-mode-change', (event: { mode?: string }) =>
+      inputBlock.setCommandMode(COMMAND_MODES.has((event?.mode ?? '').toLowerCase()))
+    )
+  }
   // Why: an unfocused split or background tab mounting must not take `:w` from the focused editor.
   if (editorInstance.hasTextFocus()) {
     activeWrite = onWrite
@@ -61,6 +83,7 @@ export async function installMonacoVimMode(
       }
       disposed = true
       focusSub.dispose()
+      inputBlock?.dispose()
       if (activeWrite === onWrite) {
         activeWrite = null
       }
