@@ -37,12 +37,15 @@ export function SourceControlPanelDialogs({
     resolveConflictsPrompt,
     resolveConflictsRecoveryContext,
     resolvedPendingDiffCommentsClear,
+    reviewChangesComposerOpen,
+    reviewChangesPrompt,
     saveLaunchActionDefault,
     setBaseRefDialogOpen,
     setCommitGenerationDialogOpen,
     setPendingDiffCommentsClear,
     setPullRequestGenerationDialogOpen,
     setResolveConflictsComposerOpen,
+    setReviewChangesComposerOpen,
     settings,
     sourceControlAiActionsVisible,
     sourceControlAiDiscoveryHostKey,
@@ -102,6 +105,16 @@ export function SourceControlPanelDialogs({
         getLaunchActionRecipe('resolveConflicts').commandInputTemplate ?? null
       }
       savedResolveConflictsAgentArgs={getLaunchActionRecipe('resolveConflicts').agentArgs ?? null}
+      reviewChangesComposerOpen={reviewChangesComposerOpen}
+      onReviewChangesComposerOpenChange={setReviewChangesComposerOpen}
+      reviewChangesPrompt={reviewChangesPrompt}
+      savedReviewChangesAgentId={readSourceControlLaunchRecipeAgentId(
+        getLaunchActionRecipe('reviewChanges')
+      )}
+      savedReviewChangesCommandInputTemplate={
+        getLaunchActionRecipe('reviewChanges').commandInputTemplate ?? null
+      }
+      savedReviewChangesAgentArgs={getLaunchActionRecipe('reviewChanges').agentArgs ?? null}
       onSaveAgentDefault={saveLaunchActionDefault}
       onOpenSourceControlAiSettings={openSourceControlAiSettings}
       commitGenerationDialogOpen={commitGenerationDialogOpen}

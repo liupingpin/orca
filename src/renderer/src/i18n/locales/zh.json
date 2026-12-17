@@ -703,6 +703,7 @@
         "fixPushFailure": "修复推送失败",
         "pullRequest": "拉取请求详情",
         "resolveComments": "解决审查评论",
+        "reviewChanges": "改动审阅",
         "resolveConflicts": "解决冲突"
       }
     },
@@ -13126,6 +13127,7 @@
                   "supportedAgents": "此预设支持的智能体：{{value0}}",
                   "unsupportedSavedAgent": "{{value0}} 无法运行此文本生成预设，请在下方选择一个支持的智能体",
                   "resolveComments": "从选中的未解决 PR 或 MR 评论启动智能体",
+                  "reviewChanges": "从源代码控制的 AI 审阅按钮启动智能体，审阅当前显示的改动。",
                   "fixPushFailure": "当 pre-push 钩子或 git push 失败时启动智能体",
                   "commitMessageSharedModel": "拉取请求详情、分支名称和聊天名称未选择自己的模型时也可以使用此模型；其“与默认值相同”选项会显示所用模型"
                 }
@@ -27282,6 +27284,21 @@
       "failedTitle": "有 {{count}} 个必需密钥解析失败",
       "attentionTitle": "有 {{count}} 个必需密钥需要处理",
       "configure": "配置"
+    },
+    "aiReview": {
+      "button": "AI 一键审阅",
+      "noChanges": "没有需要审阅的改动。",
+      "dialogTitle": "AI 审阅改动",
+      "dialogDescription": "选择审阅这些改动的智能体。它会在新标签页中打开并立即开始。",
+      "start": "开始审阅",
+      "started": "已启动 AI 审阅。"
+    },
+    "reviewView": {
+      "review": "审阅",
+      "full": "完整",
+      "noReviewIgnore": "审阅视图：此仓库没有 .reviewignore，显示全部改动。",
+      "reviewHint": "审阅视图：隐藏 .reviewignore 匹配的文件（已隐藏 {{count}} 个），提交时仍会包含它们。",
+      "fullHint": "完整视图：显示全部改动。"
     }
   },
   "rendererRecovery": {

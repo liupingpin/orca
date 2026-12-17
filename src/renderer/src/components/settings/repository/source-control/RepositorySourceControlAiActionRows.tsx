@@ -72,6 +72,8 @@ function getSourceControlActionLabel(actionId: SourceControlActionId, t: Transla
       return t('settings.sourceControl.actionLabel.resolveConflicts', 'Conflict resolution')
     case 'resolveComments':
       return t('settings.sourceControl.actionLabel.resolveComments', 'Review comment resolution')
+    case 'reviewChanges':
+      return t('settings.sourceControl.actionLabel.reviewChanges', 'Change review')
   }
 }
 

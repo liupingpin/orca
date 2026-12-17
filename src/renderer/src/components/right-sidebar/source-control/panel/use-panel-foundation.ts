@@ -1,7 +1,9 @@
 import { useCallback, useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { useSourceControlAi } from '../ai/use-ai'
+import { useSourceControlReviewChangesAi } from '../ai/use-review-changes-ai'
 import { useSourceControlFileListing } from '../listing/use-file-listing'
+import { useReviewIgnoreRules } from '../listing/use-review-ignore-rules'
 import { useSourceControlReviewContext } from '../review/use-review-context'
 import { useSourceControlPanelState } from './use-panel-state'
 
@@ -45,6 +47,7 @@ export function useSourceControlPanelFoundation() {
     refreshActiveGitStatusAfterMutation,
     remoteActionError,
     repositoryHuge,
+    reviewViewScope,
     rightSidebarTab,
     sourceControlGroupOrder,
     sourceControlRef,
@@ -55,6 +58,14 @@ export function useSourceControlPanelFoundation() {
     worktreePath
   } = panelState
 
+  const reviewIgnoreRules = useReviewIgnoreRules({
+    enabled: reviewViewScope === 'review' && !isFolder,
+    target: activeRepoTarget,
+    worktreeId: activeWorktreeId,
+    worktreePath,
+    connectionId: activeConnectionId,
+    entries
+  })
   const listing = useSourceControlFileListing({
     activeRemoteActionSequence,
     activeRepoTarget,
@@ -78,6 +89,7 @@ export function useSourceControlPanelFoundation() {
     refreshActiveGitStatusAfterMutation,
     remoteActionError,
     repositoryHuge,
+    reviewIgnoreRules,
     rightSidebarTab,
     sourceControlGroupOrder,
     sourceControlRef,
@@ -112,6 +124,16 @@ export function useSourceControlPanelFoundation() {
     setResolveConflictsComposerOpen,
     sourceControlAiActionsVisible
   } = ai
+  const reviewChangesAi = useSourceControlReviewChangesAi({
+    activeWorktreeId,
+    worktreePath,
+    reviewScopedGrouped: listing.reviewScopedGrouped,
+    reviewScopedBranchEntries: listing.reviewScopedBranchEntries,
+    compareBaseRef: reviewContext.compareBaseRef,
+    reviewIgnoreActive: listing.reviewIgnoreActive,
+    reviewIgnoredCount: listing.reviewIgnoredCount
+  })
+  const { setReviewChangesComposerOpen } = reviewChangesAi
 
   useEffect(() => {
     if (sourceControlAiActionsVisible) {
@@ -120,14 +142,16 @@ export function useSourceControlPanelFoundation() {
     setResolveConflictsComposerOpen(false)
     setCommitGenerationDialogOpen(false)
     setPullRequestGenerationDialogOpen(false)
+    setReviewChangesComposerOpen(false)
   }, [
     setCommitGenerationDialogOpen,
     setPullRequestGenerationDialogOpen,
     setResolveConflictsComposerOpen,
+    setReviewChangesComposerOpen,
     sourceControlAiActionsVisible
   ])
 
-  return { ...panelState, ...reviewContext, ...listing, ...ai }
+  return { ...panelState, ...reviewContext, ...listing, ...ai, ...reviewChangesAi }
 }
 
 export type SourceControlPanelFoundation = ReturnType<typeof useSourceControlPanelFoundation>
