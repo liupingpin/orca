@@ -47,12 +47,17 @@ export async function preserveDetachedHeadAfterWorktreeRemoval(
   }
   const folder = sanitizeBranchSlug(getRuntimePathBasename(worktreePath)).slice(0, 40)
   const baseName = `detached-${folder.replace(/-+$/, '') || 'workspace'}-${head.slice(0, 7)}`
-  const branchName = await resolveUniqueBranchName(
-    (args) => gitExecFileAsync(args, execOptions),
-    baseName,
-    (leaf) => leaf,
-    ''
-  )
+  let branchName: string | null
+  try {
+    branchName = await resolveUniqueBranchName(
+      (args) => gitExecFileAsync(args, execOptions),
+      baseName,
+      (leaf) => leaf,
+      ''
+    )
+  } catch (error) {
+    return unsavedDetachedHeadResult(head, error)
+  }
   if (!branchName) {
     return unsavedDetachedHeadResult(head, `no free branch name starting with "${baseName}"`)
   }
