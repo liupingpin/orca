@@ -85,6 +85,7 @@ export function detachTerminalLayoutLeaf(
   const buffersByLeafId = omitLeafRecord(layout.buffersByLeafId, leafId)
   const scrollbackRefsByLeafId = omitLeafRecord(layout.scrollbackRefsByLeafId, leafId)
   const titlesByLeafId = omitLeafRecord(layout.titlesByLeafId, leafId)
+  const cwdsByLeafId = omitLeafRecord(layout.cwdsByLeafId, leafId)
   const sourceLayout: TerminalLayoutSnapshot = {
     root: removal.node,
     activeLeafId: resolveTerminalLayoutActiveLeafId({
@@ -97,13 +98,15 @@ export function detachTerminalLayoutLeaf(
     ...(ptyIdsByLeafId ? { ptyIdsByLeafId } : {}),
     ...(buffersByLeafId ? { buffersByLeafId } : {}),
     ...(scrollbackRefsByLeafId ? { scrollbackRefsByLeafId } : {}),
-    ...(titlesByLeafId ? { titlesByLeafId } : {})
+    ...(titlesByLeafId ? { titlesByLeafId } : {}),
+    ...(cwdsByLeafId ? { cwdsByLeafId } : {})
   }
 
   const detachedPtyIdsByLeafId = singleLeafRecord(layout.ptyIdsByLeafId, leafId)
   const detachedBuffersByLeafId = singleLeafRecord(layout.buffersByLeafId, leafId)
   const detachedScrollbackRefsByLeafId = singleLeafRecord(layout.scrollbackRefsByLeafId, leafId)
   const detachedTitlesByLeafId = singleLeafRecord(layout.titlesByLeafId, leafId)
+  const detachedCwdsByLeafId = singleLeafRecord(layout.cwdsByLeafId, leafId)
   return {
     sourceLayout,
     detachedLayout: {
@@ -116,7 +119,8 @@ export function detachTerminalLayoutLeaf(
       ...(detachedScrollbackRefsByLeafId
         ? { scrollbackRefsByLeafId: detachedScrollbackRefsByLeafId }
         : {}),
-      ...(detachedTitlesByLeafId ? { titlesByLeafId: detachedTitlesByLeafId } : {})
+      ...(detachedTitlesByLeafId ? { titlesByLeafId: detachedTitlesByLeafId } : {}),
+      ...(detachedCwdsByLeafId ? { cwdsByLeafId: detachedCwdsByLeafId } : {})
     },
     ptyId: detachedPtyIdsByLeafId?.[leafId] ?? null
   }

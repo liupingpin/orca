@@ -89,6 +89,7 @@ function loadLeaf(
     ...(stored.titlesByLeafId?.[leafId] !== undefined
       ? { title: stored.titlesByLeafId[leafId] }
       : {}),
+    ...(stored.cwdsByLeafId?.[leafId] !== undefined ? { cwd: stored.cwdsByLeafId[leafId] } : {}),
     ...(stored.lastGridsByLeafId?.[leafId] !== undefined
       ? { lastGrid: stored.lastGridsByLeafId[leafId] }
       : {}),

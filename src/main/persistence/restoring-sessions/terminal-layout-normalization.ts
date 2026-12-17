@@ -189,11 +189,17 @@ export function normalizeTerminalLayoutSnapshotForPersistence(
     leafIdByInputLeafId,
     duplicatedInputLeafIds
   )
+  const cwdsByLeafId = remapLeafRecordForPersistence(
+    snapshot.cwdsByLeafId,
+    leafIdByInputLeafId,
+    duplicatedInputLeafIds
+  )
   const recordsChanged =
     !leafRecordEquivalent(snapshot.ptyIdsByLeafId, ptyIdsByLeafId) ||
     !leafRecordEquivalent(snapshot.buffersByLeafId, buffersByLeafId) ||
     !leafRecordEquivalent(snapshot.scrollbackRefsByLeafId, scrollbackRefsByLeafId) ||
-    !leafRecordEquivalent(snapshot.titlesByLeafId, titlesByLeafId)
+    !leafRecordEquivalent(snapshot.titlesByLeafId, titlesByLeafId) ||
+    !leafRecordEquivalent(snapshot.cwdsByLeafId, cwdsByLeafId)
   const metadataChanged =
     activeLeafId !== snapshot.activeLeafId ||
     expandedLeafId !== snapshot.expandedLeafId ||
@@ -206,6 +212,7 @@ export function normalizeTerminalLayoutSnapshotForPersistence(
     buffersByLeafId: _oldBuffersByLeafId,
     scrollbackRefsByLeafId: _oldScrollbackRefsByLeafId,
     titlesByLeafId: _oldTitlesByLeafId,
+    cwdsByLeafId: _oldCwdsByLeafId,
     chatLeafId: _oldChatLeafId,
     ...snapshotWithoutLeafRecords
   } = snapshot
@@ -219,7 +226,8 @@ export function normalizeTerminalLayoutSnapshotForPersistence(
       ...(ptyIdsByLeafId ? { ptyIdsByLeafId } : {}),
       ...(buffersByLeafId ? { buffersByLeafId } : {}),
       ...(scrollbackRefsByLeafId ? { scrollbackRefsByLeafId } : {}),
-      ...(titlesByLeafId ? { titlesByLeafId } : {})
+      ...(titlesByLeafId ? { titlesByLeafId } : {}),
+      ...(cwdsByLeafId ? { cwdsByLeafId } : {})
     },
     changed: true,
     leafIdByInputLeafId

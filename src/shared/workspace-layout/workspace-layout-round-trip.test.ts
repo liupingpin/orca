@@ -128,3 +128,25 @@ describe('workspace layout Loader and Serializer', () => {
     })
   })
 })
+
+describe('terminal pane cwds in the workspace layout model', () => {
+  it('loads saved cwds onto their leaves and saves them back unchanged', () => {
+    const stored = localDesktopSession()
+    const shellLayout = stored.terminalLayoutsByTabId['tab-shell']
+    expect(shellLayout).toBeDefined()
+    if (shellLayout) {
+      shellLayout.cwdsByLeafId = { [leaf(1)]: '/Users/dev/orca/packages/web' }
+    }
+
+    const { loaded, saved } = roundTrip(LOCAL_EXECUTION_HOST_ID, stored)
+
+    expect(loaded.changes).toEqual([])
+    expect(loaded.layout.workspaces['repo-1::/Users/dev/orca']?.leaves?.[leaf(1)]).toMatchObject({
+      cwd: '/Users/dev/orca/packages/web'
+    })
+    expect(saved.terminalLayoutsByTabId['tab-shell']?.cwdsByLeafId).toEqual({
+      [leaf(1)]: '/Users/dev/orca/packages/web'
+    })
+    expect(checkLayoutRoundTrip(LOCAL_EXECUTION_HOST_ID, stored).findings).toEqual([])
+  })
+})

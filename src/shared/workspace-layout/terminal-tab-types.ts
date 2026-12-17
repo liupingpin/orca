@@ -114,6 +114,8 @@ export type TerminalLayoutSnapshot = {
   /** Durable scrollback snapshot refs per leaf; raw bytes live outside session JSON. */
   scrollbackRefsByLeafId?: Record<string, string>
   titlesByLeafId?: Record<string, string>
+  /** Last known local shell cwd per leaf; a cold-restored pane respawns there instead of the tab root. */
+  cwdsByLeafId?: Record<string, string>
   /** Each pane's last grid, so main starts its terminal at that size. Older builds drop it. */
   lastGridsByLeafId?: Record<string, TerminalGrid>
 }

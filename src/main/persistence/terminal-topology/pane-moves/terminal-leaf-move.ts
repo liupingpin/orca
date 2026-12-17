@@ -115,6 +115,7 @@ function moveLeafInPartition(
       : tab
   )
   const movedTitle = sourceLayout.titlesByLeafId?.[leafId]
+  const movedCwd = sourceLayout.cwdsByLeafId?.[leafId]
   const terminalLayoutsByTabId = {
     ...session.terminalLayoutsByTabId,
     [targetTabId]: {
@@ -123,6 +124,7 @@ function moveLeafInPartition(
       expandedLeafId: null,
       ...(ptyId ? { ptyIdsByLeafId: { [leafId]: ptyId } } : {}),
       ...(movedTitle ? { titlesByLeafId: { [leafId]: movedTitle } } : {}),
+      ...(movedCwd ? { cwdsByLeafId: { [leafId]: movedCwd } } : {}),
       ...(sourceLayout.chatLeafId === leafId ? { chatLeafId: leafId } : {})
     }
   }
