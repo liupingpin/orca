@@ -1,16 +1,20 @@
-import { useCallback, useEffect, useRef, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import type { editor } from 'monaco-editor'
+import { monaco } from '@/lib/editor/monaco/monaco-setup'
+import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { MarkdownDocument } from '../../../../../shared/file-listing/file-document'
 import {
   clearMarkdownDocCompletionDocuments,
   setMarkdownDocCompletionDocuments
 } from '../markdown-source-tools/monaco/monaco-markdown-doc-completions'
 import type { MarkdownDocLinkDecorationController } from '../markdown-source-tools/monaco/monaco-markdown-doc-link-decorations'
-import { buildGitConflictDecorations } from './monaco-conflict-decorations'
+import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-conflict-decorations'
+import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
 
 export type MonacoEditorDecorations = {
   markdownDocLinkDecorationsRef: MutableRefObject<MarkdownDocLinkDecorationController | null>
   conflictDecorationsRef: MutableRefObject<editor.IEditorDecorationsCollection | null>
+  conflictBlockCount: number
   updateMarkdownCompletionDocuments: () => void
 }
 
@@ -22,6 +26,7 @@ export function useMonacoEditorDecorations(params: {
   language: string
   markdownDocuments: MarkdownDocument[] | undefined
   conflictDecorationsEnabled: boolean
+  readOnly: boolean
 }): MonacoEditorDecorations {
   const {
     editorRef,
@@ -29,8 +34,10 @@ export function useMonacoEditorDecorations(params: {
     content,
     language,
     markdownDocuments,
-    conflictDecorationsEnabled
+    conflictDecorationsEnabled,
+    readOnly
   } = params
+  const uiLanguageRevision = useUiLanguageRevision()
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))
   const completionModelRef = useRef<editor.ITextModel | null>(null)
@@ -82,6 +89,21 @@ export function useMonacoEditorDecorations(params: {
     conflictDecorationsRef.current.set(decorations)
   }, [conflictDecorationsEnabled, content, mountedEditor])
 
+  // Same gate as the decorations, so ordinary files that merely contain marker text never grow action links.
+  useEffect(() => {
+    if (!conflictDecorationsEnabled || !mountedEditor || readOnly) {
+      return
+    }
+    const lenses = registerConflictAcceptCodeLenses(monaco, mountedEditor)
+    return () => lenses.dispose()
+    // uiLanguageRevision re-registers so lens titles follow the UI language.
+  }, [conflictDecorationsEnabled, mountedEditor, readOnly, uiLanguageRevision])
+
+  const conflictBlockCount = useMemo(
+    () => (conflictDecorationsEnabled ? findGitConflictBlocks(content).length : 0),
+    [conflictDecorationsEnabled, content]
+  )
+
   useEffect(() => {
     updateMarkdownCompletionDocuments()
   }, [updateMarkdownCompletionDocuments])
@@ -102,6 +124,7 @@ export function useMonacoEditorDecorations(params: {
   return {
     markdownDocLinkDecorationsRef,
     conflictDecorationsRef,
+    conflictBlockCount,
     updateMarkdownCompletionDocuments
   }
 }

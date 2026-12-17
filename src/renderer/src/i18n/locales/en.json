@@ -1037,6 +1037,13 @@
         "stoppedBySignal": "Stopped by {{signal}}.",
         "timedOut": "Timed out."
       }
+    },
+    "conflict": {
+      "acceptCurrent": "Accept current",
+      "acceptIncoming": "Accept incoming",
+      "acceptBoth": "Accept both",
+      "summarySingular": "1 conflict — use the links above each block to pick a side",
+      "summaryPlural": "{{count}} conflicts — use the links above each block to pick a side"
     }
   },
   "githubChecks": {
@@ -25031,7 +25038,8 @@
           "unmuteTab": "Unmute Tab"
         },
         "EditorFileTabContextMenu": {
-          "closeOthers": "Close Others"
+          "closeOthers": "Close Others",
+          "revealInWorkspace": "Reveal in Workspace"
         },
         "CopyTabIdMenuItem": {
           "copied": "Tab ID copied",
@@ -26430,6 +26438,9 @@
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
+      },
+      "EditorPanelHeader": {
+        "revealInWorkspace": "Reveal in Workspace"
       }
     },
     "contextualTours": {

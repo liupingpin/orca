@@ -4,6 +4,7 @@ import { csvCellIsSelected } from './csv-cell-selection'
 import { editorShortcutMatches } from '../../commands/editor-shortcuts'
 import type { CsvGridInteraction } from './csv-grid-interaction'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 
 function focusCellInput(node: HTMLTextAreaElement | null): void {
   node?.focus({ preventScroll: true })
@@ -15,6 +16,7 @@ export function CsvGridCell({
   column,
   id,
   header = false,
+  stickyLeft,
   interaction,
   onOpenUrl,
   focusGrid,
@@ -25,6 +27,8 @@ export function CsvGridCell({
   column: number
   id: string
   header?: boolean
+  /** Sticky `left` offset for a frozen column; undefined for scrolling columns. */
+  stickyLeft?: number
   interaction?: CsvGridInteraction
   onOpenUrl?: (url: string, event: React.MouseEvent<HTMLAnchorElement>) => void
   focusGrid: () => void
@@ -47,11 +51,15 @@ export function CsvGridCell({
       }
       data-csv-row={row}
       data-csv-column={column}
-      className={
+      style={stickyLeft === undefined ? undefined : { position: 'sticky', left: stickyLeft }}
+      className={cn(
         header
           ? 'relative flex min-w-0 items-center border-b border-r border-border/60 font-medium text-foreground aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring'
-          : 'flex min-w-0 items-center overflow-hidden border-b border-r border-border/40 text-foreground aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring'
-      }
+          : 'flex min-w-0 items-center overflow-hidden border-b border-r border-border/40 text-foreground aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring',
+        // Opaque so scrolled columns do not show through the pinned ones.
+        stickyLeft !== undefined &&
+          (header ? 'z-20 bg-muted' : 'z-10 bg-background group-hover:bg-accent')
+      )}
       title={value}
       onDoubleClick={(event) => {
         if (event.target instanceof Element && event.target.closest('a,[role="separator"]')) {

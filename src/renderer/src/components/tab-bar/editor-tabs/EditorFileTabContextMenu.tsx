@@ -21,6 +21,8 @@ import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayou
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
+import { RevealInWorkspaceIcon } from '@/components/icons/RevealInWorkspaceIcon'
+import { canRevealEditorFileInWorkspace } from '@/components/editor/panel/header/editor-header-workspace-reveal'
 
 type EditorFileTabContextMenuProps = {
   file: OpenFile & { tabId?: string }
@@ -89,6 +91,7 @@ export function EditorFileTabContextMenu({
     })
   )
   const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
+  const revealInExplorer = useAppStore((s) => s.revealInExplorer)
 
   return (
     <ContextMenuContent
@@ -203,6 +206,15 @@ export function EditorFileTabContextMenu({
             {t('auto.components.tab.bar.EditorFileTabContextMenu.52ce4f4605', 'Copy Relative Path')}
           </ContextMenuItem>
           <ContextMenuSeparator />
+          {canRevealEditorFileInWorkspace(file) ? (
+            <ContextMenuItem onSelect={() => revealInExplorer(file.worktreeId, file.filePath)}>
+              <RevealInWorkspaceIcon className="size-3.5" />
+              {t(
+                'components.tab.bar.EditorFileTabContextMenu.revealInWorkspace',
+                'Reveal in Workspace'
+              )}
+            </ContextMenuItem>
+          ) : null}
           <ContextMenuItem
             disabled={revealBlocked}
             onSelect={() => void revealInFileManager(file.filePath, revealOwner)}

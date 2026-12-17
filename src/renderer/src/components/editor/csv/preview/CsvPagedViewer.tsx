@@ -130,6 +130,8 @@ function CsvPagedTable({
         />
       ) : preview.index ? (
         <CsvGrid
+          key={storedKey}
+          scrollCacheKey={storedKey}
           header={preview.header}
           columnWidths={widths}
           onColumnWidthsChange={changeWidths}
