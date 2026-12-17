@@ -269,6 +269,8 @@ export const electronViteConfig: UserConfig = {
         '@xterm/addon-ligatures': resolve(
           'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'
         ),
+        // Pin the ESM entry: the `browser` UMD build inlines its own Monaco, so `>>`/`<<` would edit a second instance.
+        'monaco-vim': resolve('node_modules/monaco-vim/dist/index.mjs'),
         '@renderer': resolve('src/renderer/src'),
         '@': resolve('src/renderer/src')
       }

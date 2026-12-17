@@ -145,6 +145,8 @@ const transforms = {
       ...createWorkspaceSourceResolver().aliases,
       { find: '@renderer', replacement: resolve('src/renderer/src') },
       { find: '@', replacement: resolve('src/renderer/src') },
+      // Same pin as the renderer builds: the UMD entry carries a second Monaco.
+      { find: /^monaco-vim$/, replacement: resolve('node_modules/monaco-vim/dist/index.mjs') },
       { find: 'fs/promises', replacement: 'node:fs/promises' },
       { find: 'fs', replacement: 'node:fs' },
       { find: 'os', replacement: 'node:os' }

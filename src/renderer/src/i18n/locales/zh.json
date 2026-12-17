@@ -832,6 +832,13 @@
       "keywordEndOfFile": "文件末尾",
       "62aa3336d9": "插入末尾换行符"
     },
+    "editorKeybindings": {
+      "description": "在文件编辑器中使用 Vim 模式键位，替代标准编辑方式。",
+      "title": "编辑器按键绑定",
+      "default": "默认",
+      "vim": "Vim",
+      "keywords": "按键绑定 键位 模式编辑 移动"
+    },
     "editorEndOfLine": {
       "title": "换行符",
       "description": "新文件以及尚无换行的文件所用的换行符。“自动”取决于运行该文件所在工作区的系统：Linux、macOS 和 WSL 使用 LF，Windows 使用 CRLF。已有换行的文件保留其原有换行符",

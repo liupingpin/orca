@@ -10,6 +10,8 @@ import {
 import type { MarkdownDocLinkDecorationController } from '../markdown-source-tools/monaco/monaco-markdown-doc-link-decorations'
 import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-conflict-decorations'
 import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
+import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
+import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
 
 export type MonacoEditorDecorations = {
   markdownDocLinkDecorationsRef: MutableRefObject<MarkdownDocLinkDecorationController | null>
@@ -27,6 +29,9 @@ export function useMonacoEditorDecorations(params: {
   markdownDocuments: MarkdownDocument[] | undefined
   conflictDecorationsEnabled: boolean
   readOnly: boolean
+  propsRef: MonacoEditorPropsRef
+  vimStatusBarRef: MutableRefObject<HTMLDivElement | null>
+  vimModeEnabled: boolean
 }): MonacoEditorDecorations {
   const {
     editorRef,
@@ -35,7 +40,10 @@ export function useMonacoEditorDecorations(params: {
     language,
     markdownDocuments,
     conflictDecorationsEnabled,
-    readOnly
+    readOnly,
+    propsRef,
+    vimStatusBarRef,
+    vimModeEnabled
   } = params
   const uiLanguageRevision = useUiLanguageRevision()
 
@@ -59,6 +67,32 @@ export function useMonacoEditorDecorations(params: {
       clearMarkdownDocCompletionDocuments(model, completionOwnerRef.current)
     }
   }, [editorRef, language, markdownDocuments])
+
+  // Reinstalled per editor and setting flip; the import is async, so an unmount before it settles disposes on arrival.
+  useEffect(() => {
+    const ed = mountedEditor
+    const statusNode = vimStatusBarRef.current
+    if (!ed || !vimModeEnabled || !statusNode) {
+      return
+    }
+    let cancelled = false
+    let controller: VimModeController | null = null
+    installMonacoVimMode(ed, statusNode, () => propsRef.current.onSave(ed.getValue()))
+      .then((installed) => {
+        if (cancelled) {
+          installed.dispose()
+        } else {
+          controller = installed
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to enable Vim keybindings', error)
+      })
+    return () => {
+      cancelled = true
+      controller?.dispose()
+    }
+  }, [mountedEditor, vimModeEnabled, vimStatusBarRef, propsRef])
 
   // The controller observes content edits; only language swaps lack that event and need this explicit refresh.
   useEffect(() => {

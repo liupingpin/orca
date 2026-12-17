@@ -30,6 +30,7 @@ import { useMonacoContentSyncBridge } from '../model-lifetime/buffer-text/use-mo
 import { useMonacoMarkdownAnnotations } from '../markdown-source-tools/monaco/use-monaco-markdown-annotations'
 import { useMonacoEditorDecorations } from './use-monaco-editor-decorations'
 import { MonacoConflictSummaryPill } from './MonacoConflictSummaryPill'
+import { useMonacoVimStatusBar } from './vim/use-monaco-vim-status-bar'
 import { useMonacoGitBlame } from '../blame/use-monaco-git-blame'
 import { useMonacoEditorMount } from './use-monaco-editor-mount'
 import { snapshotMonacoViewState } from './monaco-view-state-persistence'
@@ -130,6 +131,7 @@ export default function MonacoEditor({
   const typographyOptions = useMemo(() => monacoTypographyOptions(typography), [typography])
   // Mirrors Monaco's automatic spacing closely enough to size before mount.
   const autoHeightLineHeight = typography.lineHeight || Math.ceil(typography.fontSize * 1.45)
+  const vim = useMonacoVimStatusBar(readOnly, autoHeight)
   const unownedModelOwnerKey = useMemo(
     () => JSON.stringify([null, `unresolved:${fileId}`]),
     [fileId]
@@ -249,7 +251,10 @@ export default function MonacoEditor({
     language,
     markdownDocuments,
     conflictDecorationsEnabled,
-    readOnly
+    readOnly,
+    propsRef,
+    vimStatusBarRef: vim.vimStatusBarRef,
+    vimModeEnabled: vim.vimModeEnabled
   })
 
   const handleMount = useMonacoEditorMount({
@@ -372,49 +377,53 @@ export default function MonacoEditor({
   return (
     <div
       ref={editorContainerRef}
-      className={autoHeight ? 'relative' : `relative h-full ${MONACO_CARD_INSET_CLASS}`}
+      // A column gives the Vim status bar its own row instead of overlaying the editor.
+      className={autoHeight ? 'relative' : `flex h-full flex-col ${MONACO_CARD_INSET_CLASS}`}
       style={renderedEditorHeight === null ? undefined : { height: renderedEditorHeight }}
     >
-      <MonacoMarkdownAnnotationOverlay
-        shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
-        commentPopover={annotations.commentPopover}
-        setCommentPopover={annotations.setCommentPopover}
-        selectionAnnotationTarget={annotations.selectionAnnotationTarget}
-        setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
-        onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
-      />
-      <Editor
-        key={modelUri}
-        height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
-        language={language}
-        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
-        defaultValue={content}
-        theme={monacoTheme}
-        loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
-        onMount={handleMount}
-        options={editorOptions}
-        // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
-        path={modelUri}
-        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
-        saveViewState={false}
-        keepCurrentModel
-      />
+      <div className={autoHeight ? 'relative' : 'relative min-h-0 flex-1'}>
+        <MonacoMarkdownAnnotationOverlay
+          shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
+          commentPopover={annotations.commentPopover}
+          setCommentPopover={annotations.setCommentPopover}
+          selectionAnnotationTarget={annotations.selectionAnnotationTarget}
+          setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
+          onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
+        />
+        <Editor
+          key={modelUri}
+          height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
+          language={language}
+          // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
+          defaultValue={content}
+          theme={monacoTheme}
+          loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
+          onMount={handleMount}
+          options={editorOptions}
+          // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
+          path={modelUri}
+          // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+          saveViewState={false}
+          keepCurrentModel
+        />
 
-      {!readOnly && <MonacoConflictSummaryPill count={decorations.conflictBlockCount} />}
-      {toastNode}
-      {language === 'json' && !autoHeight && <JsonSchemaProblems editor={mountedEditor} />}
-      <MonacoGutterContextMenu
-        open={gutterMenuOpen}
-        onOpenChange={setGutterMenuOpen}
-        onRestoreFocus={() => editorRef.current?.focus()}
-        point={gutterMenuPoint}
-        line={gutterMenuLine}
-        selection={gutterMenuSelection}
-        fileId={fileId}
-        filePath={filePath}
-        relativePath={relativePath}
-        worktreeId={worktreeId}
-      />
+        {!readOnly && <MonacoConflictSummaryPill count={decorations.conflictBlockCount} />}
+        {toastNode}
+        {language === 'json' && !autoHeight && <JsonSchemaProblems editor={mountedEditor} />}
+        <MonacoGutterContextMenu
+          open={gutterMenuOpen}
+          onOpenChange={setGutterMenuOpen}
+          onRestoreFocus={() => editorRef.current?.focus()}
+          point={gutterMenuPoint}
+          line={gutterMenuLine}
+          selection={gutterMenuSelection}
+          fileId={fileId}
+          filePath={filePath}
+          relativePath={relativePath}
+          worktreeId={worktreeId}
+        />
+      </div>
+      {vim.statusBar}
     </div>
   )
 }
