@@ -35,7 +35,10 @@ import PluginCustomEditorFrame from '../plugin-editors/PluginCustomEditorFrame'
 import PluginBytesCustomEditorSurface from '../plugin-editors/PluginBytesCustomEditorSurface'
 import { ExternalFileChangeBanner } from '../external-changes/ExternalFileChangeBanner'
 import { isEditorWritableView } from '../save/queue/editor-save-writer-view'
-import { matchesPendingEditorReveal } from './editor-pending-reveal-match'
+import {
+  finishPendingEditorReveal,
+  matchesPendingEditorReveal
+} from './editor-pending-reveal-match'
 
 // Retry is a user act: it may start a stopped WSL distro.
 
@@ -255,6 +258,9 @@ export function EditorEditFileSurface({
 
   // Remount per pane/path so cleanup snapshots scroll instead of reusing an instance across files.
   const monacoRemountKey = `${viewStateScopeId}\u0000${activeFile.filePath}`
+  const csvReveal = matchesPendingEditorReveal(pendingEditorReveal, activeFile, viewStateScopeId)
+    ? pendingEditorReveal
+    : null
   const monacoEditor = (
     // Contain Monaco initialization errors to this pane; retry remounts the editor.
     <RecoverableRenderErrorBoundary
@@ -363,6 +369,8 @@ export function EditorEditFileSurface({
       onDirtyStateHint={activeFile.readOnly ? undefined : handleDirtyStateHint}
       onContentChange={activeFile.readOnly ? undefined : handleContentChange}
       onSave={activeFile.readOnly ? undefined : handleSave}
+      reveal={csvReveal}
+      onRevealApplied={() => csvReveal && finishPendingEditorReveal(csvReveal)}
     />
   ) : isNotebook && mdViewMode === 'rich' ? (
     <IpynbViewer

@@ -137,6 +137,7 @@ export function CsvGrid({
     columns.resizeItem(index, widths[index] ?? 80)
   }
   const active = interaction?.selection?.focus
+  const revealFocus = interaction?.revealFocus === true
   useLayoutEffect(() => {
     if (!active || scrolledFocusVersion.current === interaction?.focusVersion) {
       return
@@ -152,16 +153,20 @@ export function CsvGrid({
       return
     }
     if (active.row > 0) {
-      rows.scrollToIndex(active.row - 1 - windowStart, { align: 'auto' })
+      rows.scrollToIndex(active.row - 1 - windowStart, { align: revealFocus ? 'center' : 'auto' })
     } else {
       scrollRef.current?.scrollTo({ top: 0 })
     }
     if (active.column >= CSV_FROZEN_COLUMN_COUNT) {
       columns.scrollToIndex(active.column, { align: 'auto' })
     }
+    if (revealFocus) {
+      gridRef.current?.focus({ preventScroll: true })
+    }
     scrolledFocusVersion.current = interaction?.focusVersion ?? -1
   }, [
     active,
+    revealFocus,
     interaction?.editing,
     interaction?.focusVersion,
     rows,
