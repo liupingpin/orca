@@ -5,6 +5,7 @@ import { editorShortcutMatches } from '../../commands/editor-shortcuts'
 import type { CsvGridInteraction } from './csv-grid-interaction'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { csvRainbowTextClass } from '@/lib/monaco-languages/csv-rainbow-palette'
 
 function focusCellInput(node: HTMLTextAreaElement | null): void {
   node?.focus({ preventScroll: true })
@@ -17,6 +18,7 @@ export function CsvGridCell({
   id,
   header = false,
   stickyLeft,
+  frozenRow = false,
   interaction,
   onOpenUrl,
   focusGrid,
@@ -29,6 +31,8 @@ export function CsvGridCell({
   header?: boolean
   /** Sticky `left` offset for a frozen column; undefined for scrolling columns. */
   stickyLeft?: number
+  /** A leading data row pinned under the header; it shares the header's opaque background. */
+  frozenRow?: boolean
   interaction?: CsvGridInteraction
   onOpenUrl?: (url: string, event: React.MouseEvent<HTMLAnchorElement>) => void
   focusGrid: () => void
@@ -54,11 +58,12 @@ export function CsvGridCell({
       style={stickyLeft === undefined ? undefined : { position: 'sticky', left: stickyLeft }}
       className={cn(
         header
-          ? 'relative flex min-w-0 items-center border-b border-r border-border/60 font-medium text-foreground aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring'
-          : 'flex min-w-0 items-center overflow-hidden border-b border-r border-border/40 text-foreground aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring',
+          ? 'relative flex min-w-0 items-center border-b border-r border-border/60 font-medium aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring'
+          : 'flex min-w-0 items-center overflow-hidden border-b border-r border-border/40 aria-selected:bg-accent data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-ring',
+        csvRainbowTextClass(column),
         // Opaque so scrolled columns do not show through the pinned ones.
         stickyLeft !== undefined &&
-          (header ? 'z-20 bg-muted' : 'z-10 bg-background group-hover:bg-accent')
+          (header || frozenRow ? 'z-20 bg-muted' : 'z-10 bg-background group-hover:bg-accent')
       )}
       title={value}
       onDoubleClick={(event) => {

@@ -68,7 +68,8 @@ describe('CSV search reveal', () => {
     render(viewer(reveal, applied))
     expect(cell('delta').getAttribute('data-active')).toBe('true')
     expect(document.activeElement).toBe(screen.getByTestId('csv-grid'))
-    expect(scrollToIndex).toHaveBeenCalledWith(3, { align: 'center' })
+    // Row 4 is the body's second row: the first two data rows are pinned under the header.
+    expect(scrollToIndex).toHaveBeenCalledWith(1, { align: 'center' })
     expect(applied).toHaveBeenCalledExactlyOnceWith(reveal)
   })
 

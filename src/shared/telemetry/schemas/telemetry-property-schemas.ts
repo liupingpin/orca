@@ -148,6 +148,7 @@ export const launchSourceSchema = lazyZodSchema(() =>
     'terminal_context_menu',
     'native_chat',
     'explain_commit',
+    'source_control_review',
     // Launches the host performs for a caller outside the desktop app.
     'cli',
     'mobile',

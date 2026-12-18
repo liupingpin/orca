@@ -11,6 +11,7 @@ import type { SourceControlStatusRefresh } from '../sync/use-status-refresh'
 import { useSourceControlFileProjection } from './use-file-projection'
 import { useSourceControlRowOpening } from './use-row-opening'
 import type { SourceControlWorktreeContext } from './use-worktree-context'
+import type { GitignoreStyleRule } from '../../../../../../shared/source-control/review/gitignore-style-rules'
 import {
   changeScopeKey,
   type SourceControlChangeScope,
@@ -39,6 +40,7 @@ export function useSourceControlFileListing({
   refreshActiveGitStatusAfterMutation,
   remoteActionError,
   repositoryHuge,
+  reviewIgnoreRules,
   rightSidebarTab,
   sourceControlGroupOrder,
   sourceControlRef,
@@ -67,6 +69,7 @@ export function useSourceControlFileListing({
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   remoteActionError: SourceControlActionError | null
   repositoryHuge: SourceControlWorktreeContext['repositoryHuge']
+  reviewIgnoreRules: readonly GitignoreStyleRule[] | null
   rightSidebarTab: SourceControlWorktreeContext['rightSidebarTab']
   sourceControlGroupOrder: SourceControlPanelViewState['sourceControlGroupOrder']
   sourceControlRef: SourceControlPanelViewState['sourceControlRef']
@@ -83,6 +86,9 @@ export function useSourceControlFileListing({
     })
   const {
     grouped,
+    reviewScopedGrouped,
+    reviewScopedBranchEntries,
+    reviewIgnoredCount,
     fileFilterState,
     normalizedFilter,
     isGitHistoryVisible,
@@ -112,7 +118,8 @@ export function useSourceControlFileListing({
     expandedSubmoduleKeys,
     submoduleStatusByKey,
     sourceControlViewMode,
-    collapsedSections
+    collapsedSections,
+    reviewIgnoreRules
   })
   const { gitHistoryContextKey, gitHistoryState, refreshGitHistory, refreshGitHistoryRef } =
     useSourceControlGitHistory({
@@ -268,6 +275,10 @@ export function useSourceControlFileListing({
     refreshGitHistory,
     refreshGitHistoryRef,
     resolveSplitTargetGroupId,
+    reviewIgnoreActive: reviewIgnoreRules !== null,
+    reviewIgnoredCount,
+    reviewScopedBranchEntries,
+    reviewScopedGrouped,
     selectedKeySet,
     selectedKeys,
     setIsExecutingBulk,

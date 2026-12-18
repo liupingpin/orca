@@ -49,6 +49,7 @@ export function useSourceControlAgentActionDialog({
   promptDelivery = 'submit-after-ready',
   launchPlatform,
   launchSource,
+  saveLaunchRecipeByDefault = true,
   recoveryContext,
   onSaveAgentDefault,
   onLaunchAccepted,
@@ -77,7 +78,7 @@ export function useSourceControlAgentActionDialog({
   const commandTemplate = recipe.commandInputTemplate ?? '{basePrompt}'
   const agentArgs = recipe.agentArgs ?? ''
   const saveTargets = useMemo(() => buildSourceControlAgentSaveTargets(repoId), [repoId])
-  const [saveLaunchRecipe, setSaveLaunchRecipe] = useState(true)
+  const [saveLaunchRecipe, setSaveLaunchRecipe] = useState(saveLaunchRecipeByDefault)
   const [explicitSaveTarget, setSaveTargetValue] = useState<string>()
   const connectionUnavailable = Boolean(worktreeId && connectionId === undefined)
 

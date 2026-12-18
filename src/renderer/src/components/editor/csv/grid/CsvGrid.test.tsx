@@ -108,3 +108,26 @@ it('restores both scroll axes for the same cache key without sharing another key
   expect(screen.getByTestId('csv-scroll').scrollTop).toBe(0)
   expect(screen.getByTestId('csv-scroll').scrollLeft).toBe(0)
 })
+
+it('pins the header plus the next two rows above the virtualized body, even scrolled far down', async () => {
+  render(
+    <CsvGrid
+      header={['id']}
+      rowCount={1000}
+      columnCount={1}
+      sampleRows={[['row-0'], ['row-1']]}
+      getRow={(index) => [`row-${index}`]}
+    />
+  )
+  const pinned = screen.getByRole('rowgroup')
+  const pinnedRows = pinned.querySelectorAll('[role="row"]')
+  expect(pinnedRows).toHaveLength(3)
+  expect(pinnedRows[2]?.querySelector('[role="cell"]')?.textContent).toBe('row-1')
+  const body = (): Element[] => screen.getAllByRole('row').filter((row) => !pinned.contains(row))
+  expect(body()[0]?.querySelector('[role="rowheader"]')?.textContent).toBe('3')
+  const scroll = screen.getByTestId('csv-scroll')
+  scroll.scrollTop = 28 * 500
+  fireEvent.scroll(scroll)
+  await waitFor(() => expect(Number(body()[0]?.getAttribute('aria-rowindex'))).toBeGreaterThan(400))
+  expect(pinned.querySelectorAll('[role="row"]')).toHaveLength(3)
+})

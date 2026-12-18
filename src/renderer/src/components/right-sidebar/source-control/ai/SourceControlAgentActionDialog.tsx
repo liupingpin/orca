@@ -40,6 +40,8 @@ export type SourceControlAgentActionDialogProps = {
   promptDelivery?: 'auto-submit' | 'draft' | 'submit-after-ready'
   launchPlatform?: NodeJS.Platform
   launchSource: LaunchSource
+  /** Initial state of "save and don't show next time"; defaults to checked. */
+  saveLaunchRecipeByDefault?: boolean
   /** Set only for paused-operation recovery, which must not start over Orca's own running Git work. */
   recoveryContext?: RuntimeGitContext | null
   savedAgentId?: TuiAgent | null

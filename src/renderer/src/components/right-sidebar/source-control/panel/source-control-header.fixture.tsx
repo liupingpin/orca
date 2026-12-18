@@ -162,6 +162,11 @@ function Panel(scenario: Scenario) {
     <div className={`flex flex-col text-foreground ${isFolderCard ? '' : 'bg-sidebar'}`}>
       <SourceControlHeaderToolbar
         {...filter}
+        reviewViewScope="review"
+        onReviewViewScopeChange={() => {}}
+        reviewIgnoreActive={false}
+        reviewIgnoredCount={0}
+        onReviewWithAI={null}
         headControl={
           headDisplay?.kind === 'branch' ? (
             <BranchPicker

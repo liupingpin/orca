@@ -52,6 +52,12 @@ export function SourceControlDialogLayer({
   savedResolveConflictsAgentId,
   savedResolveConflictsCommandInputTemplate,
   savedResolveConflictsAgentArgs,
+  reviewChangesComposerOpen,
+  onReviewChangesComposerOpenChange,
+  reviewChangesPrompt,
+  savedReviewChangesAgentId,
+  savedReviewChangesCommandInputTemplate,
+  savedReviewChangesAgentArgs,
   onSaveAgentDefault,
   onOpenSourceControlAiSettings,
   commitGenerationDialogOpen,
@@ -97,6 +103,12 @@ export function SourceControlDialogLayer({
   savedResolveConflictsAgentId: AgentDialogProps['savedAgentId']
   savedResolveConflictsCommandInputTemplate: AgentDialogProps['savedCommandInputTemplate']
   savedResolveConflictsAgentArgs: AgentDialogProps['savedAgentArgs']
+  reviewChangesComposerOpen: boolean
+  onReviewChangesComposerOpenChange: AgentDialogProps['onOpenChange']
+  reviewChangesPrompt: string
+  savedReviewChangesAgentId: AgentDialogProps['savedAgentId']
+  savedReviewChangesCommandInputTemplate: AgentDialogProps['savedCommandInputTemplate']
+  savedReviewChangesAgentArgs: AgentDialogProps['savedAgentArgs']
   onSaveAgentDefault: AgentDialogProps['onSaveAgentDefault']
   onOpenSourceControlAiSettings: AgentDialogProps['onOpenSettings']
   commitGenerationDialogOpen: boolean
@@ -219,6 +231,35 @@ export function SourceControlDialogLayer({
               'Started an AI agent for the conflicts.'
             )
           )
+        }
+      />
+      <SourceControlAgentActionDialog
+        open={sourceControlAiActionsVisible && reviewChangesComposerOpen}
+        onOpenChange={onReviewChangesComposerOpenChange}
+        actionId="reviewChanges"
+        title={t('sourceControl.aiReview.dialogTitle', 'Review Changes With AI')}
+        description={t(
+          'sourceControl.aiReview.dialogDescription',
+          'Pick the agent that reviews these changes. It opens in a new tab and starts right away.'
+        )}
+        baseCommandInput={reviewChangesPrompt}
+        worktreeId={worktreeId}
+        groupId={groupId}
+        connectionId={connectionId}
+        repoId={repoId}
+        promptDelivery="submit-after-ready"
+        launchPlatform={launchPlatform}
+        launchSource="source_control_review"
+        saveLaunchRecipeByDefault={false}
+        savedAgentId={savedReviewChangesAgentId}
+        savedCommandInputTemplate={savedReviewChangesCommandInputTemplate}
+        savedAgentArgs={savedReviewChangesAgentArgs}
+        onSaveAgentDefault={onSaveAgentDefault}
+        onOpenSettings={onOpenSourceControlAiSettings}
+        startLabel={t('sourceControl.aiReview.start', 'Start review')}
+        onLaunched={(backgroundWorkspaceId) =>
+          !backgroundWorkspaceId &&
+          toast.success(t('sourceControl.aiReview.started', 'Started an AI review of the changes.'))
         }
       />
       <SourceControlTextGenerationDialog

@@ -1,9 +1,17 @@
+// Config tables often carry 2–3 header rows (type tag, field name, comment), so the table and source views pin this many.
+export const CSV_FROZEN_ROW_COUNT = 3
+
 export const CSV_DELIMITER_SNIFF_SCAN_CODE_UNITS = 64 * 1024
 
 const LINE_FEED_CODE_UNIT = 10
 const CARRIAGE_RETURN_CODE_UNIT = 13
 
 type CsvSniffRecord = { delimiters: number; semicolons: number }
+
+/** The delimiter one line alone implies, as `detectCsvDelimiter` would pick it from that line. */
+export function detectCsvLineDelimiter(line: string): string {
+  return detectCsvDelimiter('', line)
+}
 
 export function detectCsvDelimiter(
   filePath: string,
@@ -190,6 +198,16 @@ function findFirstNonEmptyCsvSniffRecord(text: string): string {
   }
 
   return recordHasContent ? text.slice(recordStart, scanLength) : ''
+}
+
+// Why: the source tokenizer must skip exactly the lines the sniffer skips (String#trim also strips U+3000).
+export function isCsvSniffBlankLine(line: string): boolean {
+  for (let index = 0; index < line.length; index += 1) {
+    if (!isCsvSniffWhitespace(line.charCodeAt(index))) {
+      return false
+    }
+  }
+  return true
 }
 
 function isCsvSniffWhitespace(codeUnit: number): boolean {

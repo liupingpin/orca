@@ -33,6 +33,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     branchSummary,
     bulkStagePaths,
     bulkUnstagePaths,
+    changeScope,
     clearSelection,
     compareBaseRef,
     deleteDiffComment,
@@ -49,13 +50,19 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     handleCreatePrHeaderClick,
     handleOpenComment,
     handleRelinkSuppressedGitHubPR,
+    handleReviewChangesWithAI,
+    handleReviewViewScopeChange,
     handleSourceControlKeyDown,
     handleToggleSourceControlViewMode,
     hostedReview,
     isExecutingBulk,
     openHostedReviewInChecks,
+    isFolder,
     isGitHistoryVisible,
     refreshBranchCompare,
+    reviewIgnoreActive,
+    reviewIgnoredCount,
+    reviewViewScope,
     resolveSplitTargetGroupId,
     selectedKeys,
     setBaseRefDialogOpen,
@@ -66,6 +73,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     setPendingDiffCommentsClear,
     setSourceControlRoot,
     settings,
+    sourceControlAiActionsVisible,
     sourceControlViewMode,
     suppressedGitHubPRState,
     visibleCreatePrHeaderAction
@@ -186,6 +194,16 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
             ) : null
           }
           toolsInFileListHeader={isGitHistoryVisible}
+          reviewViewScope={reviewViewScope}
+          onReviewViewScopeChange={handleReviewViewScopeChange}
+          reviewIgnoreActive={reviewIgnoreActive}
+          reviewIgnoredCount={reviewIgnoredCount}
+          showReviewViewScopeToggle={changeScope.kind !== 'commit' && !isFolder}
+          onReviewWithAI={
+            sourceControlAiActionsVisible && changeScope.kind !== 'commit' && !isFolder
+              ? handleReviewChangesWithAI
+              : null
+          }
         />
 
         {activeWorktreeId && worktreePath && diffCommentCount > 0 && (

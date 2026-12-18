@@ -1708,6 +1708,7 @@
         "fixPushFailure": "Push failure fixes",
         "pullRequest": "Pull request details",
         "resolveComments": "Review comment resolution",
+        "reviewChanges": "Change review",
         "resolveConflicts": "Conflict resolution"
       }
     },
@@ -14217,6 +14218,7 @@
                   "supportedAgents": "Supported agents for this recipe: {{value0}}.",
                   "unsupportedSavedAgent": "{{value0}} cannot run this text-generation recipe. Pick one of the supported agents below.",
                   "resolveComments": "Start an agent from selected unresolved PR or MR comments.",
+                  "reviewChanges": "Start an agent that reviews the shown changes from the Source Control AI review button.",
                   "fixPushFailure": "Start an agent when a pre-push hook or git push fails.",
                   "commitMessageSharedModel": "Pull request details, Branch name and Chat name can also use this model when they don’t pick their own; their “Same as default” option shows which model they use."
                 }
@@ -27338,6 +27340,21 @@
       "failedTitle": "{{count}} required secret(s) failed to resolve",
       "attentionTitle": "{{count}} required secret(s) need attention",
       "configure": "Configure"
+    },
+    "aiReview": {
+      "button": "Review changes with AI",
+      "noChanges": "No changes to review.",
+      "dialogTitle": "Review Changes With AI",
+      "dialogDescription": "Pick the agent that reviews these changes. It opens in a new tab and starts right away.",
+      "start": "Start review",
+      "started": "Started an AI review of the changes."
+    },
+    "reviewView": {
+      "review": "Review",
+      "full": "All",
+      "noReviewIgnore": "Review view: this repository has no .reviewignore, so every change is shown.",
+      "reviewHint": "Review view: hides files matched by .reviewignore ({{count}} hidden). Commits still include them.",
+      "fullHint": "Full view: shows every change."
     }
   },
   "agentsSidebarIntro": {
@@ -28522,6 +28539,9 @@
         "antigravityFailed": "Antigravity could not name this chat. Try generating the name again."
       }
     }
+  },
+  "tabOverflowMenu": {
+    "trigger": "All tabs"
   },
   "updates": {
     "releaseNotReady": {

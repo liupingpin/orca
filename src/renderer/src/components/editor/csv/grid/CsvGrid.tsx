@@ -1,18 +1,9 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { CsvColumnResizeHandle } from './columns/CsvColumnResizeHandle'
-import { CsvGridCell } from './CsvGridCell'
+import { CsvGridRow } from './CsvGridRow'
+import { CSV_FROZEN_ROW_COUNT } from '../document/csv-delimiter-detection'
 import {
   CSV_FROZEN_COLUMN_COUNT,
   csvFrozenGridLayout,
@@ -65,6 +56,10 @@ export function CsvGrid({
     Math.floor(Math.max(0, rowCount - 1) / SCROLL_WINDOW_ROWS) * SCROLL_WINDOW_ROWS
   )
   const [localWidths, setLocalWidths] = useState<CsvColumnWidths>({})
+  // Data rows pinned under the header; the virtualized body starts after them.
+  const frozenRowCount = Math.min(CSV_FROZEN_ROW_COUNT - 1, rowCount)
+  const frozenHeight = (frozenRowCount + 1) * ROW_HEIGHT
+  const bodyStart = Math.max(windowStart, frozenRowCount)
   const widthOverrides = columnWidths ?? localWidths
   const rowNumberWidth = Math.max(48, String(rowCount).length * 8 + 16)
   const widths = useMemo(() => {
@@ -79,11 +74,12 @@ export function CsvGrid({
     return result
   }, [header, sampleRows, columnCount])
   const rows = useVirtualizer({
-    count: Math.min(SCROLL_WINDOW_ROWS, Math.max(0, rowCount - windowStart)),
+    count: Math.max(0, Math.min(windowStart + SCROLL_WINDOW_ROWS, rowCount) - bodyStart),
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
     overscan: 12,
-    paddingStart: ROW_HEIGHT,
+    paddingStart: frozenHeight,
+    scrollPaddingStart: frozenHeight,
     // Lay out the first frame at the restored offset instead of painting row 0 and jumping.
     initialOffset: () => savedScroll?.top ?? 0
   })
@@ -111,9 +107,9 @@ export function CsvGrid({
   const last = virtualRows.at(-1)?.index
   useEffect(() => {
     if (first !== undefined && last !== undefined) {
-      onVisibleRows?.(first + windowStart, last + windowStart)
+      onVisibleRows?.(first + bodyStart, last + bodyStart)
     }
-  }, [first, last, windowStart, onVisibleRows])
+  }, [first, last, bodyStart, onVisibleRows])
   const resize = useCallback(
     (index: number, width: number) => {
       const next = { ...widthOverrides, [index]: width }
@@ -147,15 +143,15 @@ export function CsvGrid({
       return
     }
     const targetWindow =
-      Math.floor(Math.max(0, active.row - 1) / SCROLL_WINDOW_ROWS) * SCROLL_WINDOW_ROWS
+      active.row <= frozenRowCount
+        ? windowStart
+        : Math.floor(Math.max(0, active.row - 1) / SCROLL_WINDOW_ROWS) * SCROLL_WINDOW_ROWS
     if (targetWindow !== windowStart) {
       setWindowStart(targetWindow)
       return
     }
-    if (active.row > 0) {
-      rows.scrollToIndex(active.row - 1 - windowStart, { align: revealFocus ? 'center' : 'auto' })
-    } else {
-      scrollRef.current?.scrollTo({ top: 0 })
+    if (active.row > frozenRowCount) {
+      rows.scrollToIndex(active.row - 1 - bodyStart, { align: revealFocus ? 'center' : 'auto' })
     }
     if (active.column >= CSV_FROZEN_COLUMN_COUNT) {
       columns.scrollToIndex(active.column, { align: 'auto' })
@@ -172,7 +168,9 @@ export function CsvGrid({
     rows,
     columns,
     windowStart,
-    setWindowStart
+    setWindowStart,
+    bodyStart,
+    frozenRowCount
   ])
   useEffect(() => {
     const finish = (): void => {
@@ -205,7 +203,8 @@ export function CsvGrid({
   const activeMounted =
     active &&
     virtualColumns.some((column) => column.index === active.column) &&
-    (active.row === 0 || virtualRows.some((row) => row.index + windowStart + 1 === active.row))
+    (active.row <= frozenRowCount ||
+      virtualRows.some((row) => row.index + bodyStart + 1 === active.row))
 
   const totalWidth = columns.getTotalSize()
   const { template: gridTemplate, firstScrollable } = csvFrozenGridLayout(
@@ -213,8 +212,6 @@ export function CsvGrid({
     rowNumberWidth,
     totalWidth
   )
-  const stickyLeft = (column: { index: number; start: number }): number | undefined =>
-    column.index < CSV_FROZEN_COLUMN_COUNT ? column.start : undefined
   const moveWindow = (start: number): void => {
     setWindowStart(start)
     scrollRef.current?.scrollTo({ top: 0 })
@@ -239,7 +236,7 @@ export function CsvGrid({
           // Caret visibility can scroll a clipped input while the user is still typing.
           if (
             cell &&
-            cell.bottom > viewport.top + (position.row ? ROW_HEIGHT : 0) &&
+            cell.bottom > viewport.top + (position.row > frozenRowCount ? frozenHeight : 0) &&
             cell.top < viewport.bottom &&
             cell.right > viewport.left &&
             cell.left < viewport.right
@@ -247,8 +244,8 @@ export function CsvGrid({
             return
           }
           if (!interaction.commit()) {
-            if (position.row > 0) {
-              rows.scrollToIndex(position.row - 1 - windowStart, { align: 'auto' })
+            if (position.row > frozenRowCount) {
+              rows.scrollToIndex(position.row - 1 - bodyStart, { align: 'auto' })
             }
             columns.scrollToIndex(position.column, { align: 'auto' })
           }
@@ -289,89 +286,60 @@ export function CsvGrid({
           className="relative min-w-full"
           style={{ width: totalWidth }}
         >
-          <div
-            role="row"
-            aria-rowindex={1}
-            className="sticky top-0 z-10 grid bg-muted/90 backdrop-blur"
-            style={{ gridTemplateColumns: gridTemplate, height: ROW_HEIGHT }}
-          >
-            <div
-              role="columnheader"
-              aria-colindex={1}
-              className="sticky left-0 z-20 flex items-center justify-end border-b border-r border-border/60 bg-muted px-2 font-normal text-muted-foreground"
-            >
-              #
-            </div>
-            {virtualColumns.map((column) => (
-              <Fragment key={column.key}>
-                {column.index === firstScrollable ? <div aria-hidden="true" /> : null}
-                <CsvGridCell
-                  id={`${gridId}-0-${column.index}`}
-                  header
-                  value={header[column.index] ?? ''}
-                  row={0}
-                  column={column.index}
-                  stickyLeft={stickyLeft(column)}
-                  interaction={interaction}
-                  focusGrid={focusGrid}
-                >
-                  <CsvColumnResizeHandle
-                    index={column.index}
-                    width={column.size}
-                    onResize={resize}
-                    onReset={reset}
-                  />
-                </CsvGridCell>
-              </Fragment>
+          <div role="rowgroup" className="sticky top-0 z-10 bg-muted/90 backdrop-blur">
+            <CsvGridRow
+              row={header}
+              index={0}
+              frozen
+              columns={virtualColumns}
+              firstScrollable={firstScrollable}
+              gridId={gridId}
+              style={{ gridTemplateColumns: gridTemplate, height: ROW_HEIGHT }}
+              interaction={interaction}
+              focusGrid={focusGrid}
+              onResize={resize}
+              onReset={reset}
+            />
+            {Array.from({ length: frozenRowCount }, (_, index) => (
+              <CsvGridRow
+                key={index}
+                row={getRow(index) ?? sampleRows[index]}
+                index={index + 1}
+                frozen
+                columns={virtualColumns}
+                firstScrollable={firstScrollable}
+                gridId={gridId}
+                style={{ gridTemplateColumns: gridTemplate, height: ROW_HEIGHT }}
+                interaction={interaction}
+                focusGrid={focusGrid}
+                onOpenUrl={onOpenUrl}
+              />
             ))}
-            <div aria-hidden="true" />
           </div>
           <div
             className="relative"
-            style={{ height: Math.max(0, rows.getTotalSize() - ROW_HEIGHT) }}
+            style={{ height: Math.max(0, rows.getTotalSize() - frozenHeight) }}
           >
             {virtualRows.map((virtualRow) => {
-              const index = virtualRow.index + windowStart
-              const row = getRow(index)
+              const index = virtualRow.index + bodyStart
               return (
-                <div
-                  role="row"
-                  aria-rowindex={index + 2}
-                  aria-busy={row === undefined}
+                <CsvGridRow
                   key={virtualRow.key}
-                  data-index={index}
-                  className="group absolute left-0 top-0 grid hover:bg-accent/40"
+                  row={getRow(index)}
+                  index={index + 1}
+                  columns={virtualColumns}
+                  firstScrollable={firstScrollable}
+                  gridId={gridId}
                   style={{
                     gridTemplateColumns: gridTemplate,
                     height: ROW_HEIGHT,
                     width: totalWidth,
-                    transform: `translateY(${virtualRow.start - ROW_HEIGHT}px)`
+                    transform: `translateY(${virtualRow.start - frozenHeight}px)`
                   }}
-                >
-                  <div
-                    role="rowheader"
-                    aria-colindex={1}
-                    className="sticky left-0 z-10 flex items-center justify-end border-b border-r border-border/40 bg-background px-2 text-muted-foreground group-hover:bg-accent"
-                  >
-                    {index + 1}
-                  </div>
-                  {virtualColumns.map((column) => (
-                    <Fragment key={column.key}>
-                      {column.index === firstScrollable ? <div aria-hidden="true" /> : null}
-                      <CsvGridCell
-                        id={`${gridId}-${index + 1}-${column.index}`}
-                        value={row ? (row[column.index] ?? '') : t('csv.loadingCell', 'Loading…')}
-                        row={index + 1}
-                        column={column.index}
-                        stickyLeft={stickyLeft(column)}
-                        interaction={interaction}
-                        focusGrid={focusGrid}
-                        onOpenUrl={onOpenUrl}
-                      />
-                    </Fragment>
-                  ))}
-                  <div aria-hidden="true" />
-                </div>
+                  interaction={interaction}
+                  focusGrid={focusGrid}
+                  onOpenUrl={onOpenUrl}
+                />
               )
             })}
           </div>

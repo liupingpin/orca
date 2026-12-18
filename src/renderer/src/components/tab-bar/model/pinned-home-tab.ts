@@ -48,6 +48,18 @@ export function findPinnedHomeTabId(
     : (orderedItems.find((item) => item.unifiedTabId === home.id)?.id ?? null)
 }
 
+/** Whether a tab may be closed from the tab bar: never a pinned tab or the bot's Home. */
+export function isTabBarItemClosable(item: TabBarItem, homeBotFor: HomeBotLookup | null): boolean {
+  if (item.isPinned) {
+    return false
+  }
+  return !(
+    item.type === 'agent-session' &&
+    homeBotFor !== null &&
+    isBotHomeTab(item.data, homeBotFor(item.data.executionHostId))
+  )
+}
+
 /** `items` with the pinned Home first; the same array when it already leads or nothing is pinned. */
 export function withPinnedHomeFirst<T>(
   items: T[],
