@@ -78,6 +78,8 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     suppressedGitHubPRState,
     visibleCreatePrHeaderAction
   } = model
+  // Why optional: a scope not yet known reads as the default all-changes view, not a single commit.
+  const browsingCommit = changeScope?.kind === 'commit'
   // One probe per panel: the header Graph button and the scope menu's Graph item share it.
   const graphSupport = useGitGraphSupport(currentWorktreeId, isGitHistoryVisible)
   // A folder card's header owns filter, Graph and overflow; the selected panel's file-list header does.
@@ -198,9 +200,9 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
           onReviewViewScopeChange={handleReviewViewScopeChange}
           reviewIgnoreActive={reviewIgnoreActive}
           reviewIgnoredCount={reviewIgnoredCount}
-          showReviewViewScopeToggle={changeScope.kind !== 'commit' && !isFolder}
+          showReviewViewScopeToggle={!browsingCommit && !isFolder}
           onReviewWithAI={
-            sourceControlAiActionsVisible && changeScope.kind !== 'commit' && !isFolder
+            sourceControlAiActionsVisible && !browsingCommit && !isFolder
               ? handleReviewChangesWithAI
               : null
           }
