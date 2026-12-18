@@ -1,9 +1,11 @@
 // @protected-copy: preserve code controls used by approval prompts.
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { WrapText } from 'lucide-react'
+import { Play, WrapText } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { getCodeFenceLanguageLabel } from './code-fence-language-label'
+import { codeBlockShellCommand } from './code-block-shell-command'
+import { useNativeChatCodeRun } from './native-chat-code-run-context'
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { NativeChatMarkdownCodeBlockContext } from '../native-chat-markdown-code-block-context'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
@@ -49,9 +51,16 @@ export function NativeChatCodeBlock({
   const content = useRef<HTMLPreElement | null>(null)
   const highlights = Boolean(language && code && !plain)
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !previewing)
+  const runCode = useNativeChatCodeRun()
+  // A streaming block is not the whole command yet.
+  const shellCommand =
+    runCode && !plain && previewAvailable ? codeBlockShellCommand(language, code) : null
   const actions = code ? (
     <>
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
+      {shellCommand && runCode ? (
+        <NativeChatCodeRunButton onRun={() => runCode(shellCommand)} />
+      ) : null}
       <NativeChatCopyButton
         platformLineEndings
         text={code}
@@ -164,6 +173,22 @@ function NativeChatCodeWrapButton({
       className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground"
     >
       <WrapText className="size-3.5" />
+    </button>
+  )
+}
+
+function NativeChatCodeRunButton({ onRun }: { onRun: () => void }): React.JSX.Element {
+  const t = useTranslate()
+  const label = t('components.native-chat.runInTerminal', 'Run in terminal')
+  return (
+    <button
+      type="button"
+      onClick={onRun}
+      aria-label={label}
+      title={label}
+      className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Play className="size-3.5" />
     </button>
   )
 }

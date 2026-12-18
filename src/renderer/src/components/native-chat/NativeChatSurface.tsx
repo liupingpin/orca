@@ -13,6 +13,7 @@ import {
 } from './viewport/find/native-chat-find-query'
 import { NativeChatSessionHistoryScopeContext } from './native-chat-session-history-scope'
 import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders'
+import { NativeChatCodeRunContext } from './markdown/code/native-chat-code-run-context'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 import { NativeChatVideoNotesHost } from './media/notes/video/NativeChatVideoNotesHost'
 
@@ -37,6 +38,7 @@ export function NativeChatSurface({
     appearance,
     onLinkClick,
     openFile,
+    runCode,
     sessionHistory,
     find,
     menu,
@@ -70,7 +72,7 @@ export function NativeChatSurface({
         <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
           <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
             <NativeChatFindQueryContext value={find.isOpen ? nativeChatFindQuery(find.query) : ''}>
-              {children}
+              <NativeChatCodeRunContext value={runCode}>{children}</NativeChatCodeRunContext>
             </NativeChatFindQueryContext>
           </NativeChatSessionHistoryScopeContext.Provider>
         </NativeChatLinkProviders>

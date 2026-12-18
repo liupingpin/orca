@@ -1,5 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatCodeBlock } from './NativeChatCodeBlock'
+import { NativeChatCodeRunContext } from './native-chat-code-run-context'
 
 const page = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Demo</title>
@@ -29,6 +30,21 @@ export const narrowPreview = defineFixture({
 export const snippet = defineFixture({
   width: 560,
   render: () => block('<div class="card">hi</div>')
+})
+
+export const shellCommand = defineFixture({
+  width: 560,
+  render: () => (
+    <NativeChatCodeRunContext value={() => {}}>
+      <div className="native-chat-appearance bg-background p-4">
+        <NativeChatCodeBlock language="powershell">
+          {
+            'p4 revert -c 197222 //streams/dev_0.54.1/Client/AIKnowledge/...\np4 shelve -d -c 197222\np4 change -d 197222'
+          }
+        </NativeChatCodeBlock>
+      </div>
+    </NativeChatCodeRunContext>
+  )
 })
 
 const longPath =

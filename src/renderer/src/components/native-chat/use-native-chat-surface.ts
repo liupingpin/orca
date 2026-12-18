@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useMemo,
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -28,6 +29,7 @@ import {
   type NativeChatPaneShortcut
 } from './pane/routing/native-chat-pane-shortcut'
 import type { NativeChatFileLinkContext } from './links/actions/native-chat-file-link-context'
+import { runNativeChatCodeInTerminal } from './markdown/code/run-native-chat-code-in-terminal'
 
 export type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
   Partial<Pick<NativeChatMessageListHandle, 'messageCopyText' | 'revealFindRow'>>
@@ -110,6 +112,13 @@ export function useNativeChatSurface({
     composerReady,
     surfaceReady
   })
+  const runCode = useMemo(
+    () =>
+      fileLinkContext
+        ? (command: string) => runNativeChatCodeInTerminal(fileLinkContext, command)
+        : undefined,
+    [fileLinkContext]
+  )
   const onPaste = useNativeChatPasteBridge({ rootRef, composerRef, questionAnswerInputRef })
   const contextMenu = useNativeChatContextMenu({
     fileLinkContext,
@@ -160,6 +169,7 @@ export function useNativeChatSurface({
     findKey,
     onLinkClick,
     openFile,
+    runCode,
     requestLinkActions,
     linkActionRequest,
     closeLinkActions,

@@ -23733,6 +23733,7 @@
       "copyCode": "Copy code",
       "wrapLines": "Wrap lines",
       "disableLineWrap": "Disable line wrap",
+      "runInTerminal": "Run in terminal",
       "htmlPreview": "HTML preview",
       "htmlView": "HTML view",
       "htmlViewCode": "Code",
