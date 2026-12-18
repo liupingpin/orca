@@ -4830,10 +4830,6 @@
         "nothingToUndo": "Geri alınacak bir şey kalmadı: O satırlar bu arada değişti.",
         "empty": "Henüz değişiklik yok."
       },
-      "githubStatus": {
-        "notInstalled": "Orca kurulu değil",
-        "unlinked": "Bağlı değil"
-      },
       "linearStatus": {
         "unlinked": "Bağlı değil",
         "notInstalled": "Orca kurulu değil"
@@ -7014,9 +7010,7 @@
       "addWorkspace": "Çalışma alanı ekle",
       "addAnotherWorkspace": "Başka bir çalışma alanı ekle",
       "backShort": "Geri",
-      "addGitHubAccess": "Repository veya kuruluş ekle",
-      "addBack": "Geri ekle",
-      "addBackNamed": "{{name}} öğesini geri ekle"
+      "addGitHubAccess": "Repository veya kuruluş ekle"
     },
     "connector": {
       "titleSeparator": " · ",
@@ -7026,9 +7020,6 @@
     "composio": {
       "viaComposio": "Composio üzerinden",
       "viaComposioLine": "Composio üzerinden",
-      "group": "Composio ile daha fazla uygulama",
-      "showMore": "Daha fazla göster",
-      "loading": "Composio uygulamaları okunuyor…",
       "key": {
         "label": "Composio API anahtarı",
         "placeholder": "Anahtarınızı yapıştırın",
@@ -7052,13 +7043,11 @@
       "disconnectNamed": "{{app}} bağlantısını kes",
       "added": "{{bot}} artık {{app}} uygulamasını kullanabilir",
       "signedOut": "Oturum kapatıldı · {{via}}",
-      "unreadShort": "Composio uygulamaları yüklenemedi.",
       "reading": "Composio verileri okunuyor…",
       "keyRejected": "Anahtar kabul edilmedi",
       "fixKey": "Anahtarı düzelt",
       "signInsUnreadShort": "Oturum bilgileri okunamadı",
-      "checkAgain": "Yeniden kontrol et",
-      "toolName": "Composio uygulamaları"
+      "checkAgain": "Yeniden kontrol et"
     },
     "setup": {
       "for": "{{name}} için",
@@ -7203,50 +7192,10 @@
         "alreadyLinked": "Bu Orca hesabı başka bir GitHub kullanıcısına bağlı. Önce GitHub sayfasındaki ⋯ menüsünden bağlantıyı kaldırın.",
         "unavailable": "GitHub yanıt vermedi. Yeniden deneyin."
       },
-      "setup": {
-        "isOn": "{{name}} GitHub’a bağlı",
-        "repositories": "Repository'ler",
-        "checking": "GitHub denetleniyor…",
-        "retry": "Yeniden deneyin",
-        "installing": "Kurulumun tamamlanması veya kuruluş sahiplerinden birinin onay vermesi bekleniyor…",
-        "install": "Orca uygulamasını kur",
-        "finish": "Tamam",
-        "connectTitle": "GitHub’a bağlan",
-        "close": "Kapat",
-        "tryIt": "Herhangi bir sorunda veya PR'da deneyin",
-        "preview": {
-          "ask": "bu PR’ı incele"
-        },
-        "pushesOnHost": "{{name}}, {{host}} üzerinden kendi Git kimlik bilgilerini kullanarak kod gönderir."
-      },
-      "connection": {
-        "removeNote": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. Orca uygulaması kurulu kalır.",
-        "removeConfirm": "Kaldır",
-        "finishSetup": "Kurulumu tamamla",
-        "refresh": "Yenile",
-        "addAnotherAccount": "Başka bir hesap ekle"
-      },
-      "allRepositories": "{{account}} hesabındaki tüm repository'ler",
-      "account": {
-        "unlink": "GitHub hesabının bağlantısını kaldır",
-        "reconnect": "Yeniden bağlan"
-      },
-      "howToAskPlain": "Bir sorunda veya pull request'te {{mention}} {{handle}} … yazarak bottan bahsedin.",
-      "addMore": "Repository veya kuruluş ekle",
-      "checkingInstalls": "GitHub’daki değişiklikler kontrol ediliyor…",
-      "connect": {
-        "readsOnly": "Orca yalnızca GitHub kullanıcı adınızı ve kullanıcı kimliğinizi okur.",
-        "requested": "Kuruluş sahiplerinden birine Orca uygulaması için onay isteği gönderildi.",
-        "notInstalled": "Orca uygulaması henüz hiçbir repository'nizde kurulu değil.",
-        "handoffPick": "Oturum açıp repository'leri seçin.",
-        "signIn": "GitHub’da oturum aç",
-        "pickSubtitle": "Çalışabileceği repository'leri seçin",
-        "ipAllowList": "Kuruluşunuzun IP izin listesi Orca'yı engelliyor. GitHub kuruluş ayarlarınızda IP allow list altında \"Enable IP allow list configuration for installed GitHub Apps\" seçeneğini açın."
-      },
-      "allRepositoriesShort": "tüm repository'ler",
       "ghSignedOut": {
         "line": "{{host}} üzerinde gh oturumu kapalı. Orada gh auth login komutunu çalıştırın.",
-        "copy": "{{text}} komutunu kopyala"
+        "copy": "{{text}} komutunu kopyala",
+        "status": "{{host}} üzerindeki gh oturumu kapalı"
       }
     },
     "connect": {
@@ -8821,30 +8770,9 @@
         "miro": "Panolar, yapışkan notlar ve çerçeveler",
         "reddit": "Gönderiler, yorumlar ve subreddit’ler"
       },
-      "added": "Eklendi",
-      "filter": "Filtre",
-      "filterActive": "Filtre, {{filter}}",
-      "all": "Tüm uygulamalar",
-      "webhooks": {
-        "line": "Herhangi bir araç veya betikten gelen olaylar"
-      },
-      "category": {
-        "coding": "Kodlama",
-        "chat": "Sohbet",
-        "docs": "Belgeler ve projeler",
-        "mail": "E-posta ve toplantılar",
-        "monitoring": "İzleniyor",
-        "sales": "Satış ve destek",
-        "design": "Tasarım"
-      },
-      "search": "Uygulamalarda ara",
-      "onBot": "{{bot}} üzerinde",
-      "noMatch": "“{{query}}” ile eşleşen uygulama yok.",
-      "connectors": "Bağlayıcılar",
       "composio": {
         "connectTitle": "Composio’ya bağlan",
         "once": "Tüm botlarınız için yalnızca bir kez",
-        "browseAll": "Composio uygulamalarına göz at",
         "keyOnHost": "{{host}} üzerinde saklanır; botlar asla görmez."
       },
       "close": "Kapat",
@@ -8852,7 +8780,6 @@
       "signingIn": "Oturum açılıyor",
       "openPageAgain": "Sayfayı yeniden aç",
       "closeKeepsSigningIn": "Bu pencereyi kapatırsanız oturum açma işlemi tarayıcınızda devam eder.",
-      "appsCaption": "Uygulamalar",
       "addByUrl": "URL ile ekle"
     },
     "share": {
@@ -9151,6 +9078,14 @@
       "ownerOffline": "{{ownerName}} kullanıcısının bilgisayarı çevrimdışı",
       "unshared": "Bu ajan artık paylaşılmıyor.",
       "notSent": "Gönderilemedi; yeniden deneyin."
+    },
+    "lark": {
+      "service": {
+        "feishu": "Feishu"
+      },
+      "connection": {
+        "removeConfirm": "Kaldır"
+      }
     }
   },
   "sidebar": {

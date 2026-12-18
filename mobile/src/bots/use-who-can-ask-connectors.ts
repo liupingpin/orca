@@ -30,7 +30,13 @@ export function useWhoCanAskConnectors(
   const again = useReadsAtMostEveryMinute(reads)
   const slack = usePhoneBotSlack(client, hostKey, bot.id, reads, botSlackApps(bot).length > 0)
   const linear = usePhoneLinearAccount(client, hostKey, botLinearWorkspaces(bot).length > 0, again)
-  const github = usePhoneGitHubAccount(client, hostKey, bot.github !== null, again)
+  // A bot on GitHub through gh answers no one there, so it has no GitHub list.
+  const github = usePhoneGitHubAccount(
+    client,
+    hostKey,
+    bot.github !== null && !bot.github.repos,
+    again
+  )
   return whoCanAskConnectors({
     client,
     bot,

@@ -4832,10 +4832,6 @@
         "nothingToUndo": "Nichts mehr rückgängig zu machen: Diese Zeilen wurden inzwischen geändert.",
         "empty": "Noch keine Änderungen."
       },
-      "githubStatus": {
-        "notInstalled": "Orca nicht installiert",
-        "unlinked": "Nicht verknüpft"
-      },
       "linearStatus": {
         "unlinked": "Nicht verknüpft",
         "notInstalled": "Orca nicht installiert"
@@ -8443,30 +8439,9 @@
         "miro": "Boards, Haftnotizen und Frames",
         "reddit": "Beiträge, Kommentare und Subreddits"
       },
-      "added": "Hinzugefügt",
-      "filter": "Filter",
-      "filterActive": "Filter, {{filter}}",
-      "all": "Alle Apps",
-      "webhooks": {
-        "line": "Ereignisse aus jedem Tool oder Skript"
-      },
-      "category": {
-        "coding": "Programmieren",
-        "chat": "Chat",
-        "docs": "Dokumente und Projekte",
-        "mail": "E-Mail und Besprechungen",
-        "monitoring": "Überwachung",
-        "sales": "Vertrieb und Support",
-        "design": "Design"
-      },
-      "search": "Apps durchsuchen",
-      "onBot": "Bei {{bot}}",
-      "noMatch": "Keine App passt zu „{{query}}“.",
-      "connectors": "Konnektoren",
       "composio": {
         "connectTitle": "Composio verbinden",
         "once": "Einmal, für alle deine Bots",
-        "browseAll": "Composio-Apps durchsuchen",
         "keyOnHost": "Gespeichert auf {{host}}; Bots sehen ihn nie."
       },
       "close": "Schließen",
@@ -8474,7 +8449,6 @@
       "signingIn": "Anmeldung läuft",
       "openPageAgain": "Seite erneut öffnen",
       "closeKeepsSigningIn": "Die Anmeldung läuft in deinem Browser weiter, wenn du dies schließt.",
-      "appsCaption": "Apps",
       "addByUrl": "Über URL hinzufügen"
     },
     "share": {
@@ -8860,9 +8834,7 @@
       "addWorkspace": "Workspace hinzufügen",
       "addAnotherWorkspace": "Weiteren Workspace hinzufügen",
       "backShort": "Zurück",
-      "addGitHubAccess": "Repositorys oder Organisationen hinzufügen",
-      "addBack": "Wieder hinzufügen",
-      "addBackNamed": "{{name}} wieder hinzufügen"
+      "addGitHubAccess": "Repositorys oder Organisationen hinzufügen"
     },
     "connector": {
       "titleSeparator": " · ",
@@ -8872,9 +8844,6 @@
     "composio": {
       "viaComposio": "über Composio",
       "viaComposioLine": "Über Composio",
-      "group": "Weitere Apps über Composio",
-      "showMore": "Mehr anzeigen",
-      "loading": "Apps von Composio werden gelesen…",
       "key": {
         "label": "Composio-API-Schlüssel",
         "placeholder": "Schlüssel einfügen",
@@ -8898,13 +8867,11 @@
       "disconnectNamed": "Verbindung zu {{app}} trennen",
       "added": "{{bot}} kann jetzt {{app}} verwenden",
       "signedOut": "Abgemeldet · {{via}}",
-      "unreadShort": "Apps von Composio konnten nicht geladen werden.",
       "reading": "Composio wird gelesen…",
       "keyRejected": "Schlüssel nicht akzeptiert",
       "fixKey": "Schlüssel korrigieren",
       "signInsUnreadShort": "Anmeldungen konnten nicht gelesen werden",
-      "checkAgain": "Erneut prüfen",
-      "toolName": "Composio-Apps"
+      "checkAgain": "Erneut prüfen"
     },
     "setup": {
       "for": "für {{name}}",
@@ -9030,50 +8997,10 @@
         "alreadyLinked": "Dieses Orca-Konto ist mit einem anderen GitHub-Benutzer verknüpft. Hebe die Verknüpfung zuerst über ⋯ auf der GitHub-Seite auf.",
         "unavailable": "GitHub hat nicht geantwortet. Versuche es erneut."
       },
-      "setup": {
-        "isOn": "{{name}} ist auf GitHub",
-        "repositories": "Repositorys",
-        "checking": "GitHub wird geprüft…",
-        "retry": "Erneut versuchen",
-        "installing": "Warten auf die Installation oder auf die Genehmigung durch einen Inhaber der Organisation…",
-        "install": "Orca-App installieren",
-        "finish": "Fertig",
-        "connectTitle": "GitHub verbinden",
-        "close": "Schließen",
-        "tryIt": "In jedem Issue oder PR ausprobieren",
-        "preview": {
-          "ask": "prüf diesen PR"
-        },
-        "pushesOnHost": "{{name}} pusht Code von {{host}} mit seiner Git-Anmeldung."
-      },
-      "connection": {
-        "removeNote": "Personen können ihn auf GitHub nicht mehr fragen, und seine über GitHub hinzugefügten Personen werden entfernt. Die Orca-App bleibt installiert.",
-        "removeConfirm": "Entfernen",
-        "finishSetup": "Einrichtung abschließen",
-        "refresh": "Aktualisieren",
-        "addAnotherAccount": "Weiteres Konto hinzufügen"
-      },
-      "allRepositories": "Alle Repositorys von {{account}}",
-      "account": {
-        "unlink": "Verknüpfung mit GitHub-Konto aufheben",
-        "reconnect": "Erneut verbinden"
-      },
-      "howToAskPlain": "Erwähne {{mention}} {{handle}} … in einem Issue oder Pull Request.",
-      "addMore": "Repositorys oder eine Organisation hinzufügen",
-      "checkingInstalls": "GitHub wird auf Änderungen geprüft…",
-      "connect": {
-        "readsOnly": "Orca liest nur deinen GitHub-Benutzernamen und deine ID.",
-        "requested": "Ein Inhaber der Organisation wurde gebeten, die Orca-App zu genehmigen.",
-        "notInstalled": "Die Orca-App ist noch in keinem deiner Repositorys.",
-        "handoffPick": "Melde dich an und wähle die Repositorys aus.",
-        "signIn": "Bei GitHub anmelden",
-        "pickSubtitle": "Wähle die Repositorys, in denen er arbeiten kann",
-        "ipAllowList": "Die IP-Allowlist deiner Organisation blockiert Orca. Aktiviere in den Einstellungen deiner GitHub-Organisation unter IP allow list die Option „Enable IP allow list configuration for installed GitHub Apps“."
-      },
-      "allRepositoriesShort": "alle Repositorys",
       "ghSignedOut": {
         "line": "gh ist auf {{host}} abgemeldet. Führe dort gh auth login aus.",
-        "copy": "{{text}} kopieren"
+        "copy": "{{text}} kopieren",
+        "status": "gh auf {{host}} abgemeldet"
       }
     },
     "connect": {
@@ -9231,6 +9158,14 @@
       "ownerOffline": "Der Computer von {{ownerName}} ist offline",
       "unshared": "Dieser Agent wird nicht mehr geteilt.",
       "notSent": "Nicht gesendet; erneut versuchen."
+    },
+    "lark": {
+      "service": {
+        "feishu": "Feishu"
+      },
+      "connection": {
+        "removeConfirm": "Entfernen"
+      }
     }
   },
   "hostMutation": {

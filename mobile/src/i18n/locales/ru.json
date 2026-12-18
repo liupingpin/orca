@@ -5086,10 +5086,6 @@
         "empty": "Изменений пока нет."
       },
       "addConnector": "Добавить коннектор",
-      "githubStatus": {
-        "notInstalled": "Orca не установлена",
-        "unlinked": "Не привязано"
-      },
       "linearStatus": {
         "unlinked": "Не привязано",
         "notInstalled": "Orca не установлена"
@@ -8589,39 +8585,17 @@
         "miro": "Доски, стикеры и фреймы",
         "reddit": "Посты, комментарии и сабреддиты"
       },
-      "webhooks": {
-        "line": "События из любого инструмента или скрипта"
-      },
       "composio": {
         "keyOnHost": "Хранится на {{host}}; боты его не видят.",
         "connectTitle": "Подключить Composio",
-        "once": "Один раз для всех ваших ботов",
-        "browseAll": "Все приложения Composio"
+        "once": "Один раз для всех ваших ботов"
       },
-      "category": {
-        "coding": "Разработка",
-        "chat": "Чат",
-        "design": "Дизайн",
-        "docs": "Документы и проекты",
-        "mail": "Почта и встречи",
-        "monitoring": "Мониторинг",
-        "sales": "Продажи и поддержка"
-      },
-      "connectors": "Коннекторы",
       "close": "Закрыть",
       "signingIn": "Выполняется вход",
       "openPageAgain": "Открыть страницу снова",
-      "added": "Добавлено",
-      "filter": "Фильтр",
-      "search": "Поиск приложений",
-      "onBot": "У {{bot}}",
-      "noMatch": "Нет приложений по запросу «{{query}}».",
       "couldNotSignIn": "Не удалось войти в {{app}}",
       "closeKeepsSigningIn": "Если закрыть это окно, вход продолжится в браузере.",
-      "appsCaption": "Приложения",
-      "addByUrl": "Добавить по URL",
-      "filterActive": "Фильтр: {{filter}}",
-      "all": "Все приложения"
+      "addByUrl": "Добавить по URL"
     },
     "share": {
       "signInOtherSite": "Компьютер прислал ссылку для входа на другой сайт, поэтому она не открыта.",
@@ -9109,12 +9083,9 @@
       "addOrg": "Добавить организацию",
       "addWorkspace": "Добавить рабочее пространство",
       "addAnotherWorkspace": "Добавить ещё одно рабочее пространство",
-      "addGitHubAccess": "Добавить репозитории или организации",
-      "addBack": "Вернуть",
-      "addBackNamed": "Вернуть {{name}}"
+      "addGitHubAccess": "Добавить репозитории или организации"
     },
     "composio": {
-      "showMore": "Развернуть",
       "key": {
         "label": "Ключ API Composio",
         "placeholder": "Вставьте ключ",
@@ -9132,8 +9103,6 @@
       "checkAgain": "Проверить снова",
       "viaComposio": "через Composio",
       "viaComposioLine": "Через Composio",
-      "group": "Другие приложения через Composio",
-      "loading": "Чтение приложений Composio…",
       "signInEnded": "Вход отклонён, не удался или занял слишком много времени.",
       "disconnectTitle": "Отключить {{app}}?",
       "disconnectNote": "{{bot}} больше не сможет использовать {{app}}. Подключить снова можно в любой момент.",
@@ -9143,12 +9112,10 @@
       "signInHeld": "Хранится у Composio",
       "disconnectNamed": "Отключить {{app}}",
       "signedOut": "Вход не выполнен · {{via}}",
-      "unreadShort": "Не удалось загрузить приложения Composio.",
       "reading": "Чтение Composio…",
       "keyRejected": "Ключ не принят",
       "fixKey": "Исправить ключ",
-      "signInsUnreadShort": "Не удалось загрузить подключения",
-      "toolName": "Приложения Composio"
+      "signInsUnreadShort": "Не удалось загрузить подключения"
     },
     "settingsView": {
       "sharing": "Общий доступ",
@@ -9271,33 +9238,6 @@
       "address": "linear.app/{{urlKey}}"
     },
     "github": {
-      "setup": {
-        "repositories": "Репозитории",
-        "retry": "Повторить попытку",
-        "finish": "Готово",
-        "close": "Закрыть",
-        "isOn": "{{name}} в GitHub",
-        "checking": "Проверка GitHub…",
-        "installing": "Ожидание установки или одобрения владельцем организации…",
-        "install": "Установить приложение Orca",
-        "connectTitle": "Подключить GitHub",
-        "tryIt": "Попробуйте в любой задаче или PR",
-        "preview": {
-          "ask": "проверь этот PR"
-        },
-        "pushesOnHost": "{{name}} отправляет код с {{host}}, используя свой вход в git."
-      },
-      "connection": {
-        "removeConfirm": "Удалить",
-        "refresh": "Обновить",
-        "removeNote": "К нему больше нельзя будет обращаться в GitHub, а его список людей GitHub очистится. Приложение Orca останется установленным.",
-        "finishSetup": "Завершить настройку",
-        "addAnotherAccount": "Добавить другую учётную запись"
-      },
-      "account": {
-        "reconnect": "Подключиться снова",
-        "unlink": "Отвязать учётную запись GitHub"
-      },
       "whoCanAsk": {
         "needsSetup": "Завершите настройку, чтобы привязать свою учётную запись GitHub, затем выберите людей здесь.",
         "exactOnly": "GitHub находит людей только по точному имени пользователя.",
@@ -9313,23 +9253,10 @@
         "alreadyLinked": "Эта учётная запись Orca привязана к другому пользователю GitHub. Сначала отвяжите её через ⋯ на странице GitHub.",
         "unavailable": "GitHub не ответил. Повторите попытку."
       },
-      "allRepositories": "Все репозитории {{account}}",
-      "howToAskPlain": "Упомяните {{mention}} {{handle}} … в задаче или пул-реквесте.",
-      "addMore": "Добавить репозитории или организацию",
-      "checkingInstalls": "Проверка изменений в GitHub…",
-      "connect": {
-        "readsOnly": "Orca читает только ваше имя пользователя и ID в GitHub.",
-        "requested": "Владельца организации попросили одобрить приложение Orca.",
-        "notInstalled": "Приложение Orca пока не установлено ни в одном из ваших репозиториев.",
-        "handoffPick": "Войдите и выберите репозитории.",
-        "signIn": "Войти в GitHub",
-        "pickSubtitle": "Выберите репозитории, в которых он может работать",
-        "ipAllowList": "Список разрешённых IP-адресов вашей организации блокирует Orca. В настройках организации GitHub в разделе IP allow list включите параметр «Enable IP allow list configuration for installed GitHub Apps»."
-      },
-      "allRepositoriesShort": "все репозитории",
       "ghSignedOut": {
         "line": "В gh на {{host}} не выполнен вход. Выполните там gh auth login.",
-        "copy": "Скопировать {{text}}"
+        "copy": "Скопировать {{text}}",
+        "status": "Вход в gh не выполнен ({{host}})"
       }
     },
     "connect": {
@@ -9535,6 +9462,14 @@
       "ownerOffline": "Компьютер пользователя {{ownerName}} не в сети",
       "unshared": "Доступ к этому агенту больше не предоставлен.",
       "notSent": "Не отправлено; попробуйте снова."
+    },
+    "lark": {
+      "service": {
+        "feishu": "Feishu"
+      },
+      "connection": {
+        "removeConfirm": "Удалить"
+      }
     }
   },
   "sidebar": {

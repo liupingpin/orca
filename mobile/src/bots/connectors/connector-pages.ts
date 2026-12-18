@@ -19,10 +19,10 @@ export type ConnectorPage =
   /** No workspace: from Add a connector, another than the bot's. */
   /** `signIn`: opens on Linear's sign-in, as Reconnect does. */
   | { kind: 'linear-setup'; workspaceId: string | undefined; from: ConnectorPage; signIn?: true }
-  /** No installation: GitHub as a whole, until it is linked and installed. */
-  | { kind: 'github'; installationId: string | null }
-  /** `signIn`: opens on GitHub's sign-in, as Add another GitHub account, Refresh and Reconnect do. */
-  | { kind: 'github-setup'; from: ConnectorPage; signIn?: true }
+  /** The repos gh polls on the bot's computer. */
+  | { kind: 'github' }
+  /** Adds GitHub, or changes its repos. */
+  | { kind: 'github-setup'; from: ConnectorPage }
   /** `account`: opens on that account's page. */
   | { kind: 'google'; account?: string }
   /** `signedIn`: back from Google's sign-in, which never opens again from here; `setup` when the chat's setup
@@ -80,16 +80,14 @@ export function connectorPageLevel(page: ConnectorPage): string {
       ? page.teamId
       : 'workspaceId' in page
         ? page.workspaceId
-        : 'installationId' in page
-          ? page.installationId
-          : 'account' in page
-            ? page.account
-            : 'app' in page
-              ? typeof page.app === 'string'
-                ? page.app
-                : page.app.slug
-              : 'name' in page
-                ? `${page.name}${page.editing ? ':edit' : ''}`
-                : ''
+        : 'account' in page
+          ? page.account
+          : 'app' in page
+            ? typeof page.app === 'string'
+              ? page.app
+              : page.app.slug
+            : 'name' in page
+              ? `${page.name}${page.editing ? ':edit' : ''}`
+              : ''
   return `${connectorPageDepth(page)}:${page.kind}:${whose ?? ''}`
 }

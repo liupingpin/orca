@@ -1,5 +1,5 @@
-// Linking Linear and GitHub, their default bot, and Google for a bot and on its host (its sign-in too): all on the
-// phone's bot allowlist.
+// Linking Linear, its default bot, gh's status for GitHub, and Google for a bot and on its host (its
+// sign-in too): all on the phone's bot allowlist.
 // The trip's own answers are BotSlackResult, as the host's other connector calls are.
 import * as z from 'zod'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
@@ -17,8 +17,7 @@ function operation<
     | 'bots.connect.redeem'
     | 'bots.linear.setDefaultBot'
     | 'bots.linear.unlink'
-    | 'bots.github.setDefaultBot'
-    | 'bots.github.unlink'
+    | 'bots.gh.status'
     | 'google.bot.set'
     | 'bots.googleSetup.start'
     | 'google.client.import'
@@ -74,11 +73,6 @@ export const linearSetDefaultBot = operation(
   'bots.linear.setDefaultBot',
   result(z.unknown().optional())
 )
-export const gitHubSetDefaultBot = operation(
-  'bots.github.setDefaultBot',
-  result(z.unknown().optional())
-)
-export const gitHubUnlink = operation('bots.github.unlink', result(z.unknown().optional()))
 export const linearUnlink = operation('bots.linear.unlink', result(z.unknown().optional()))
 
 export const googleBotSet = operation('google.bot.set', z.unknown())
@@ -112,3 +106,12 @@ export const googleSignInWait = operation('google.signIn.wait', GoogleSignInStat
 export const googleSignInCancel = operation('google.signIn.cancel', z.unknown())
 /** The address this phone's browser ended on, for a sign-in nothing could show in Orca's browser. */
 export const googleFinishSignIn = operation('google.finishSignIn', GoogleSignInStatus)
+
+/** gh on the bot's computer, which its GitHub connector polls with; `gh` absent while unreadable. */
+export const LocalGitHubStatus = z.looseObject({
+  gh: z.enum(['signed-in', 'signed-out', 'missing']).optional().catch(undefined),
+  login: z.string().nullable().catch(null)
+})
+export type PhoneLocalGitHub = z.infer<typeof LocalGitHubStatus>
+
+export const ghStatusRead = operation('bots.gh.status', LocalGitHubStatus)

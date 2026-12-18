@@ -1,6 +1,7 @@
 // The host's Linear or GitHub link as its Orca Cloud answers it, like the desktop's bot-linear-state and
-// bot-github-state: read on the route's reads and on refresh; a host the phone can't reach keeps the last.
-// `failed` carries the host's code, linear_off and github_off included.
+// bot-github-state, and gh on the host for the local GitHub connector: read on the route's reads and on
+// refresh; a host the phone can't reach keeps the last. `failed` carries the host's code, linear_off and
+// github_off included.
 import { useCallback, useEffect } from 'react'
 import {
   BOT_GITHUB_OFF,
@@ -14,6 +15,7 @@ import { hostReadClient } from '../../query/host-read-client'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { HOST_OFFLINE, slackCall } from './bot-slack-operations'
 import { gitHubStateRead, linearStateRead } from './bot-connector-people-operations'
+import { ghStatusRead, type PhoneLocalGitHub } from './bot-connector-account-operations'
 import {
   connectorReadCells,
   connectorReadKey,
@@ -29,6 +31,7 @@ export type PhoneAccountView<Value> =
 
 export type PhoneLinearView = PhoneAccountView<ConnectorLinearState>
 export type PhoneGitHubView = PhoneAccountView<ConnectorGitHubState>
+export type PhoneLocalGitHubView = PhoneAccountView<PhoneLocalGitHub>
 
 const SHOWN_OVER_READY = ['signed_out', BOT_LINEAR_OFF, BOT_GITHUB_OFF]
 
@@ -42,6 +45,13 @@ function readGitHub(client: RpcClient): Promise<Answer<ConnectorGitHubState>> {
   return slackCall(() => gitHubStateRead.request(hostReadClient(client)), gitHubStateRead.interpret)
 }
 
+function readLocalGitHub(client: RpcClient): Promise<Answer<PhoneLocalGitHub>> {
+  return slackCall(
+    () => ghStatusRead.request(hostReadClient(client)),
+    (reply) => ({ ok: true, value: ghStatusRead.interpret(reply) }) as const
+  )
+}
+
 type AccountCell<Value> = ConnectorReadCell<PhoneAccountView<Value>> & {
   reading: { again: boolean; done: Promise<void> } | null
 }
@@ -50,6 +60,7 @@ const accountCells = <Value>() =>
   connectorReadCells((): AccountCell<Value> => ({ value: { status: 'loading' }, reading: null }))
 const linearCells = accountCells<ConnectorLinearState>()
 const gitHubCells = accountCells<ConnectorGitHubState>()
+const localGitHubCells = accountCells<PhoneLocalGitHub>()
 
 function useConnectorAccount<Value>(
   client: RpcClient | null,
@@ -130,6 +141,22 @@ export function usePhoneGitHubAccount(
     client,
     gitHubCells(connectorReadKey(hostKey, 'github')),
     readGitHub,
+    enabled,
+    again
+  )
+}
+
+/** gh on the host, which a bot's local GitHub connector polls its repos with. */
+export function usePhoneLocalGitHub(
+  client: RpcClient | null,
+  hostKey: string,
+  enabled: boolean,
+  again: number
+) {
+  return useConnectorAccount(
+    client,
+    localGitHubCells(connectorReadKey(hostKey, 'gh')),
+    readLocalGitHub,
     enabled,
     again
   )

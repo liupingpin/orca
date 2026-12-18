@@ -41,6 +41,7 @@ export const MOBILE_BOT_RPC_METHODS = [
   'bots.connect.wait',
   'bots.create',
   'bots.delete',
+  'bots.gh.status',
   'bots.github.setDefaultBot',
   'bots.github.state',
   'bots.github.unlink',

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { Plus } from 'lucide-react-native'
+import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import { LIST_LEADING_INSET, ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -26,6 +27,7 @@ export function MobileBotAddConnector(props: {
   banner: ReactNode
   onBack: () => void
   onAddByUrl: () => void
+  onGitHub: () => void
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -42,6 +44,18 @@ export function MobileBotAddConnector(props: {
           leading={<MobileConnectorLogo source="lark" size={ICON} />}
           title={t('bots.lark.service.feishu', 'Feishu')}
           subtitle={t('feishu.manageDesktop', 'Manage in Orca on your computer')}
+        />
+        <ListRow
+          leading={<MobileConnectorLogo source="github" size={ICON} />}
+          title={BOT_CONNECTOR_NAMES.github}
+          subtitle={t(
+            'bots.apps.line.githubLocal',
+            'Automations on mentions, reviews and failing checks, through gh'
+          )}
+          subtitleLines={2}
+          disabled={props.disabled}
+          navigates
+          onPress={props.onGitHub}
         />
         <ListRow
           leading={<Plus size={18} color={colors.textMuted} />}

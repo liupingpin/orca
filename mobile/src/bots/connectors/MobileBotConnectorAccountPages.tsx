@@ -9,12 +9,11 @@ import type { MobileComposio } from '../../session/native-chat/transcript/bot-ca
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { PhoneBot } from '../host-bots-operations'
 import type { BotAccessRequests } from '../use-bot-access-requests'
-import { githubOrgsOf } from './connector-entry-rows'
 import type { AccountConnectorPage, ConnectorPage } from './connector-pages'
 import { MobileBotComposioConnect, MobileBotComposioFixKey } from './MobileBotComposio'
 import { MobileBotComposioApp } from './MobileBotComposioApp'
-import { MobileBotGitHubPage } from './MobileBotGitHubPage'
-import { MobileBotGitHubSetup } from './MobileBotGitHubSetup'
+import { MobileBotLocalGitHubPage } from './MobileBotLocalGitHubPage'
+import { MobileBotLocalGitHubSetup } from './MobileBotLocalGitHubSetup'
 import { MobileBotGoogleConnect } from './MobileBotGoogleConnect'
 import { MobileBotGooglePage } from './MobileBotGooglePage'
 import { MobileBotGoogleSignIn } from './MobileBotGoogleSignIn'
@@ -22,7 +21,7 @@ import { MobileBotLinearPage } from './MobileBotLinearPage'
 import { MobileBotLinearSetup } from './MobileBotLinearSetup'
 import type { useConnectorPeople } from './MobileConnectorAccountParts'
 import type { PhoneGoogle } from './phone-google-accounts'
-import type { PhoneGitHubView, PhoneLinearView } from './use-phone-connector-account'
+import type { PhoneLinearView, PhoneLocalGitHubView } from './use-phone-connector-account'
 
 export type AccountPagesContext = {
   client: RpcClient | null
@@ -39,7 +38,7 @@ export type AccountPagesContext = {
   removeMember: (member: BotMember) => void
   onAskInChat?: ((draft: string) => void) | null
   linear: { view: PhoneLinearView; refresh: () => Promise<void> }
-  github: { view: PhoneGitHubView; refresh: () => Promise<void> }
+  gh: PhoneLocalGitHubView
   google: PhoneGoogle
   composio: MobileComposio
 }
@@ -56,8 +55,6 @@ export function MobileBotConnectorAccountPage(
   // A setup opens only from the page still showing: Reconnect's unlink may answer after Back.
   const openFromHere = (next: ConnectorPage) =>
     setPage((current) => (current === page ? next : current))
-  const github = props.github.view.status === 'ready' ? props.github.view.value : null
-  const shown = githubOrgsOf(bot, github)
   const workspace =
     page.kind === 'linear'
       ? botLinearWorkspaces(bot).find((entry) => entry.workspaceId === page.workspaceId)
@@ -71,11 +68,7 @@ export function MobileBotConnectorAccountPage(
   // A page whose connector went (removed here or elsewhere) goes back to the list.
   const gone =
     (page.kind === 'linear' && !workspace) ||
-    // An org that left (removed, unlinked or unreadable) never turns into GitHub as a whole.
-    (page.kind === 'github' &&
-      page.installationId !== null &&
-      props.github.view.status !== 'loading' &&
-      !shown.some((entry) => entry.installationId === page.installationId)) ||
+    (page.kind === 'github' && !bot.github?.repos) ||
     (page.kind === 'composio' && props.composio.connections !== null && !connection)
   useEffect(() => {
     if (gone) {
@@ -132,29 +125,22 @@ export function MobileBotConnectorAccountPage(
       )
     case 'github':
       return (
-        <MobileBotGitHubPage
+        <MobileBotLocalGitHubPage
           {...scope}
-          {...people}
-          installation={shown.find((entry) => entry.installationId === page.installationId) ?? null}
-          github={props.github}
+          gh={props.gh}
+          save={props.save}
           onBack={list}
-          onSetUp={(signIn) =>
-            openFromHere({ kind: 'github-setup', from: page, ...(signIn ? { signIn: true } : {}) })
-          }
+          onEdit={() => openFromHere({ kind: 'github-setup', from: page })}
         />
       )
     case 'github-setup':
       return (
-        <MobileBotGitHubSetup
+        <MobileBotLocalGitHubSetup
           {...scope}
-          signIn={page.signIn === true}
-          github={props.github}
+          gh={props.gh}
           save={props.save}
-          page={page}
           onClose={() => setPage(page.from)}
-          onDone={() =>
-            setPage({ kind: 'github', installationId: shown[0]?.installationId ?? null })
-          }
+          onSaved={() => setPage({ kind: 'github' })}
         />
       )
     case 'google':

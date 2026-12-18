@@ -4828,10 +4828,6 @@
         "nothingToUndo": "沒有可復原的內容：這幾行的內容後來又變更了。",
         "empty": "還沒有更改。"
       },
-      "githubStatus": {
-        "notInstalled": "未安裝 Orca",
-        "unlinked": "未連結"
-      },
       "linearStatus": {
         "unlinked": "未連結",
         "notInstalled": "未安裝 Orca"
@@ -8623,30 +8619,9 @@
         "miro": "白板、便利貼和框架",
         "reddit": "貼文、留言和子版"
       },
-      "added": "已新增",
-      "filter": "篩選",
-      "filterActive": "篩選，{{filter}}",
-      "all": "所有應用程式",
-      "webhooks": {
-        "line": "來自任何工具或指令碼的事件"
-      },
-      "category": {
-        "coding": "程式開發",
-        "chat": "聊天",
-        "docs": "文件與專案",
-        "mail": "郵件與會議",
-        "monitoring": "監控",
-        "sales": "銷售與支援",
-        "design": "設計"
-      },
-      "search": "搜尋應用程式",
-      "onBot": "{{bot}} 的應用程式",
-      "noMatch": "沒有與「{{query}}」符合的應用程式。",
-      "connectors": "連接器",
       "composio": {
         "connectTitle": "連線 Composio",
         "once": "只需連線一次，即可用於你的所有機器人",
-        "browseAll": "瀏覽 Composio 應用程式",
         "keyOnHost": "儲存在 {{host}}；機器人永遠看不到。"
       },
       "close": "關閉",
@@ -8654,7 +8629,6 @@
       "signingIn": "正在登入",
       "openPageAgain": "再次開啟頁面",
       "closeKeepsSigningIn": "關閉此頁面後，登入仍會在瀏覽器中繼續。",
-      "appsCaption": "應用程式",
       "addByUrl": "透過 URL 新增"
     },
     "connectors": {
@@ -8663,9 +8637,7 @@
       "addWorkspace": "新增工作區",
       "addAnotherWorkspace": "新增其他工作區",
       "backShort": "返回",
-      "addGitHubAccess": "新增存放庫或組織",
-      "addBack": "重新新增",
-      "addBackNamed": "重新新增 {{name}}"
+      "addGitHubAccess": "新增存放庫或組織"
     },
     "connector": {
       "titleSeparator": " · ",
@@ -8675,9 +8647,6 @@
     "composio": {
       "viaComposio": "透過 Composio",
       "viaComposioLine": "透過 Composio",
-      "group": "透過 Composio 使用更多應用程式",
-      "showMore": "顯示更多",
-      "loading": "正在讀取 Composio 應用程式…",
       "key": {
         "label": "Composio API 金鑰",
         "placeholder": "貼上你的金鑰",
@@ -8701,13 +8670,11 @@
       "disconnectNamed": "中斷與 {{app}} 的連線",
       "added": "{{bot}} 現在可以使用 {{app}} 了",
       "signedOut": "已登出 · {{via}}",
-      "unreadShort": "無法載入 Composio 應用程式。",
       "reading": "正在讀取 Composio…",
       "keyRejected": "金鑰未被接受",
       "fixKey": "修正金鑰",
       "signInsUnreadShort": "無法讀取登入資訊",
-      "checkAgain": "重新檢查",
-      "toolName": "Composio 應用程式"
+      "checkAgain": "重新檢查"
     },
     "setup": {
       "for": "用於 {{name}}",
@@ -9025,50 +8992,10 @@
         "alreadyLinked": "此 Orca 帳戶已連結到另一個 GitHub 使用者。請先在 GitHub 頁面的 ⋯ 中取消連結。",
         "unavailable": "GitHub 未回應。請重試。"
       },
-      "setup": {
-        "isOn": "{{name}} 已在 GitHub 上啟用",
-        "repositories": "存放庫",
-        "checking": "正在檢查 GitHub…",
-        "retry": "重試",
-        "installing": "正在等待安裝完成或組織擁有者核准…",
-        "install": "安裝 Orca 應用程式",
-        "finish": "完成",
-        "connectTitle": "連線 GitHub",
-        "close": "關閉",
-        "tryIt": "在任意議題或 PR 中試用",
-        "preview": {
-          "ask": "審查這個 PR"
-        },
-        "pushesOnHost": "{{name}} 會在 {{host}} 上使用該電腦的 git 憑證推送程式碼。"
-      },
-      "connection": {
-        "removeNote": "大家將無法再在 GitHub 上向它提問，它的 GitHub 人員名單也會被清除。Orca 應用程式不會被解除安裝。",
-        "removeConfirm": "移除",
-        "finishSetup": "完成設定",
-        "refresh": "重新整理",
-        "addAnotherAccount": "新增另一個帳戶"
-      },
-      "allRepositories": "{{account}} 的所有存放庫",
-      "account": {
-        "unlink": "取消連結 GitHub 帳戶",
-        "reconnect": "重新連線"
-      },
-      "howToAskPlain": "在議題或 PR 中提及 {{mention}} {{handle}} …。",
-      "addMore": "新增存放庫或組織",
-      "checkingInstalls": "正在檢查 GitHub 上的變更…",
-      "connect": {
-        "readsOnly": "Orca 只會讀取你的 GitHub 使用者名稱和 ID。",
-        "requested": "已請求組織擁有者核准 Orca 應用程式。",
-        "notInstalled": "Orca 應用程式尚未安裝在你的任何存放庫上。",
-        "handoffPick": "登入並選擇存放庫。",
-        "signIn": "登入 GitHub",
-        "pickSubtitle": "選擇它可以使用的存放庫",
-        "ipAllowList": "你的組織的 IP 允許清單封鎖了 Orca。請在 GitHub 組織設定的「IP allow list」下，開啟「Enable IP allow list configuration for installed GitHub Apps」。"
-      },
-      "allRepositoriesShort": "所有存放庫",
       "ghSignedOut": {
         "line": "{{host}} 上的 gh 未登入。請在該主機上執行 gh auth login。",
-        "copy": "複製 {{text}}"
+        "copy": "複製 {{text}}",
+        "status": "{{host}} 上的 gh 未登入"
       }
     },
     "connect": {
@@ -9227,7 +9154,15 @@
       "backLabel": "機器人",
       "reconnecting": "正在重新連線至 {{owner}} 的電腦…"
     },
-    "newAgentChatUnavailable": "無法使用"
+    "newAgentChatUnavailable": "無法使用",
+    "lark": {
+      "service": {
+        "feishu": "Feishu"
+      },
+      "connection": {
+        "removeConfirm": "移除"
+      }
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} 已離線。你的文字會保留在這裡，直到可以儲存為止。",

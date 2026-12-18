@@ -17,8 +17,6 @@ export function MobileBotConnectorsAddPage(props: {
   /** The bot's app tools, as Connectors read them. */
   tools: ReturnType<typeof useBotToolsPage>
   composio: ReturnType<typeof useMobileComposio>
-  /** GitHub's install page, where the owner picks another org. */
-  githubInstallUrl: string | null
   hasWebhooks: boolean
   onAskInChat?: ((draft: string) => void) | null
 }) {
@@ -29,6 +27,12 @@ export function MobileBotConnectorsAddPage(props: {
       banner={props.banner}
       onBack={() => props.setPage({ kind: 'list' })}
       onAddByUrl={() => props.setPage({ kind: 'add-tool', from: props.page })}
+      // A bot already on GitHub opens its page, whose Change repositories adds more.
+      onGitHub={() =>
+        props.setPage(
+          props.bot.github?.repos ? { kind: 'github' } : { kind: 'github-setup', from: props.page }
+        )
+      }
     />
   )
 }

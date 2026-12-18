@@ -247,8 +247,7 @@ export function usePhoneConnectTrips(
     }
     // A page that opened on the sign-in would start it again, so Cancel returns where it came from.
     callbacks.current.reopen(
-      back.kind === 'google-sign-in' ||
-        ((back.kind === 'linear-setup' || back.kind === 'github-setup') && back.signIn)
+      back.kind === 'google-sign-in' || (back.kind === 'linear-setup' && back.signIn)
         ? back.from
         : back
     )

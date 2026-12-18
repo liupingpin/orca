@@ -1,5 +1,5 @@
 // Settings › Connectors: the desktop's BotConnectorsSection as a page inside the bot's settings, from the same
-// list in its order: each Slack workspace, Linear workspace and GitHub org, Google, Webhooks, each app signed in
+// list in its order: each Slack workspace and Linear workspace, GitHub, Google, Webhooks, each app signed in
 // through Composio, then the apps the bot has as tools.
 import { useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react-native'
@@ -26,7 +26,7 @@ import { connectorPageDepth, connectorPageLevel, type ConnectorPage } from './co
 import type { SettingsFeature } from '../MobileBotSettingsRoot'
 import { MobileBotConnectorAccountPage } from './MobileBotConnectorAccountPages'
 import { usePhoneGoogleStatus } from './phone-google-accounts'
-import { usePhoneGitHubAccount, usePhoneLinearAccount } from './use-phone-connector-account'
+import { usePhoneLinearAccount, usePhoneLocalGitHub } from './use-phone-connector-account'
 import { connectorNames, connectorRows } from './connector-entry-rows'
 import { MobileBotSlackPage } from './MobileBotSlackPage'
 import { MobileBotSlackSetup } from './MobileBotSlackSetup'
@@ -128,13 +128,10 @@ function ConnectorsPage(
     botLinearWorkspaces(bot).length > 0 || linearPages,
     reads
   )
-  const github = usePhoneGitHubAccount(
+  const gh = usePhoneLocalGitHub(
     props.client,
     hostKey,
-    bot.github !== null ||
-      page.kind === 'github' ||
-      page.kind === 'github-setup' ||
-      page.kind === 'add',
+    Boolean(bot.github?.repos) || page.kind === 'github' || page.kind === 'github-setup',
     reads
   )
   const google = usePhoneGoogleStatus(
@@ -147,8 +144,6 @@ function ConnectorsPage(
   // Only the apps' URL servers are checked, as the desktop's Connectors does.
   const tools = useBotToolsPage(props.client, bot.id, 'apps', reads, hostKey)
   const hostBots = useHostBotsEntry(hostKey)?.bots ?? []
-  const githubState = github.view.status === 'ready' ? github.view.value : null
-  const githubInstallUrl = githubState?.installUrl ?? null
 
   // Each connector page slides in over the one it opened from.
   const levelNode = (): ReactNode => {
@@ -226,7 +221,7 @@ function ConnectorsPage(
           removeMember={(member) => void props.save(memberRemoval(member))}
           onAskInChat={props.onAskInChat}
           linear={linear}
-          github={github}
+          gh={gh.view}
           google={google}
           composio={composio}
         />
@@ -243,7 +238,6 @@ function ConnectorsPage(
           setPage={setPage}
           tools={tools}
           composio={composio}
-          githubInstallUrl={githubInstallUrl}
           hasWebhooks={props.webhooksRow !== null}
           onAskInChat={props.onAskInChat}
         />
@@ -254,7 +248,7 @@ function ConnectorsPage(
       bot,
       slack: slack.view,
       linear: linear.view,
-      githubState,
+      gh: gh.view.status === 'ready' ? gh.view.value : null,
       googleEmails: (google.status?.accounts ?? []).map((account) => account.email),
       composio,
       tools: tools.tools ? { own: tools.tools.own, problems: tools.problems } : null,
@@ -263,7 +257,6 @@ function ConnectorsPage(
       hostName: props.hostName,
       online: props.online,
       setPage,
-      save: props.online ? props.save : null,
       t,
       colors
     })

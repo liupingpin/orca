@@ -1,6 +1,5 @@
 // Connectors' rows: the shared list's entries (the desktop's BotConnectorsSection rows), each with the
 // status the owner acts on, as the phone's reads give it.
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import { Fragment, type ReactNode } from 'react'
 import { Blocks } from 'lucide-react-native'
 import {
@@ -11,8 +10,7 @@ import {
 import { botConnectorTitleLine } from '../../../../src/shared/bots/bot-connector-titles'
 import type { BotToolProblem } from '../../../../src/shared/bot-tools'
 import type { PhoneOwnTool } from '../tools/bot-tool-operations'
-import type { ConnectorGitHubState } from '../../../../src/shared/connector-bot-github-contract'
-import type { BotUpdateParams } from '../../../../src/shared/rpc-contract/bots-params'
+import type { PhoneLocalGitHub } from './bot-connector-account-operations'
 import { ListRow } from '../../components/list/ListGroup'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { MobilePalette } from '../../theme/mobile-theme'
@@ -39,21 +37,12 @@ export function connectorNames(bot: PhoneBot, _hasHooks: boolean, t: Translate):
   return bot.larkApps?.length ? [t('bots.lark.service.feishu', 'Feishu')] : []
 }
 
-/** The orgs the bot answers in: installed where the host is linked, less the ones removed from it. */
-export function githubOrgsOf(
-  bot: PhoneBot,
-  state: ConnectorGitHubState | null
-): ConnectorGitHubState['installations'] {
-  return (state?.account ? state.installations : []).filter(
-    (entry) => !(bot.github?.removedInstallationIds ?? []).includes(entry.installationId)
-  )
-}
-
 export type ConnectorRowsInput = {
   bot: PhoneBot
   slack: PhoneSlackView
   linear: PhoneLinearView
-  githubState: ConnectorGitHubState | null
+  /** gh on the host, once read. */
+  gh: PhoneLocalGitHub | null
   /** The emails of the host's Google accounts read so far. */
   googleEmails: readonly string[]
   composio: MobileComposio
@@ -64,8 +53,6 @@ export type ConnectorRowsInput = {
   hostName: string
   online: boolean
   setPage: (page: ConnectorPage) => void
-  /** Settings' save, which Add back uses; null while it can't save. */
-  save: ((updates: BotUpdateParams['updates']) => unknown) | null
   t: Translate
   colors: MobilePalette
 }
@@ -73,15 +60,7 @@ export type ConnectorRowsInput = {
 /** The reads the shared list is made from. */
 export type PhoneConnectorSources = Pick<
   ConnectorRowsInput,
-  | 'bot'
-  | 'slack'
-  | 'linear'
-  | 'githubState'
-  | 'googleEmails'
-  | 'composio'
-  | 'tools'
-  | 'hostName'
-  | 't'
+  'bot' | 'slack' | 'linear' | 'googleEmails' | 'composio' | 'tools' | 'hostName' | 't'
 >
 
 /** The shared list from the phone's reads; Connectors draws it, Needs you lists what needs the owner. */
@@ -110,23 +89,19 @@ function linearStatus(
         : t('settings.bots.linearStatus.notInstalled', 'Orca not installed')
 }
 
-function githubStatus(
-  state: ConnectorGitHubState | null,
-  orgs: ConnectorGitHubState['installations'],
-  t: Translate
-): string | undefined {
-  return !state || orgs.length > 0
+/** As the desktop's BotLocalGitHubCard: only a gh it can't poll with shows. */
+function githubStatus(gh: PhoneLocalGitHub | null, host: string, t: Translate): string | undefined {
+  return !gh?.gh || gh.gh === 'signed-in'
     ? undefined
-    : state.account
-      ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
-      : t('settings.bots.githubStatus.unlinked', 'Not linked')
+    : gh.gh === 'missing'
+      ? t('bots.github.local.missingStatus', 'No gh on {{host}}', { host })
+      : t('bots.github.ghSignedOut.status', 'gh signed out on {{host}}', { host })
 }
 
 /** Every row of the Connectors list, in the shared list's order. */
 export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
-  const { bot, setPage, t, colors } = input
+  const { setPage, t, colors } = input
   const linear = input.linear.status === 'ready' ? input.linear.value : null
-  const githubOrgs = githubOrgsOf(bot, input.githubState)
   const separator = t('bots.connector.titleSeparator', ' · ')
   const mark = (source: 'slack' | 'linear' | 'github') => (
     <MobileConnectorLogo source={source} size={ICON} />
@@ -196,31 +171,24 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
         )
         break
       }
-      case 'github': {
-        const org = entry.installation
+      case 'github':
         rows.push(
           <ListRow
             key={entry.key}
             leading={mark('github')}
             title={title}
-            subtitle={
-              org
-                ? (org.repositories?.map((repository) => repository.fullName).join(', ') ??
-                  t('bots.github.allRepositoriesShort', 'All repositories'))
-                : undefined
-            }
+            subtitle={t(
+              'bots.github.local.how',
+              'Checked about once a minute with gh on {{host}}, while Orca runs.',
+              { host: input.hostName }
+            )}
             subtitleLines={1}
-            value={githubStatus(input.githubState, githubOrgs, t)}
+            value={githubStatus(input.gh, input.hostName, t)}
             navigates
-            onPress={() => setPage({ kind: 'github', installationId: org?.installationId ?? null })}
+            onPress={() => setPage({ kind: 'github' })}
           />
         )
-        // Orgs taken off the bot that still have Orca installed (RemovedGitHubOrgs), after its last org.
-        if (!org || org.installationId === githubOrgs.at(-1)?.installationId) {
-          rows.push(...removedGitHubRows(input))
-        }
         break
-      }
       case 'google':
         rows.push(
           <ListRow
@@ -320,37 +288,4 @@ function composioProblemLine(problem: 'key' | 'unread', t: Translate): string {
   return problem === 'key'
     ? t('bots.composio.keyRejected', 'Key not accepted')
     : t('bots.composio.signInsUnreadShort', 'Couldn’t read sign-ins')
-}
-
-/** Orgs taken off the bot that still have Orca installed, each with Add back. */
-function removedGitHubRows(input: ConnectorRowsInput): ReactNode[] {
-  const { bot, githubState, t } = input
-  const removed = bot.github?.removedInstallationIds ?? []
-  const save = input.save
-  return (githubState?.account ? githubState.installations : [])
-    .filter((entry) => removed.includes(entry.installationId))
-    .map((org) => (
-      <ListRow
-        key={`github-removed:${org.installationId}`}
-        leading={<MobileConnectorLogo source="github" size={ICON} />}
-        title={`${BOT_CONNECTOR_NAMES.github}${t('bots.connector.titleSeparator', ' · ')}${org.accountLogin}`}
-        accessory={
-          <MobileBotTextButton
-            label={t('bots.connectors.addBack', 'Add back')}
-            accessibilityLabel={t('bots.connectors.addBackNamed', 'Add {{name}} back', {
-              name: org.accountLogin
-            })}
-            disabled={!save}
-            // Puts the bot back in the org with no GitHub trip.
-            onPress={() =>
-              save?.({
-                github: {
-                  removedInstallationIds: removed.filter((id) => id !== org.installationId)
-                }
-              })
-            }
-          />
-        }
-      />
-    ))
 }

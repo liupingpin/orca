@@ -19,7 +19,7 @@ import { usePhoneGoogleStatus } from './phone-google-accounts'
 import { useReadsAtMostEveryMinute } from './phone-connector-reads'
 import { useSharedBotTools } from '../tools/use-bot-tools-page'
 import { usePhoneBotSlack } from './use-phone-bot-slack'
-import { usePhoneGitHubAccount, usePhoneLinearAccount } from './use-phone-connector-account'
+import { usePhoneLinearAccount } from './use-phone-connector-account'
 
 export type PhoneConnectorNeed = {
   key: string
@@ -40,7 +40,7 @@ function needPage(entry: PhoneConnectorEntry): ConnectorPage | null {
     case 'linear':
       return { kind: 'linear', workspaceId: entry.linear.workspaceId }
     case 'github':
-      return { kind: 'github', installationId: entry.installation?.installationId ?? null }
+      return { kind: 'github' }
     case 'google':
       return { kind: 'google' }
     case 'composio':
@@ -116,7 +116,6 @@ export function usePhoneConnectorNeeds({
     shown && botLinearWorkspaces(bot).length > 0,
     again
   )
-  const github = usePhoneGitHubAccount(client, hostKey, shown && bot.github !== null, again)
   const google = usePhoneGoogleStatus(client, hostKey, shown && bot.google === true, again)
   const composio = useMobileComposio(client, hostKey, bot.id)
   const tools = useSharedBotTools(client, hostKey, bot.id, shown, again)
@@ -127,7 +126,6 @@ export function usePhoneConnectorNeeds({
           bot,
           slack: slack.view,
           linear: linear.view,
-          githubState: github.view.status === 'ready' ? github.view.value : null,
           googleEmails: (google.status?.accounts ?? []).map((account) => account.email),
           composio,
           tools,
@@ -137,6 +135,6 @@ export function usePhoneConnectorNeeds({
         google.status !== null,
         t
       ),
-    [bot, slack.view, linear.view, github.view, google.status, composio, tools, hostName, t]
+    [bot, slack.view, linear.view, google.status, composio, tools, hostName, t]
   )
 }

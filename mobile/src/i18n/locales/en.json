@@ -217,10 +217,6 @@
         "nothingToUndo": "Nothing left to undo: those lines changed since.",
         "empty": "No changes yet."
       },
-      "githubStatus": {
-        "notInstalled": "Orca not installed",
-        "unlinked": "Not linked"
-      },
       "linearStatus": {
         "unlinked": "Not linked",
         "notInstalled": "Orca not installed"
@@ -8053,28 +8049,12 @@
         "todoist": "Add, sort and complete tasks",
         "zapier": "Run actions in the apps you set up in Zapier",
         "granola": "Search meeting notes and transcripts",
-        "intercom": "Search conversations, contacts and articles"
+        "intercom": "Search conversations, contacts and articles",
+        "githubLocal": "Automations on mentions, reviews and failing checks, through gh"
       },
-      "webhooks": {
-        "line": "Events from any tool or script"
-      },
-      "category": {
-        "coding": "Coding",
-        "chat": "Chat",
-        "docs": "Docs and projects",
-        "mail": "Mail and meetings",
-        "monitoring": "Monitoring",
-        "sales": "Sales and support",
-        "design": "Design"
-      },
-      "search": "Search apps",
-      "onBot": "On {{bot}}",
-      "noMatch": "No app matches “{{query}}”.",
-      "connectors": "Connectors",
       "composio": {
         "connectTitle": "Connect Composio",
         "once": "Once, for all your bots",
-        "browseAll": "Browse Composio apps",
         "keyOnHost": "Stored on {{host}}; bots never see it."
       },
       "close": "Close",
@@ -8082,7 +8062,6 @@
       "signingIn": "Signing in",
       "openPageAgain": "Open page again",
       "closeKeepsSigningIn": "Sign-in continues in your browser if you close this.",
-      "appsCaption": "Apps",
       "addByUrl": "Add by URL",
       "composioLine": {
         "outlook": "Mail, calendar and contacts",
@@ -8109,11 +8088,7 @@
         "box": "Files and folders",
         "miro": "Boards, sticky notes and frames",
         "reddit": "Posts, comments and subreddits"
-      },
-      "added": "Added",
-      "filter": "Filter",
-      "filterActive": "Filter, {{filter}}",
-      "all": "All apps"
+      }
     },
     "connectors": {
       "back": "Back to Connectors",
@@ -8121,9 +8096,7 @@
       "addWorkspace": "Add workspace",
       "addAnotherWorkspace": "Add another workspace",
       "backShort": "Back",
-      "addGitHubAccess": "Add repositories or organizations",
-      "addBack": "Add back",
-      "addBackNamed": "Add {{name}} back"
+      "addGitHubAccess": "Add repositories or organizations"
     },
     "connector": {
       "titleSeparator": " · ",
@@ -8133,9 +8106,6 @@
     "composio": {
       "viaComposio": "via Composio",
       "viaComposioLine": "Via Composio",
-      "group": "More apps with Composio",
-      "showMore": "Show more",
-      "loading": "Reading Composio’s apps…",
       "key": {
         "label": "Composio API key",
         "placeholder": "Paste your key",
@@ -8159,13 +8129,11 @@
       "disconnectNamed": "Disconnect {{app}}",
       "added": "{{bot}} can now use {{app}}",
       "signedOut": "Signed out · {{via}}",
-      "unreadShort": "Couldn’t load Composio’s apps.",
       "reading": "Reading Composio…",
       "keyRejected": "Key not accepted",
       "fixKey": "Fix key",
       "signInsUnreadShort": "Couldn’t read sign-ins",
-      "checkAgain": "Check again",
-      "toolName": "Composio apps"
+      "checkAgain": "Check again"
     },
     "setup": {
       "for": "for {{name}}",
@@ -8483,50 +8451,27 @@
         "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
         "unavailable": "GitHub did not answer. Try again."
       },
-      "setup": {
-        "isOn": "{{name}} is on GitHub",
-        "repositories": "Repositories",
-        "checking": "Checking GitHub…",
-        "retry": "Try again",
-        "installing": "Waiting for the install, or for an owner of the organization to approve…",
-        "install": "Install the Orca app",
-        "finish": "Done",
-        "connectTitle": "Connect GitHub",
-        "close": "Close",
-        "tryIt": "Try it on any issue or PR",
-        "preview": {
-          "ask": "review this PR"
-        },
-        "pushesOnHost": "{{name}} pushes code from {{host}} with its git login."
-      },
-      "connection": {
-        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
-        "removeConfirm": "Remove",
-        "finishSetup": "Finish setup",
-        "refresh": "Refresh",
-        "addAnotherAccount": "Add another account"
-      },
-      "allRepositories": "All repositories of {{account}}",
-      "account": {
-        "unlink": "Unlink GitHub account",
-        "reconnect": "Reconnect"
-      },
-      "howToAskPlain": "Mention {{mention}} {{handle}} … on an issue or pull request.",
-      "addMore": "Add repositories or an organization",
-      "checkingInstalls": "Checking GitHub for changes…",
-      "connect": {
-        "readsOnly": "Orca only reads your GitHub username and id.",
-        "requested": "An owner of the organization has been asked to approve the Orca app.",
-        "notInstalled": "The Orca app is not on any of your repositories yet.",
-        "handoffPick": "Sign in and choose the repositories.",
-        "signIn": "Sign in to GitHub",
-        "pickSubtitle": "Choose the repositories it can work in",
-        "ipAllowList": "Your organization's IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
-      },
-      "allRepositoriesShort": "All repositories",
       "ghSignedOut": {
         "line": "gh is signed out on {{host}}. Run gh auth login there.",
-        "copy": "Copy {{text}}"
+        "copy": "Copy {{text}}",
+        "status": "gh signed out on {{host}}"
+      },
+      "local": {
+        "missingStatus": "No gh on {{host}}",
+        "how": "Checked about once a minute with gh on {{host}}, while Orca runs.",
+        "removeTitle": "Remove GitHub from {{bot}}?",
+        "removeNote": "Its GitHub automations stop starting. gh stays signed in on {{host}}.",
+        "note": "{{bot}} checks these repos about once a minute while Orca runs, with gh as you. Its GitHub automations start on what's new there.",
+        "reposLabel": "Repositories",
+        "editRepos": "Change repositories…",
+        "remove": "Remove GitHub…",
+        "title": "GitHub for {{bot}}",
+        "invalid": "Not a repository: {{names}}",
+        "reposHint": "One owner/repo per line, up to {{max}}.",
+        "checking": "Checking gh on {{host}}…",
+        "signedInAs": "gh on {{host}} is signed in as {{login}}.",
+        "signedIn": "gh on {{host}} is signed in.",
+        "missing": "Install the GitHub CLI (gh) on {{host}} first."
       }
     },
     "connect": {
@@ -8754,7 +8699,15 @@
     "memoryHistory": {
       "tidyUp": "Tidy-up"
     },
-    "newAgentChatUnavailable": "Unavailable"
+    "newAgentChatUnavailable": "Unavailable",
+    "lark": {
+      "service": {
+        "feishu": "Feishu"
+      },
+      "connection": {
+        "removeConfirm": "Remove"
+      }
+    }
   },
   "mobileWebShell": {
     "terminalDirectionPad": {
@@ -9548,5 +9501,8 @@
     "endpointLabel": {
       "unknown": "Unknown endpoint"
     }
+  },
+  "feishu": {
+    "manageDesktop": "Manage in Orca on your computer"
   }
 }

@@ -221,7 +221,7 @@ export function whoCanAskConnectors({
     })
   }
 
-  if (bot.github) {
+  if (bot.github && !bot.github.repos) {
     const removed = bot.github.removedInstallationIds ?? []
     const orgs =
       github?.account && github.installations.length > 0
