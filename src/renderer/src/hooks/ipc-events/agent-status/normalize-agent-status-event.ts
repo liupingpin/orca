@@ -1,4 +1,8 @@
-import type { AgentStatusMetadata } from '../../../store/slices/agent-status/contracts/agent-status-contract'
+import type {
+  AgentStatusMetadata,
+  AgentStatusTiming
+} from '../../../store/slices/agent-status/contracts/agent-status-contract'
+import { pickHostTurnEnd } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   normalizeAgentStatusPayload,
   type ParsedAgentStatusPayload
@@ -50,5 +54,18 @@ export function normalizeAgentStatusMetadata(
     ...(data.launchConfig !== undefined ? { launchConfig: data.launchConfig } : {}),
     ...(data.paneOwner ? { paneOwner: data.paneOwner } : {}),
     ...(data.executionHost === 'shared' ? { executionHost: 'shared' as const } : {})
+  }
+}
+
+export function normalizeAgentStatusTiming(data: AgentStatusIpcPayload): AgentStatusTiming {
+  return {
+    updatedAt: data.receivedAt,
+    isReplay: data.isReplay,
+    ...(data.evidenceObservedAt !== undefined
+      ? { evidenceObservedAt: data.evidenceObservedAt }
+      : {}),
+    stateStartedAt: data.stateStartedAt,
+    ...(Number.isFinite(data.turnStartedAt) ? { turnStartedAt: data.turnStartedAt } : {}),
+    ...pickHostTurnEnd(data)
   }
 }

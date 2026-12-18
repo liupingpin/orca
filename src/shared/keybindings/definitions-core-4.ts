@@ -252,5 +252,14 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'editor', 'symbol', 'workspace', 'outline', 'jump', 'search'],
     // Why: editor-pane-only shortcut so Mod+T stays `tab.newTerminal` across the app.
     defaultBindings: platformBindings(['Mod+Shift+S'])
+  },
+  {
+    id: 'terminal.promptOutline',
+    title: 'Prompt outline for active pane',
+    group: 'Terminal Panes',
+    scope: 'terminal',
+    searchKeywords: ['shortcut', 'terminal', 'prompt', 'outline', 'history', 'jump'],
+    // Not LiWork's Mod+Shift+H: that is sidebar.projects.toggleCollapse on Windows/Linux.
+    defaultBindings: platformBindings(['Mod+Shift+P'])
   }
 ]

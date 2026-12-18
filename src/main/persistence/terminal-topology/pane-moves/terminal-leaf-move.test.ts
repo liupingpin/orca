@@ -85,6 +85,36 @@ describe('moving a pane to a new tab', () => {
     expect(ownersOf(session, 'pty-agent')).toEqual([TO])
   })
 
+  it('carries the moved pane cwd to the new tab and keeps the other pane cwd', async () => {
+    const store = openStore(newDataFile())
+    await seedSplitSource(store)
+    const seeded = store.getWorkspaceSession()
+    const sourceLayout = seeded.terminalLayoutsByTabId[SOURCE]
+    if (!sourceLayout) {
+      throw new Error('seedSplitSource did not write the source layout')
+    }
+    store.setWorkspaceSession({
+      ...seeded,
+      terminalLayoutsByTabId: {
+        ...seeded.terminalLayoutsByTabId,
+        [SOURCE]: {
+          ...sourceLayout,
+          cwdsByLeafId: { [LEFT]: '/repo/app/left', [MOVED]: '/repo/app/moved' }
+        }
+      }
+    })
+
+    await store.moveTerminalLeafToNewTab({ ...moveRequest, ptyId: 'pty-agent' })
+
+    const session = store.getWorkspaceSession()
+    expect(session.terminalLayoutsByTabId[SOURCE]?.cwdsByLeafId).toEqual({
+      [LEFT]: '/repo/app/left'
+    })
+    expect(session.terminalLayoutsByTabId[TARGET]?.cwdsByLeafId).toEqual({
+      [MOVED]: '/repo/app/moved'
+    })
+  })
+
   it('re-keys the SSH lease and moves within the partition that holds the tab', async () => {
     const dataFile = newDataFile()
     // Seed relay-era leases from disk.

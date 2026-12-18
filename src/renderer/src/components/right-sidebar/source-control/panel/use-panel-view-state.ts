@@ -8,6 +8,10 @@ import { normalizeSourceControlViewMode } from '../commit/commit-drafts'
 import type { SourceControlStoreActions } from '../listing/use-store-actions'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 import {
+  resolveReviewViewScope,
+  type ReviewViewScope
+} from '../../../../../../shared/source-control/review/review-view-settings'
+import {
   ALL_CHANGES_SCOPE,
   getChangeScopeSessionRevision,
   subscribeChangeScopeSession,
@@ -64,6 +68,7 @@ export function useSourceControlPanelViewState({
   )
   const sourceControlViewMode = persistedSourceControlViewMode
   const sourceControlGroupOrder = resolveSourceControlGroupOrder(settings?.sourceControlGroupOrder)
+  const reviewViewScope = resolveReviewViewScope(settings?.sourceControlReviewViewScope)
   const [collapsedTreeDirs, setCollapsedTreeDirs] = useState<Set<string>>(new Set())
   const [baseRefDialogOpen, setBaseRefDialogOpen] = useState(false)
   const [filterQuery, setFilterQuery] = useState('')
@@ -93,6 +98,16 @@ export function useSourceControlPanelViewState({
       )
     })
   }, [updateSettings])
+
+  const handleReviewViewScopeChange = useCallback(
+    (scope: ReviewViewScope) => {
+      if (!settings || scope === reviewViewScope) {
+        return
+      }
+      updateSettings({ sourceControlReviewViewScope: scope })
+    },
+    [settings, reviewViewScope, updateSettings]
+  )
 
   // Reset during render; key-based remounts on switches caused Windows IPC storms.
   const viewIdentity = JSON.stringify([activeWorktreeId, owner, scopeSessionRevision])
@@ -150,6 +165,7 @@ export function useSourceControlPanelViewState({
     fileListScrollElement,
     filterExpanded,
     filterQuery,
+    handleReviewViewScopeChange,
     handleToggleSourceControlViewMode,
     isMac,
     setBaseRefDialogOpen,
@@ -159,6 +175,7 @@ export function useSourceControlPanelViewState({
     setFileListScrollElement,
     setFilterExpanded,
     setFilterQuery,
+    reviewViewScope,
     sourceControlGroupOrder,
     sourceControlRef,
     sourceControlViewMode,

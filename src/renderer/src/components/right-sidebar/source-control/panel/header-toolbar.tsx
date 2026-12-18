@@ -1,11 +1,14 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
+import { Sparkles } from 'lucide-react'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 import type { GitBranchLineTotal } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlViewMode } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PrimaryAction } from '../review/source-control-primary-action-types'
 import type { WorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
+import type { ReviewViewScope } from '../../../../../../shared/source-control/review/review-view-settings'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   HostedReviewToolbarLink,
   CreatePrHeaderButton,
@@ -25,6 +28,8 @@ import {
   useSourceControlFilterToggleFocus,
   type SourceControlFileFilterProps
 } from './file-filter-controls'
+import { SourceControlReviewViewScopeToggle } from './review-view-scope-toggle'
+import { SourceControlHeaderIconButton } from './header-icon-button'
 
 type SourceControlHeaderToolbarProps = SourceControlFileFilterProps & {
   visibleCreatePrHeaderAction: PrimaryAction | null
@@ -38,6 +43,8 @@ type SourceControlHeaderToolbarProps = SourceControlFileFilterProps & {
   branchSummary: GitBranchCompareSummary | null
   compareBaseRef: string | null
   headControl?: React.ReactNode
+  /** Pull with its behind count; null when there is no upstream to pull from. */
+  pullControl?: React.ReactNode
   headDisplay?: WorktreeGitIdentityDisplay | null
   branchLineTotal?: GitBranchLineTotal | null
   operationRow?: React.ReactNode
@@ -45,6 +52,14 @@ type SourceControlHeaderToolbarProps = SourceControlFileFilterProps & {
   graphControl?: React.ReactNode
   /** The file-list header carries filter, Graph and overflow, so the panel header has no tool row. */
   toolsInFileListHeader: boolean
+  reviewViewScope: ReviewViewScope
+  onReviewViewScopeChange: (scope: ReviewViewScope) => void
+  reviewIgnoreActive: boolean
+  reviewIgnoredCount: number
+  /** False for a single commit's files, which `.reviewignore` never hides. */
+  showReviewViewScopeToggle?: boolean
+  /** Null hides the button (Source Control AI is off). */
+  onReviewWithAI: (() => void) | null
 }
 
 export function SourceControlHeaderToolbar({
@@ -64,11 +79,19 @@ export function SourceControlHeaderToolbar({
   compareBaseRef,
   headDisplay = null,
   headControl,
+  pullControl = null,
   branchLineTotal,
   operationRow,
   graphControl,
-  toolsInFileListHeader
+  toolsInFileListHeader,
+  reviewViewScope,
+  onReviewViewScopeChange,
+  reviewIgnoreActive,
+  reviewIgnoredCount,
+  showReviewViewScopeToggle = true,
+  onReviewWithAI
 }: SourceControlHeaderToolbarProps): React.JSX.Element | null {
+  const t = useTranslate()
   const embedded = useSourceControlScope() !== null
   const actionsSlot = useSourceControlHeaderActionsSlot()
   const { toggleRef, onCollapsed } = useSourceControlFilterToggleFocus()
@@ -87,6 +110,16 @@ export function SourceControlHeaderToolbar({
   ) : visibleCreatePrHeaderAction ? (
     <CreatePrHeaderButton action={visibleCreatePrHeaderAction} onClick={onCreatePrHeaderClick} />
   ) : null
+  // Pull sits on the HEAD row, which every layout keeps, ahead of the review action.
+  const headActions =
+    pullControl && reviewControl ? (
+      <span className="flex shrink-0 items-center gap-1">
+        {pullControl}
+        {reviewControl}
+      </span>
+    ) : (
+      (pullControl ?? reviewControl)
+    )
 
   const branchContext = (
     <SourceControlBranchContextRow
@@ -95,11 +128,33 @@ export function SourceControlHeaderToolbar({
       headDisplay={headDisplay}
       headControl={headControl}
       branchLineTotal={branchLineTotal}
-      reviewControl={reviewControl}
+      reviewControl={headActions}
       operationRow={operationRow}
       onRetry={onRefreshBranchCompare}
     />
   )
+
+  const reviewActions =
+    showReviewViewScopeToggle || onReviewWithAI ? (
+      <>
+        {showReviewViewScopeToggle ? (
+          <SourceControlReviewViewScopeToggle
+            scope={reviewViewScope}
+            disabled={panelActions.viewModeToggleDisabled}
+            reviewIgnoreActive={reviewIgnoreActive}
+            reviewIgnoredCount={reviewIgnoredCount}
+            onScopeChange={onReviewViewScopeChange}
+          />
+        ) : null}
+        {onReviewWithAI ? (
+          <SourceControlHeaderIconButton
+            icon={Sparkles}
+            label={t('sourceControl.aiReview.button', 'Review changes with AI')}
+            onClick={onReviewWithAI}
+          />
+        ) : null}
+      </>
+    ) : null
 
   if (embedded) {
     // The card header owns filter, Graph and overflow; the panel keeps the filter row and branch rows.
@@ -109,6 +164,7 @@ export function SourceControlHeaderToolbar({
           ? createPortal(
               <>
                 {graphControl}
+                {reviewActions}
                 <SourceControlFilterToggle {...filterProps} embedded ref={toggleRef} />
                 <SourceControlViewModeToggle panelActions={panelActions} />
                 <SourceControlHeaderOverflowMenu panelActions={panelActions} />
@@ -129,7 +185,14 @@ export function SourceControlHeaderToolbar({
   }
 
   if (toolsInFileListHeader) {
-    return <SourceControlHeaderBlock>{branchContext}</SourceControlHeaderBlock>
+    return (
+      <SourceControlHeaderBlock>
+        {reviewActions ? (
+          <div className="flex min-w-0 items-center justify-end gap-1">{reviewActions}</div>
+        ) : null}
+        {branchContext}
+      </SourceControlHeaderBlock>
+    )
   }
 
   // Folders without Git history have no file-list header, so their tools keep a header row.
@@ -145,6 +208,7 @@ export function SourceControlHeaderToolbar({
           <>
             <span className="min-w-0 flex-1" aria-hidden="true" />
             {graphControl}
+            {reviewActions}
             <SourceControlFilterToggle {...filterProps} embedded={false} ref={toggleRef} />
             <SourceControlViewModeToggle panelActions={panelActions} className="size-7" />
             <SourceControlHeaderOverflowMenu panelActions={panelActions} />

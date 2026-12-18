@@ -34,3 +34,15 @@ export function csvInspectionRows(
 export function csvSourceRow(viewRow: number, inspectionRows: readonly number[] | null): number {
   return viewRow === 0 ? 0 : inspectionRows ? (inspectionRows[viewRow - 1] ?? -1) : viewRow
 }
+
+/** Inverse of csvSourceRow; null when the filter hides the row. */
+export function csvViewRow(
+  sourceRow: number,
+  inspectionRows: readonly number[] | null
+): number | null {
+  if (sourceRow === 0 || !inspectionRows) {
+    return sourceRow
+  }
+  const index = inspectionRows.indexOf(sourceRow)
+  return index === -1 ? null : index + 1
+}

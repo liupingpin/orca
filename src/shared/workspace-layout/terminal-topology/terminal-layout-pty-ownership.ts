@@ -215,11 +215,13 @@ export function normalizeTerminalLayoutPtyOwnership(
     orderedLeafIds
   )
   const titlesByLeafId = coalesceLeafRecord(snapshot.titlesByLeafId, retainedLeafIdByRemovedLeafId)
+  const cwdsByLeafId = coalesceLeafRecord(snapshot.cwdsByLeafId, retainedLeafIdByRemovedLeafId)
   const {
     ptyIdsByLeafId: _oldPtyIdsByLeafId,
     buffersByLeafId: _oldBuffersByLeafId,
     scrollbackRefsByLeafId: _oldScrollbackRefsByLeafId,
     titlesByLeafId: _oldTitlesByLeafId,
+    cwdsByLeafId: _oldCwdsByLeafId,
     chatLeafId: _oldChatLeafId,
     ...snapshotWithoutLeafRecords
   } = snapshot
@@ -241,7 +243,8 @@ export function normalizeTerminalLayoutPtyOwnership(
       ...(ptyIdsByLeafId ? { ptyIdsByLeafId } : {}),
       ...(buffersByLeafId ? { buffersByLeafId } : {}),
       ...(scrollbackRefsByLeafId ? { scrollbackRefsByLeafId } : {}),
-      ...(titlesByLeafId ? { titlesByLeafId } : {})
+      ...(titlesByLeafId ? { titlesByLeafId } : {}),
+      ...(cwdsByLeafId ? { cwdsByLeafId } : {})
     },
     changed: true
   }

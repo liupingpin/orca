@@ -7,6 +7,7 @@ import type { PtyConnectionDeps } from '../pty-connection/pty-connection-deps'
 import type { UseTerminalPaneLifecycleDeps } from './terminal-pane-lifecycle-types'
 import type { TerminalPaneLifecycleRefs } from './use-terminal-pane-lifecycle-refs'
 import { clearRetainedInlineScrollback } from '../snapshots/terminal-scrollback-ref-hydration'
+import { probePaneCwd } from '../cwd-memory/pane-cwd-probe'
 
 export function createTerminalPanePtyDeps(args: {
   deps: UseTerminalPaneLifecycleDeps
@@ -86,6 +87,13 @@ export function createTerminalPanePtyDeps(args: {
     clearExitedPanePtyLayoutBindingForLeaf: deps.clearExitedPanePtyLayoutBindingForLeaf,
     onStartupBound: deps.onStartupBound,
     refreshMobileOverlays: deps.refreshMobileOverlays,
+    onPaneCwdMayHaveChanged: (paneId) => {
+      void probePaneCwd({
+        paneCwdMap: deps.paneCwdRef.current,
+        paneId,
+        transport: deps.paneTransportsRef.current.get(paneId)
+      })
+    },
     deferPtyInput: (paneId, data, forward) => {
       const suppression =
         refs.httpLinkClickFallbackDisposablesRef.current.get(paneId)?.ptyMouseSuppression

@@ -21,7 +21,14 @@ beforeEach(() => {
   search.mockReset()
   search.mockResolvedValue({ files: [], totalMatches: 0, truncated: false })
   Object.assign(window, {
-    api: { ...window.api, fs: { search, cancelSearch: vi.fn(async () => undefined) } }
+    api: {
+      ...window.api,
+      fs: {
+        search,
+        cancelSearch: vi.fn(async () => undefined),
+        onSearchProgress: () => () => undefined
+      }
+    }
   })
 })
 

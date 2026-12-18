@@ -1,6 +1,10 @@
 import { SourceControlBranchPicker } from '../branches/SourceControlBranchPicker'
 import { BulkActionBar } from '../commit/bulk-action-bar'
 import { SourceControlHeaderToolbar } from './header-toolbar'
+import {
+  resolveSourceControlHeaderPullState,
+  SourceControlHeaderPullButton
+} from './header-pull-button'
 import { SourceControlNotesShelf } from '../notes/notes-shelf'
 import { SourceControlPanelContent } from './panel-content'
 import { SourceControlPanelDialogs } from './panel-dialogs'
@@ -29,6 +33,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     branchSummary,
     bulkStagePaths,
     bulkUnstagePaths,
+    changeScope,
     clearSelection,
     compareBaseRef,
     deleteDiffComment,
@@ -45,13 +50,19 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     handleCreatePrHeaderClick,
     handleOpenComment,
     handleRelinkSuppressedGitHubPR,
+    handleReviewChangesWithAI,
+    handleReviewViewScopeChange,
     handleSourceControlKeyDown,
     handleToggleSourceControlViewMode,
     hostedReview,
     isExecutingBulk,
     openHostedReviewInChecks,
+    isFolder,
     isGitHistoryVisible,
     refreshBranchCompare,
+    reviewIgnoreActive,
+    reviewIgnoredCount,
+    reviewViewScope,
     resolveSplitTargetGroupId,
     selectedKeys,
     setBaseRefDialogOpen,
@@ -62,10 +73,13 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     setPendingDiffCommentsClear,
     setSourceControlRoot,
     settings,
+    sourceControlAiActionsVisible,
     sourceControlViewMode,
     suppressedGitHubPRState,
     visibleCreatePrHeaderAction
   } = model
+  // Why optional: a scope not yet known reads as the default all-changes view, not a single commit.
+  const browsingCommit = changeScope?.kind === 'commit'
   // One probe per panel: the header Graph button and the scope menu's Graph item share it.
   const graphSupport = useGitGraphSupport(currentWorktreeId, isGitHistoryVisible)
   // A folder card's header owns filter, Graph and overflow; the selected panel's file-list header does.
@@ -98,6 +112,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
     onOpenGitGraph: isGitHistoryVisible ? () => openGraph() : undefined,
     gitGraphDisabled: graphSupport.support !== true
   }
+  const pullState = resolveSourceControlHeaderPullState(model.dropdownItems, model.remoteStatus)
   const filter = {
     filterQuery,
     filterExpanded,
@@ -142,6 +157,15 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
               <SourceControlBranchPicker model={model} />
             ) : undefined
           }
+          pullControl={
+            pullState ? (
+              <SourceControlHeaderPullButton
+                state={pullState}
+                isPulling={model.inFlightRemoteOpKind === 'pull'}
+                onPull={() => model.handleActionInvoke('pull')}
+              />
+            ) : null
+          }
           {...filter}
           visibleCreatePrHeaderAction={visibleCreatePrHeaderAction}
           hostedReview={hostedReview}
@@ -172,6 +196,16 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
             ) : null
           }
           toolsInFileListHeader={isGitHistoryVisible}
+          reviewViewScope={reviewViewScope}
+          onReviewViewScopeChange={handleReviewViewScopeChange}
+          reviewIgnoreActive={reviewIgnoreActive}
+          reviewIgnoredCount={reviewIgnoredCount}
+          showReviewViewScopeToggle={!browsingCommit && !isFolder}
+          onReviewWithAI={
+            sourceControlAiActionsVisible && !browsingCommit && !isFolder
+              ? handleReviewChangesWithAI
+              : null
+          }
         />
 
         {activeWorktreeId && worktreePath && diffCommentCount > 0 && (

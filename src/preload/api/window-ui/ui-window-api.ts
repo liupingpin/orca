@@ -1,6 +1,7 @@
 import type { AgentSessionAttachmentClipboardTarget } from '../../../shared/agent-session/agent-session-attachments'
 import type { ClipboardImageThumbnail } from '../../../shared/clipboard/clipboard-image'
 import type { ReadClipboardTextOptions } from '../../../shared/clipboard/clipboard-text'
+import type { RichClipboardPayload } from '../../../shared/clipboard/clipboard-rich-text'
 import type {
   ClipboardPasteContent,
   ReadClipboardPasteContentOptions
@@ -18,6 +19,8 @@ export type UiWindowApi = {
     options?: ReadClipboardPasteContentOptions
   ) => Promise<ClipboardPasteContent>
   readSelectionClipboardText: (options?: ReadClipboardTextOptions) => Promise<string>
+  /** The clipboard's text/html flavor, '' when absent; rejects past options.maxBytes. */
+  readClipboardHtml: (options?: ReadClipboardTextOptions) => Promise<string>
   saveClipboardImageAsTempFile: (args?: {
     connectionId?: string | null
     runtimeEnvironmentId?: string | null
@@ -51,6 +54,7 @@ export type UiWindowApi = {
   readClipboardImageThumbnail: () => Promise<ClipboardImageThumbnail | null>
   writeClipboardText: (text: string) => Promise<void>
   writeTerminalClipboardText: (text: string) => Promise<void>
+  writeRichClipboardText: (payload: RichClipboardPayload) => Promise<void>
   /** For a secret: cleared after a minute if it's still there; clearsLater false where that isn't promised. */
   writeSecretClipboardText: (text: string) => Promise<{ clearsLater: boolean }>
   writeSelectionClipboardText: (text: string) => Promise<void>

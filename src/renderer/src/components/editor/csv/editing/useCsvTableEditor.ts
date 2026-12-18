@@ -50,6 +50,7 @@ export function useCsvTableEditor({
     setEditing(next)
   }
   const [focusVersion, setFocusVersion] = useState(0)
+  const [revealFocus, setRevealFocus] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [saving, setSaving] = useState(false)
   const mounted = useRef(true)
@@ -129,11 +130,12 @@ export function useCsvTableEditor({
     editingRef,
     onSessionChange: setCellEditing
   })
-  const select = (row: number, column: number, extend: boolean): boolean => {
+  const select = (row: number, column: number, extend: boolean, reveal = false): boolean => {
     if (!commit()) {
       return false
     }
     setSelected((previous) => moveCsvSelection(previous, row, column, extend))
+    setRevealFocus(reveal)
     setFocusVersion((previous) => previous + 1)
     return true
   }
@@ -196,6 +198,7 @@ export function useCsvTableEditor({
         selection,
         editing,
         focusVersion,
+        revealFocus,
         ownerId,
         select,
         edit,
@@ -250,8 +253,13 @@ export function useCsvTableEditor({
       csvSourceRow(bounds.firstRow + index, inspectionRows)
     )
   }
+  // Read-only tables have no selection model, so a search reveal stays pending for the source editor.
+  const reveal = onContentChange
+    ? (row: number, column: number): boolean => select(row, column, false, true)
+    : undefined
   return {
     interaction,
+    reveal,
     selection,
     error: error === null ? null : formatCsvPreviewError(error, t),
     saving,

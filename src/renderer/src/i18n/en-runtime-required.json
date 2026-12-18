@@ -3375,6 +3375,10 @@
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
     }
   },
+  "quickOpen": {
+    "textSearchMatchesFound_one": "{{count}} match found",
+    "textSearchMatchesFound_other": "{{count}} matches found"
+  },
   "resourceManager": {
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",

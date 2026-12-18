@@ -20,6 +20,12 @@ export type SearchResult = {
   truncated: boolean
 }
 
+/** Completed files streamed to the window before `fs:search` resolves; the reply stays authoritative. */
+export type SearchProgressEvent = {
+  streamId: string
+  files: SearchFileResult[]
+}
+
 export type SearchLane = 'sidebar' | 'navigation' | 'quick-open'
 
 export type SearchOptions = {

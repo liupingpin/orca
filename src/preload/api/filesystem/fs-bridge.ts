@@ -19,7 +19,10 @@ import type {
   StagedRuntimeUploadSource as StagedExternalImportSource
 } from '../../../shared/file-import/runtime-upload-staging-contract'
 import type { AgentSessionAttachmentUploadProgressEvent } from '../../../shared/agent-session/agent-session-attachments'
-import type { SearchResult } from '../../../shared/file-search/code-search-types'
+import type {
+  SearchProgressEvent,
+  SearchResult
+} from '../../../shared/file-search/code-search-types'
 import type {
   FsChangedPayload,
   FsWatchPausedPayload
@@ -239,7 +242,13 @@ export const fsApi = {
     maxResults?: number
     searchLane?: 'sidebar' | 'navigation' | 'quick-open'
     connectionId?: string
+    streamId?: string
   }): Promise<SearchResult> => ipcRenderer.invoke('fs:search', args),
+  onSearchProgress: (callback: (event: SearchProgressEvent) => void): (() => void) => {
+    const listener = (_: Electron.IpcRendererEvent, event: SearchProgressEvent) => callback(event)
+    ipcRenderer.on('fs:searchProgress', listener)
+    return () => ipcRenderer.removeListener('fs:searchProgress', listener)
+  },
   importExternalPaths: (
     args: {
       sourcePaths: string[]

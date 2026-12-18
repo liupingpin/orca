@@ -11,6 +11,14 @@ import {
   isPathIgnored
 } from '../../../../../../shared/git/status/git-path-decoration'
 import { useFileExplorerIgnoredPaths } from './use-file-explorer-ignored-paths'
+import {
+  useFileExplorerNesting,
+  type FileExplorerNestingOptions
+} from './use-file-explorer-nesting'
+import {
+  groupNestedFileNames,
+  type CompiledFileNestingRule
+} from '../../../../../../shared/file-listing/file-nesting-patterns'
 
 const EMPTY_RELATIVE_PATHS: string[] = []
 
@@ -18,6 +26,8 @@ type VisibleFileExplorerRowProjectionOptions = {
   ignoredSet: Set<string>
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
+  /** File nesting rules and expanded nest parents; null disables nesting. */
+  nesting?: FileExplorerNestingOptions | null
 }
 
 type VisibleFileExplorerRowProjectionInput = {
@@ -77,19 +87,44 @@ export function createVisibleFileExplorerRowProjection(
     return !options.showGitIgnoredFiles && isPathIgnored(options.ignoredSet, row.relativePath)
   }
 
+  const nestParentByCollapsedChild = new Map<string, string>()
+  const pushRow = (row: TreeNode): void => {
+    visibleFlatRows.push(row)
+    rowsByPath.set(row.path, row)
+  }
+
   const visitChildren = (parentPath: string): void => {
     const cached = dirCache[parentPath]
     if (!cached?.children) {
       return
     }
-    for (const row of cached.children) {
-      if (shouldHideRow(row)) {
+    const rows = cached.children.filter((row) => !shouldHideRow(row))
+    // Grouped after hiding, so a hidden child never leaves a dangling chevron.
+    const nesting = options.nesting ?? null
+    const nestedRowsByParent = nesting ? getNestedRowsByParent(rows, nesting.rules) : null
+    const nestedChildPaths = nestedRowsByParent
+      ? new Set([...nestedRowsByParent.values()].flat().map((row) => row.path))
+      : null
+    for (const row of rows) {
+      if (nestedChildPaths?.has(row.path)) {
         continue
       }
-      visibleFlatRows.push(row)
-      rowsByPath.set(row.path, row)
-      if (row.isDirectory && expanded.has(row.path)) {
-        visitChildren(row.path)
+      const nestedRows = nestedRowsByParent?.get(row.path)
+      if (!nesting || !nestedRows) {
+        pushRow(row)
+        if (row.isDirectory && expanded.has(row.path)) {
+          visitChildren(row.path)
+        }
+        continue
+      }
+      pushRow({ ...row, nestedChildCount: nestedRows.length })
+      const isNestExpanded = nesting.expandedParents.has(row.path)
+      for (const nestedRow of nestedRows) {
+        if (isNestExpanded) {
+          pushRow({ ...nestedRow, depth: nestedRow.depth + 1, isNestedChild: true })
+        } else {
+          nestParentByCollapsedChild.set(nestedRow.path, row.path)
+        }
       }
     }
   }
@@ -97,7 +132,35 @@ export function createVisibleFileExplorerRowProjection(
     visitChildren(displayRootPath)
   }
 
-  return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
+  return createFileExplorerRowProjectionFromParts(
+    visibleFlatRows,
+    rowsByPath,
+    nestParentByCollapsedChild
+  )
+}
+
+function getNestedRowsByParent(
+  rows: readonly TreeNode[],
+  rules: readonly CompiledFileNestingRule[]
+): Map<string, TreeNode[]> | null {
+  const files = rows.filter((row) => !row.isDirectory)
+  const groups = groupNestedFileNames(
+    files.map((row) => row.name),
+    rules
+  )
+  if (groups.childrenByParent.size === 0) {
+    return null
+  }
+  const fileByName = new Map(files.map((row) => [row.name, row]))
+  const nestedRowsByParent = new Map<string, TreeNode[]>()
+  for (const [parentName, childNames] of groups.childrenByParent) {
+    const parent = fileByName.get(parentName)
+    const children = childNames.flatMap((name) => fileByName.get(name) ?? [])
+    if (parent && children.length > 0) {
+      nestedRowsByParent.set(parent.path, children)
+    }
+  }
+  return nestedRowsByParent.size > 0 ? nestedRowsByParent : null
 }
 
 function relativePathListsEqual(a: readonly string[], b: readonly string[]): boolean {
@@ -138,8 +201,11 @@ export function useFileExplorerVisibleRowProjection(
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
   showGitIgnoredFiles: boolean
+  /** Paths whose rows render expanded: folders and nest parents. */
+  rowExpandedPaths: Set<string>
   toggleGitIgnoredFiles: () => void
 } {
+  const nesting = useFileExplorerNesting(activeWorktreeId)
   const showGitIgnoredFiles = useAppStore((s) => s.settings?.showGitIgnoredFiles ?? true)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const rebuiltRelativePaths = useMemo(
@@ -176,18 +242,25 @@ export function useFileExplorerVisibleRowProjection(
         {
           ignoredSet,
           showDotfiles,
-          showGitIgnoredFiles
+          showGitIgnoredFiles,
+          nesting
         }
       ),
     [
       dirCache,
       expanded,
       ignoredSet,
+      nesting,
       showDotfiles,
       showGitIgnoredFiles,
       worktreePath,
       displayRootPath
     ]
+  )
+  const rowExpandedPaths = useMemo(
+    () =>
+      nesting?.expandedParents.size ? new Set([...expanded, ...nesting.expandedParents]) : expanded,
+    [expanded, nesting]
   )
   const ignoredByRelativePath = useMemo(
     () => (showGitIgnoredFiles ? ignoredSet : new Set<string>()),
@@ -201,6 +274,7 @@ export function useFileExplorerVisibleRowProjection(
     rowProjection,
     ignoredByRelativePath,
     showGitIgnoredFiles,
+    rowExpandedPaths,
     toggleGitIgnoredFiles
   }
 }

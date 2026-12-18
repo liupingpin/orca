@@ -43,6 +43,7 @@ export const terminalLayoutSnapshotSchema = lazyZodSchema(() =>
     buffersByLeafId: salvagedOptional('buffersByLeafId', leafStringsSchema),
     scrollbackRefsByLeafId: salvagedOptional('scrollbackRefsByLeafId', leafStringsSchema),
     titlesByLeafId: salvagedOptional('titlesByLeafId', leafStringsSchema),
+    cwdsByLeafId: salvagedOptional('cwdsByLeafId', leafStringsSchema),
     lastGridsByLeafId: salvagedOptional(
       'lastGridsByLeafId',
       salvagingRecord(z.string(), terminalGridSchema)

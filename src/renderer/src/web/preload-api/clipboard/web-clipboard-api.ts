@@ -20,6 +20,10 @@ import {
   type ClipboardImageThumbnail
 } from '../../../../../shared/clipboard/clipboard-image'
 import { assertClipboardTextWriteWithinLimitWithYield } from '../../../../../shared/clipboard/clipboard-text'
+import {
+  assertRichClipboardPayloadWithinLimit,
+  type RichClipboardPayload
+} from '../../../../../shared/clipboard/clipboard-rich-text'
 import { blobToBase64, convertImageBlobToPng } from '@/lib/clipboard/images/image-blob-png'
 import { copyClipboardTextViaExecCommand } from './web-clipboard-copy-fallback'
 import { callRuntimeEnvelope, callRuntimeResult } from '../../runtime/client/web-runtime-calls'
@@ -107,6 +111,33 @@ export async function writeWebClipboardText(text: string): Promise<void> {
   }
   if (!copyClipboardTextViaExecCommand(text)) {
     throw new Error('Clipboard write is unavailable in this browser context')
+  }
+}
+
+const CLIPBOARD_WRITE_UNAVAILABLE_ERROR = 'Clipboard write is unavailable in this browser context'
+
+export async function writeWebRichClipboardText(payload: RichClipboardPayload): Promise<void> {
+  // Nothing awaits before write(): browsers gate it on the click's transient activation.
+  const { text, html } = assertRichClipboardPayloadWithinLimit(payload)
+  const clipboard = navigator.clipboard
+  if (typeof clipboard?.write === 'function' && typeof ClipboardItem === 'function') {
+    try {
+      await clipboard.write([
+        new ClipboardItem({
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+          'text/html': new Blob([html], { type: 'text/html' })
+        })
+      ])
+      return
+    } catch (error) {
+      if (copyClipboardTextViaExecCommand(text, document, html)) {
+        return
+      }
+      throw error
+    }
+  }
+  if (!copyClipboardTextViaExecCommand(text, document, html)) {
+    throw new Error(CLIPBOARD_WRITE_UNAVAILABLE_ERROR)
   }
 }
 

@@ -19,7 +19,8 @@ import {
   saveWebClipboardImageAsTempFile,
   writeWebClipboardImage,
   writeWebSecretClipboardText,
-  writeWebClipboardText
+  writeWebClipboardText,
+  writeWebRichClipboardText
 } from '../clipboard/web-clipboard-api'
 import {
   mergeContextualTourSeenIds,
@@ -169,6 +170,8 @@ export function createWebUiApi(): WebUiApi {
     readClipboardPasteContent: readWebClipboardPasteContent,
     readSelectionClipboardText: () =>
       Promise.reject(new Error('Selection clipboard is unavailable in the web client')),
+    // The web terminal reads link HTML from the paste event itself.
+    readClipboardHtml: async () => '',
     saveClipboardImageAsTempFile: saveWebClipboardImageAsTempFile,
     savePastedTextAsFile: savePastedTextAsWebAgentSessionAttachment,
     clipboardHasImage,
@@ -178,6 +181,7 @@ export function createWebUiApi(): WebUiApi {
     readClipboardImageThumbnail: () => readClipboardImageThumbnail().catch(() => null),
     writeClipboardText: writeWebClipboardText,
     writeTerminalClipboardText: writeWebClipboardText,
+    writeRichClipboardText: writeWebRichClipboardText,
     writeSecretClipboardText: writeWebSecretClipboardText,
     writeSelectionClipboardText: () =>
       Promise.reject(new Error('Selection clipboard is unavailable in the web client')),

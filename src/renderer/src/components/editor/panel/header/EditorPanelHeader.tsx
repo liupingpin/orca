@@ -21,6 +21,7 @@ import { EditorPanelActionsMenu } from './EditorPanelActionsMenu'
 import { EditorFileLocationMenuItems } from './EditorFileLocationMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import { EditorPanelHeaderPath } from './EditorPanelHeaderPath'
+import { EditorRevealInWorkspaceButton } from './EditorRevealInWorkspaceButton'
 import { useDiffNavigation } from '../../diff/review/diff-navigation-context'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
@@ -301,6 +302,7 @@ export function EditorPanelHeader({
           </Tooltip>
         </TooltipProvider>
       )}
+      <EditorRevealInWorkspaceButton activeFile={activeFile} />
       {hasEditorToggle &&
         !activeFile.csvPreviewOnly &&
         (canSetMarkdownDefaultView ? (

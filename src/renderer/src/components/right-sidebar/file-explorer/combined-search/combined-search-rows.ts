@@ -86,6 +86,7 @@ export function createCombinedSearchRows({
   textResult,
   textRows,
   textPending,
+  textStreaming = false,
   namesError = null,
   textError = null,
   textNotice = null
@@ -103,6 +104,8 @@ export function createCombinedSearchRows({
   textRows: readonly SearchRow[]
   /** A text search for this query is debouncing or running. */
   textPending: boolean
+  /** The running scan has streamed some of its own rows; they show under the pending row. */
+  textStreaming?: boolean
   namesError?: string | null
   textError?: FileSearchError | null
   /** A known limit (scan skipped), shown muted rather than as a failure. */
@@ -113,7 +116,8 @@ export function createCombinedSearchRows({
     names !== null && !nameQuerySkipped && !namesError && names.total === 0 && !names.truncated
   // Pending dominates: no earlier generation's rows or messages show while a scan runs.
   const textMessage = textPending ? null : (textError ?? textNotice)
-  const tail = !textPending && !textMessage && textResult && textRows.length > 0 ? textRows : []
+  const showTextRows = !textPending || textStreaming
+  const tail = showTextRows && !textMessage && textResult && textRows.length > 0 ? textRows : []
   const textSettledEmpty =
     !textPending &&
     !textMessage &&

@@ -3,6 +3,8 @@ import type { GitBranchChangeEntry } from '../../../../../../shared/git/diff/git
 import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
 import type { SourceControlViewMode } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { compareFileNames } from '../../../../../../shared/file-listing/file-name-sort'
+import type { GitignoreStyleRule } from '../../../../../../shared/source-control/review/gitignore-style-rules'
+import { useReviewScopedEntries, type ReviewScopedEntries } from './use-review-scoped-entries'
 import {
   filterSourceControlPathEntries,
   getSourceControlFileFilterState,
@@ -40,7 +42,7 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SourceControlChangeScope } from '../panel/change-scope'
 
-export type SourceControlFileProjection = {
+export type SourceControlFileProjection = ReviewScopedEntries & {
   grouped: SourceControlEntryGroups
   fileFilterState: SourceControlFileFilterState
   normalizedFilter: string
@@ -90,7 +92,8 @@ export function useSourceControlFileProjection({
   expandedSubmoduleKeys,
   submoduleStatusByKey,
   sourceControlViewMode,
-  collapsedSections
+  collapsedSections,
+  reviewIgnoreRules = null
 }: {
   entries: GitStatusEntry[]
   branchEntries: GitBranchChangeEntry[]
@@ -107,6 +110,8 @@ export function useSourceControlFileProjection({
   submoduleStatusByKey: Record<string, SubmoduleStatusState>
   sourceControlViewMode: SourceControlViewMode
   collapsedSections: Set<string>
+  /** Null outside review view or when the worktree has no `.reviewignore`. */
+  reviewIgnoreRules?: readonly GitignoreStyleRule[] | null
 }): SourceControlFileProjection {
   const t = useTranslate()
   const grouped = useMemo(() => groupSourceControlEntries(entries), [entries])
@@ -120,10 +125,22 @@ export function useSourceControlFileProjection({
       : changeScopeKind === 'commit'
         ? (commitScopeEntries ?? EMPTY_BRANCH_ENTRIES)
         : EMPTY_BRANCH_ENTRIES
+  // Stable sorting commutes with filtering, including ties; sort once to keep collator work off keystrokes.
+  const sortedBranchEntries = useMemo(
+    () => [...scopedBranchEntries].sort((a, b) => compareFileNames(a.path, b.path)),
+    [scopedBranchEntries]
+  )
+  const reviewScoped = useReviewScopedEntries({
+    grouped,
+    sortedBranchEntries,
+    changeScopeKind,
+    reviewIgnoreRules
+  })
+  const { reviewScopedGrouped, reviewScopedBranchEntries } = reviewScoped
 
   const unfilteredDisplaySections = useMemo(
-    () => buildSourceControlDisplaySections(grouped, sourceControlGroupOrder),
-    [grouped, sourceControlGroupOrder]
+    () => buildSourceControlDisplaySections(reviewScopedGrouped, sourceControlGroupOrder),
+    [reviewScopedGrouped, sourceControlGroupOrder]
   )
   const displaySections = useMemo(
     () =>
@@ -142,14 +159,9 @@ export function useSourceControlFileProjection({
     [unfilteredDisplaySections]
   )
 
-  // Stable sorting commutes with filtering, including ties; sort once to keep collator work off keystrokes.
-  const sortedBranchEntries = useMemo(
-    () => [...scopedBranchEntries].sort((a, b) => compareFileNames(a.path, b.path)),
-    [scopedBranchEntries]
-  )
   const filteredBranchEntries = useMemo(
-    () => filterSourceControlPathEntries(sortedBranchEntries, fileFilterState),
-    [fileFilterState, sortedBranchEntries]
+    () => filterSourceControlPathEntries(reviewScopedBranchEntries, fileFilterState),
+    [fileFilterState, reviewScopedBranchEntries]
   )
 
   const treeRootsBySection = useMemo(() => {
@@ -274,6 +286,7 @@ export function useSourceControlFileProjection({
   ])
   return {
     grouped,
+    ...reviewScoped,
     fileFilterState,
     normalizedFilter,
     isGitHistoryVisible,

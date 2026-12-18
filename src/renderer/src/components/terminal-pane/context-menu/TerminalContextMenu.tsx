@@ -42,6 +42,7 @@ import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCom
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
 import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
+import { TerminalPromptOutlineMenuItem } from '../prompt-outline/TerminalPromptOutlineMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -64,6 +65,9 @@ type TerminalContextMenuProps = {
   onEqualizePaneSizes: () => void
   onClosePane: () => void
   onClearScreen: () => void
+  onPromptOutline: () => void
+  /** Alternate screen (tmux, a fullscreen TUI): the outline can only explain itself. */
+  promptOutlineUnavailable?: boolean
   onResetTerminal: () => void
   canContinueAgentSessionInNewSession: boolean
   onContinueAgentSessionInNewSession: () => void
@@ -171,6 +175,8 @@ function TerminalContextMenuItems({
   onEqualizePaneSizes,
   onClosePane,
   onClearScreen,
+  onPromptOutline,
+  promptOutlineUnavailable = false,
   onResetTerminal,
   canContinueAgentSessionInNewSession,
   onContinueAgentSessionInNewSession,
@@ -381,6 +387,11 @@ function TerminalContextMenuItems({
         </>
       )}
       <DropdownMenuSeparator />
+      <TerminalPromptOutlineMenuItem
+        onSelect={onPromptOutline}
+        unavailable={promptOutlineUnavailable}
+        keybindings={keybindings}
+      />
       <DropdownMenuItem onSelect={onClearScreen}>
         <Eraser />
         {t('auto.components.terminal.pane.TerminalContextMenu.b4cdd9314e', 'Clear Screen')}

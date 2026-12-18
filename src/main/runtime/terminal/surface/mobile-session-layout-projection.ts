@@ -80,6 +80,9 @@ export function cloneTerminalLayoutSnapshot(
   if (layout.titlesByLeafId) {
     cloned.titlesByLeafId = { ...layout.titlesByLeafId }
   }
+  if (layout.cwdsByLeafId) {
+    cloned.cwdsByLeafId = { ...layout.cwdsByLeafId }
+  }
   return cloned
 }
 

@@ -70,6 +70,7 @@ async function openMacTerminal(
     persistLayoutSnapshot: vi.fn(),
     toggleExpandPane: vi.fn(),
     setSearchOpen: vi.fn(),
+    setPromptOutlineOpen: vi.fn(),
     focusSearchInput: vi.fn(),
     onSearchSelectedText: vi.fn(),
     onRequestClosePane: vi.fn(),

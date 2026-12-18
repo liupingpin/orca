@@ -2,6 +2,8 @@ import { recordTerminalWebglDiagnostic } from '../../../../shared/terminal/diagn
 import { registerRendererMemoryProfileContributor } from '../../diagnostics/memory/renderer-memory-profile'
 import type { ManagedPaneInternal, PaneRenderingDiagnostics } from './pane-manager-types'
 
+type RegisteredPane = { id: number; leafId?: string; terminal: unknown }
+
 export type RegisteredPaneManager = {
   resetWebglTextureAtlases(): void
   clearWebglTextureAtlases?: () => void
@@ -9,7 +11,7 @@ export type RegisteredPaneManager = {
   fitAllPanes?: () => void
   refreshAllPanes?: () => void
   getRenderingDiagnostics?: () => PaneRenderingDiagnostics[]
-  getPanes?: (limit?: number) => { id: number; terminal: unknown }[]
+  getPanes?: (limit?: number) => RegisteredPane[]
   getPaneCount?: () => number
   isVisibleForAtlasRecovery?: () => boolean
   containsElement?: (element: Element) => boolean
@@ -44,6 +46,16 @@ export function unregisterLivePaneManager(manager: RegisteredPaneManager): void 
   visibleManagers.delete(manager)
 }
 
+/** The mounted pane that owns this layout leaf, whichever tab's manager hosts it. */
+export function findLivePaneByLeafId(leafId: string): RegisteredPane | null {
+  for (const manager of liveManagers) {
+    const pane = manager.getPanes?.().find((candidate) => candidate.leafId === leafId)
+    if (pane) {
+      return pane
+    }
+  }
+  return null
+}
 export function notePaneManagerVisibility(manager: RegisteredPaneManager): void {
   if (liveManagers.has(manager) && manager.isVisibleForAtlasRecovery?.() !== false) {
     visibleManagers.add(manager)

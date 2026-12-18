@@ -26,6 +26,7 @@ type ActionDispatchContext = {
   persistLayoutSnapshot: () => void
   toggleExpandPane: (paneId: number) => void
   setSearchOpen: React.Dispatch<React.SetStateAction<boolean>>
+  setPromptOutlineOpen: React.Dispatch<React.SetStateAction<boolean>>
   focusSearchInput: () => void
   searchOpenRef: React.RefObject<boolean>
   onRequestClosePane: (paneId: number) => void
@@ -57,6 +58,7 @@ export function dispatchTerminalShortcutAction(
     persistLayoutSnapshot,
     toggleExpandPane,
     setSearchOpen,
+    setPromptOutlineOpen,
     focusSearchInput,
     searchOpenRef,
     onRequestClosePane,
@@ -112,11 +114,20 @@ export function dispatchTerminalShortcutAction(
   if (action.type === 'toggleSearch') {
     event.preventDefault()
     event.stopImmediatePropagation()
+    // Both overlays share the pane's top-right corner; only one may show.
+    setPromptOutlineOpen(false)
     if (searchOpenRef.current) {
       focusSearchInput()
     } else {
       setSearchOpen(true)
     }
+    return
+  }
+  if (action.type === 'togglePromptOutline') {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    setSearchOpen(false)
+    setPromptOutlineOpen((prev) => !prev)
     return
   }
   if (action.type === 'clearActivePane') {

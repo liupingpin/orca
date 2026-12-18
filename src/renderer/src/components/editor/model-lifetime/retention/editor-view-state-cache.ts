@@ -31,6 +31,10 @@ export const editorSelectionCache = new Map<string, readonly ISelection[]>()
 export type PdfViewPosition = { pageNumber: number; top: number; left: number }
 export const pdfViewPositionCache = new Map<string, PdfViewPosition>()
 
+// Tables scroll on both axes, so their position is a pair rather than a scrollTopCache entry.
+export type TableScrollPosition = { top: number; left: number }
+export const tableScrollPositionCache = new Map<string, TableScrollPosition>()
+
 // Persist per-clip position and speed across media-tab unmounts so return does not restart the clip.
 export const mediaPlaybackStateCache = new Map<
   string,

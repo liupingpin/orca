@@ -1,7 +1,12 @@
 import type { TerminalLayoutSnapshot } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { flushTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 import { mergeCapturedLeafState } from './merge-captured-leaf-state'
+import type { PaneCwdMap } from '../layout/split/resolve-split-cwd'
+import { applyPaneCwdsToLayout } from '../cwd-memory/pane-cwd-persistence'
+import {
+  isLocalCwdPaneTransport,
+  type PaneCwdLocalityTransport
+} from '../cwd-memory/pane-cwd-locality'
 import { collectLeafIds } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import { resolveTerminalLayoutActiveLeafId } from '../layout/ownership/terminal-layout-active-leaf'
 import { TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT } from '../../../../../shared/terminal/replay/terminal-scrollback-limits'
@@ -34,7 +39,9 @@ type ShutdownPaneManager = {
 
 type CaptureTerminalShutdownLayoutArgs = {
   manager: ShutdownPaneManager
-  paneTransports: ReadonlyMap<number, Pick<PtyTransport, 'getPtyId'>>
+  paneTransports: ReadonlyMap<number, PaneCwdLocalityTransport>
+  /** Live pane cwds; the last capture before PTYs die decides where panes reopen next launch. */
+  paneCwdByPaneId?: PaneCwdMap
   /** The tab's stored layout; its structure is kept as is, never re-read from the DOM. */
   existingLayout: TerminalLayoutSnapshot
   /** Merge prior for buffers, resolved across both scrollback homes; defaults to the shared layout's. */
@@ -193,7 +200,8 @@ export function captureTerminalShutdownLayout({
   existingLayout,
   priorBuffersByLeafId = existingLayout.buffersByLeafId,
   captureBuffers = true,
-  clearedScrollbackLeafIds
+  clearedScrollbackLeafIds,
+  paneCwdByPaneId
 }: CaptureTerminalShutdownLayoutArgs): TerminalLayoutSnapshot {
   const panes = manager.getPanes()
   const buffers: Record<string, string> = {}
@@ -263,6 +271,15 @@ export function captureTerminalShutdownLayout({
     ptyIdsByLeafId: _ptyIds,
     ...structure
   } = existingLayout
+  if (paneCwdByPaneId) {
+    applyPaneCwdsToLayout(structure, {
+      prior: existingLayout.cwdsByLeafId,
+      panes,
+      paneCwdMap: paneCwdByPaneId,
+      isLocalPane: (paneId) => isLocalCwdPaneTransport(paneTransports.get(paneId)),
+      currentLeafIds
+    })
+  }
   return {
     ...structure,
     // Do not persist focus on exited/reconnecting cleared transports; only live attach gaps preserve prior PTY bindings.

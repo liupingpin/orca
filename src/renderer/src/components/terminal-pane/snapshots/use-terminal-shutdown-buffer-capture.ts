@@ -12,6 +12,7 @@ import type { TerminalPaneCloseController } from '../layout/close/use-terminal-p
 export function useTerminalShutdownBufferCapture({
   clearedScrollbackLeafIdsRef,
   managerRef,
+  paneCwdRef,
   paneTransportsRef,
   setTabLayout,
   setTabLocalOnlyScrollback,
@@ -21,6 +22,7 @@ export function useTerminalShutdownBufferCapture({
   TerminalPaneCloseController,
   | 'clearedScrollbackLeafIdsRef'
   | 'managerRef'
+  | 'paneCwdRef'
   | 'paneTransportsRef'
   | 'setTabLayout'
   | 'setTabLocalOnlyScrollback'
@@ -54,7 +56,8 @@ export function useTerminalShutdownBufferCapture({
           localOnly: state.localOnlyScrollbackByTabId[tabId]
         }),
         captureBuffers: shouldCaptureScrollbackBuffers,
-        clearedScrollbackLeafIds: clearedScrollbackLeafIdsRef.current
+        clearedScrollbackLeafIds: clearedScrollbackLeafIdsRef.current,
+        paneCwdByPaneId: paneCwdRef.current
       })
       if (options?.localOnly && layout.buffersByLeafId) {
         // Cold parks are frequent: keep layout structure shared but buffer bytes in the local-only field excluded from remote export.
@@ -83,6 +86,7 @@ export function useTerminalShutdownBufferCapture({
     setTabLocalOnlyScrollback,
     clearedScrollbackLeafIdsRef,
     managerRef,
+    paneCwdRef,
     paneTransportsRef
   ])
 }

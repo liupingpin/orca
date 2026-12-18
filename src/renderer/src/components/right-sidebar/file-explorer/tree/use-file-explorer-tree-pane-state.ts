@@ -22,6 +22,7 @@ import { useFileExplorerNodeCommands } from '../mutations/use-file-explorer-node
 import { useFileExplorerRowScrolling } from '../selection/use-file-explorer-row-scrolling'
 import { useFileExplorerLoadMore } from './use-file-explorer-load-more'
 import { useFileExplorerTreeLoadEffects } from './use-file-explorer-tree-load-effects'
+import { useFileExplorerNestToggles } from './use-file-explorer-nest-toggles'
 import { useFileExplorerWatch } from '../watching/useFileExplorerWatch'
 import type { useFileExplorerSelection } from '../selection/useFileExplorerSelection'
 import type { OpenExplorerSearchOptions } from '../selection/file-explorer-search-shortcut'
@@ -59,6 +60,8 @@ type UseFileExplorerTreePaneStateParams = {
 
 type UseFileExplorerTreePaneStateResult = {
   scrollRef: RefObject<HTMLDivElement | null>
+  /** Expands or collapses the files nested under a file row. */
+  toggleNestedRow: (node: TreeNode) => void
   runtimeDownloadContext: RuntimeFileOperationArgs | null
   canOpenWorkspaceFileBrowserForPath: ReturnType<typeof useWorkspaceFileBrowserActionPredicate>
   statusByRelativePath: ReturnType<typeof buildStatusMap>
@@ -126,6 +129,11 @@ export function useFileExplorerTreePaneState({
     runtimeEnvironmentIdOrLocalUnlessTwin(s, activeWorktreeId)
   )
   const toggleDir = useAppStore((s) => s.toggleDir)
+  const { toggleNestedRow, toggleRowForKeys } = useFileExplorerNestToggles(
+    activeWorktreeId,
+    rowProjection,
+    toggleDir
+  )
   const openFile = useAppStore((s) => s.openFile)
   const makePreviewFilePermanent = useAppStore((s) => s.makePreviewFilePermanent)
   const showGitDecorations = !activeRepo || !isFolderRepo(activeRepo)
@@ -291,7 +299,7 @@ export function useFileExplorerTreePaneState({
     requestDeleteAll: deletion.requestDeleteAll,
     refreshDir,
     handleClick: handlers.handleClick,
-    toggleDir,
+    toggleDir: toggleRowForKeys,
     scrollToIndex: rowScrolling.scrollToIndex,
     onOpenSearch,
     pathOwner
@@ -299,6 +307,7 @@ export function useFileExplorerTreePaneState({
 
   return {
     scrollRef,
+    toggleNestedRow,
     runtimeDownloadContext,
     canOpenWorkspaceFileBrowserForPath,
     statusByRelativePath,

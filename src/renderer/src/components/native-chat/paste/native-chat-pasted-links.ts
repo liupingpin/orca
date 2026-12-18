@@ -35,6 +35,8 @@ function markdownLink(label: string, href: string): string {
 }
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u
+// An anchor around a whole block is no label.
+const MAX_LABEL_CHARS = 4096
 // Total characters label searches may pass over in one paste; short labels that only occur inside words would otherwise rescan the text per anchor.
 const MAX_SEARCHED_CHARS = 2 * 1024 * 1024
 
@@ -77,6 +79,9 @@ export function withPastedLinks(text: string, html: string | null | undefined): 
       break
     }
     const label = (anchor.textContent ?? '').replace(/\s+/g, ' ').trim()
+    if (label.length > MAX_LABEL_CHARS) {
+      continue
+    }
     const at = label ? findLabel(text, label, cursor, budget) : -1
     if (at === -1) {
       continue
@@ -87,6 +92,8 @@ export function withPastedLinks(text: string, html: string | null | undefined): 
     // Unlinked anchors still advance the cursor, so a later label cannot match inside them.
     const linked =
       url &&
+      // Code pasted from docs must stay runnable, so its cross-reference links stay out.
+      !anchor.closest('pre, code') &&
       label !== href &&
       label !== url.href &&
       `mailto:${label}` !== href &&

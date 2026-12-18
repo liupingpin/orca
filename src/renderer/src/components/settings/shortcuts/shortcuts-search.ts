@@ -36,6 +36,20 @@ export const getTerminalShortcutPolicySearchEntry = createLocalizedCatalog(
   })
 )
 
+export const getShortcutHintsSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('settings.shortcuts.hints.title', 'Shortcut hints'),
+  description: translate(
+    'settings.shortcuts.hints.description',
+    'Hold a modifier key to see the shortcuts it can still trigger.'
+  ),
+  keywords: [
+    ...translateSearchKeyword('auto.components.settings.shortcuts.search.ca6a0c2df7', 'shortcut'),
+    ...translateSearchKeyword('settings.shortcuts.hints.keywords.hint', 'hint'),
+    ...translateSearchKeyword('settings.shortcuts.hints.keywords.overlay', 'overlay'),
+    ...translateSearchKeyword('settings.shortcuts.hints.keywords.modifier', 'modifier')
+  ]
+}))
+
 const getShortcutDefinitionSearchEntries = createLocalizedCatalog(() =>
   KEYBINDING_DEFINITIONS.map(localizeKeybindingDefinition).map((item) => ({
     actionId: item.id,
@@ -74,6 +88,7 @@ export function getShortcutsPaneSearchEntries(options?: {
           (includeWorkspaceBoard || actionId !== 'workspace.openBoard')
       )
       .map(({ searchEntry }) => searchEntry),
-    getTerminalShortcutPolicySearchEntry()
+    getTerminalShortcutPolicySearchEntry(),
+    getShortcutHintsSearchEntry()
   ]
 }

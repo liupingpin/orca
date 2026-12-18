@@ -7,10 +7,7 @@ import {
   createFileSearchResultOwner,
   type FileSearchResultOwner
 } from '@/lib/files/search/file-search-result-owner'
-import {
-  getRuntimeFileSearchRejectedField,
-  type RuntimeFileSearchRejectedField
-} from '@/runtime/files/search/runtime-file-search-bounds'
+import { getRuntimeFileSearchRejectedField } from '@/runtime/files/search/runtime-file-search-bounds'
 import { searchRuntimeFiles } from '@/runtime/files/search/runtime-file-search-client'
 import { useAppStore } from '@/store/index'
 import type { FileSearchError } from '@/store/slices/editor/types/file-search-worktree-state'
@@ -26,6 +23,8 @@ import {
 } from './file-search-request-snapshot'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { runWithFinally } from '@/lib/run-with-finally'
+import { getTextSearchTimeoutMessage, getTextSearchTooLongMessage } from './text-search-messages'
+import { useFileSearchStreams } from './file-search-stream'
 
 const SEARCH_DEBOUNCE_MS = 300
 export const TEXT_SEARCH_MIN_QUERY_LENGTH = 2
@@ -34,21 +33,6 @@ const SEARCH_MAX_RESULTS = 2000
 /** One-character text scans of a large repo cost the most and fill the result cap with noise. */
 export function isTextSearchQuery(query: string): boolean {
   return query.trim().length >= TEXT_SEARCH_MIN_QUERY_LENGTH
-}
-
-export function getTextSearchTimeoutMessage(): string {
-  return translate('fileSearch.textTimedOut', 'Search timed out')
-}
-
-export function getTextSearchTooLongMessage(field: RuntimeFileSearchRejectedField): string {
-  switch (field) {
-    case 'includePattern':
-      return translate('fileSearch.includePatternTooLong', 'Include pattern is too long')
-    case 'excludePattern':
-      return translate('fileSearch.excludePatternTooLong', 'Exclude pattern is too long')
-    case 'query':
-      return translate('fileSearch.textTooLong', 'Search text is too long')
-  }
 }
 
 type UpdateSearchState = (updates: {
@@ -99,6 +83,7 @@ export function useFileSearchRunner({
   const pendingQueryRef = useRef<string | null>(null)
   const [pendingQuery, setPendingQuery] = useState<string | null>(null)
   const [settledGeneration, setSettledGeneration] = useState(0)
+  const streams = useFileSearchStreams(activeWorktreeId, updateActiveSearchState)
 
   const cancelPendingSearch = useCallback(() => {
     const interrupted = searchControllerRef.current !== null || searchTimerRef.current !== null
@@ -119,6 +104,8 @@ export function useFileSearchRunner({
 
   const executeSearch = useCallback(
     (query: string, options?: ExecuteSearchOptions) => {
+      // A superseded scan's streamed rows stay until the next dispatch clears them; never as complete.
+      streams.markShownTruncated()
       searchControllerRef.current?.abort()
       searchControllerRef.current = null
       latestSearchIdRef.current += 1
@@ -232,6 +219,13 @@ export function useFileSearchRunner({
           isFileSearchRequestSnapshotCurrent(snapshot, activeWorktreeId) &&
           getExecutionHostIdForWorktree(useAppStore.getState(), activeWorktreeId) ===
             executionHostId
+        // Local scans paint completed files as they arrive; the settled reply replaces them.
+        const stream = streams.start({
+          rootPaths: [worktreePath],
+          maxFiles: SEARCH_MAX_RESULTS,
+          canPublish,
+          publish: (results) => updateActiveSearchState({ results, resultOwner })
+        })
         await runWithFinally(
           async () => {
             try {
@@ -271,12 +265,15 @@ export function useFileSearchRunner({
                   excludePattern: activeSearchState?.excludePattern || undefined,
                   maxResults: SEARCH_MAX_RESULTS
                 },
-                controller.signal
+                controller.signal,
+                stream.progressFor(worktreePath)
               )
+              stream.close()
               if (canPublish()) {
                 updateActiveSearchState({ results, resultOwner })
               }
             } catch (err) {
+              stream.close()
               if (controller.signal.aborted) {
                 return
               }
@@ -297,6 +294,7 @@ export function useFileSearchRunner({
             }
           },
           () => {
+            stream.close()
             if (searchControllerRef.current === controller) {
               searchControllerRef.current = null
             }
@@ -315,7 +313,8 @@ export function useFileSearchRunner({
       worktreePath,
       executionHostId,
       runtimeEnvironmentId,
-      ownerIsTwin
+      ownerIsTwin,
+      streams
     ]
   )
 

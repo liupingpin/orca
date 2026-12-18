@@ -7,6 +7,7 @@ import { openCsvHttpLink } from './csv-link-routing'
 import { parseCsvTextDocument } from './document/csv-text-document'
 import { csvInspectionRows, csvSourceRow, type CsvInspectionSort } from './editing/csv-inspection'
 import { useCsvTableEditor } from './editing/useCsvTableEditor'
+import { useCsvSearchReveal, type CsvRevealRequest } from './editing/useCsvSearchReveal'
 import { CsvTableToolbar } from './editing/CsvTableToolbar'
 import { remapCsvColumnWidths } from './grid/columns/csv-column-width-preferences'
 import { useCsvColumnWidths } from './grid/columns/useCsvColumnWidths'
@@ -20,22 +21,28 @@ export default function CsvViewer({
   worktreeId,
   runtimeEnvironmentId,
   preferenceKey,
+  scrollCacheKey,
   onContentChange,
   onSave,
   fileId,
   isDirty,
-  onDirtyStateHint
+  onDirtyStateHint,
+  reveal,
+  onRevealApplied
 }: {
   content: string
   filePath: string
   worktreeId?: string
   runtimeEnvironmentId?: string | null
   preferenceKey?: string
+  scrollCacheKey?: string
   fileId?: string
   isDirty?: boolean
   onDirtyStateHint?: (dirty: boolean) => void
   onContentChange?: (content: string) => void
   onSave?: (content: string) => Promise<boolean>
+  reveal?: CsvRevealRequest | null
+  onRevealApplied?: (reveal: CsvRevealRequest) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -100,6 +107,21 @@ export default function CsvViewer({
       }
     }
   })
+  useCsvSearchReveal({
+    request: reveal,
+    document,
+    inspectionRows,
+    hasFilter: filter !== '',
+    revealCell: editor.reveal,
+    clearFilter: () => {
+      if (editor.interaction?.commit() === false) {
+        return false
+      }
+      setFilter('')
+      return true
+    },
+    onApplied: onRevealApplied
+  })
   const header = document?.rows[0] ?? []
   const rowCount = inspectionRows?.length ?? Math.max(0, (document?.rows.length ?? 0) - 1)
   const sample = useMemo(() => document?.rows.slice(1, 201) ?? [], [document])
@@ -154,7 +176,8 @@ export default function CsvViewer({
         </div>
       ) : result.parsed?.rows.length ? (
         <CsvGrid
-          key={delimiter}
+          key={`${storedKey}:${scrollCacheKey ?? ''}`}
+          scrollCacheKey={scrollCacheKey ?? storedKey}
           header={header}
           rowCount={rowCount}
           columnCount={result.parsed.columnCount}

@@ -12,6 +12,8 @@ export type CsvCellEditSession = {
 export type CsvGridInteraction = {
   selection: CsvCellSelection | null
   focusVersion: number
+  /** The focus came from outside the grid (a search result): center its row and take keyboard focus. */
+  revealFocus?: boolean
   ownerId: string
   editing: { position: CsvCellPosition; value: string } | null
   select: (row: number, column: number, extend: boolean) => boolean

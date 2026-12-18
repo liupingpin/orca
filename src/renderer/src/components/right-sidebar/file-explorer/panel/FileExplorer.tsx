@@ -174,20 +174,24 @@ function FileExplorerFiles(): React.JSX.Element {
   }, [activeWorktreeId, openSearch, searchOpen])
   const hasNameFilter = searchActive
 
-  const { rowProjection, ignoredByRelativePath, showGitIgnoredFiles, toggleGitIgnoredFiles } =
-    useFileExplorerVisibleRowProjection(
-      activeWorktreeId,
-      visibleFilesWorktreePath,
-      tree.dirCache,
-      expanded,
-      activeRepoSupportsGit,
-      showDotfiles,
-      visibleFilesWorktreePath ? displayRootPath : null
-    )
-  const rowExpandedPaths = expanded
+  const {
+    rowProjection,
+    ignoredByRelativePath,
+    showGitIgnoredFiles,
+    rowExpandedPaths,
+    toggleGitIgnoredFiles
+  } = useFileExplorerVisibleRowProjection(
+    activeWorktreeId,
+    visibleFilesWorktreePath,
+    tree.dirCache,
+    expanded,
+    activeRepoSupportsGit,
+    showDotfiles,
+    visibleFilesWorktreePath ? displayRootPath : null
+  )
   const visibleRowCount = rowProjection.getVisibleCount()
   const manualRefresh = useFileExplorerManualRefresh(tree.refreshTree)
-  const canCollapseAll = !hasNameFilter && expanded.size > 0
+  const canCollapseAll = !hasNameFilter && rowExpandedPaths.size > 0
   const handleCollapseAll = useCallback(() => {
     if (!activeWorktreeId || hasNameFilter) {
       return
