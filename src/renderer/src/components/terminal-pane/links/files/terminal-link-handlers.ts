@@ -30,6 +30,7 @@ import { getTerminalBufferPositionForMouseEvent } from '../../input/pointer/term
 import type { TerminalLinkActionContext } from '../terminal-link-action-request'
 import { handleTerminalFileLink } from './terminal-file-link-actions'
 import { showFileLinkOpenFailureToast } from '@/lib/files/open/file-link-open-failure-toast'
+import { isTerminalBoxTableCopyTarget } from '@/lib/pane-manager/terminal-tables/terminal-box-table-copy-target'
 
 export type LinkHandlerDeps = {
   worktreeId: string
@@ -218,6 +219,10 @@ export function installFilePathLinkClickFallback(
 ): IDisposable {
   const mouseUpListenerOptions = { capture: true }
   const handleMouseUp = (event: MouseEvent): void => {
+    // This fallback hit-tests the cell under the pointer; modifier clicks skip the gesture guard.
+    if (isTerminalBoxTableCopyTarget(event.target)) {
+      return
+    }
     if (!isTerminalLinkDirectActivation(event)) {
       return
     }

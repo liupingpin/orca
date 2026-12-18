@@ -5496,6 +5496,13 @@
             "9d25de2920": "创建派生",
             "2b10412cfc": "创建中..."
           },
+          "TerminalBoxTableCopyButton": {
+            "copy": "复制表格",
+            "copied": "已复制",
+            "failed": "复制失败",
+            "tableCopied": "表格已复制",
+            "copyFailed": "无法复制表格"
+          },
           "TerminalContextMenu": {
             "b4cdd9314e": "清屏",
             "resetTerminal": "重置终端",
@@ -5519,7 +5526,9 @@
             "925f49f210": "展开窗格",
             "df766809e0": "折叠窗格",
             "cff67afad1": "复制上下文",
-            "15dd899676": "添加到 {{value0}}…"
+            "15dd899676": "添加到 {{value0}}…",
+            "promptOutline": "提问导航",
+            "promptOutlineUnavailable": "全屏 TUI 暂不支持"
           },
           "TerminalErrorToast": {
             "title": "终端问题",
@@ -5553,6 +5562,16 @@
             "failedDetail": "Shell 进程以退出代码 {{code}} 结束，输出已保留",
             "close": "关闭",
             "restart": "重新启动"
+          },
+          "TerminalPromptOutline": {
+            "filterPlaceholder": "筛选提问…",
+            "close": "关闭",
+            "empty": "这个窗格里还没有找到提问。",
+            "fullscreen": "全屏程序（如 tmux、Codex CLI）自己管理屏幕内容，终端没有可读取的缓冲区，暂时无法显示提问大纲。",
+            "fullscreenTitle": "当前是全屏 TUI",
+            "locating": "定位中…",
+            "notFound": "回滚中未找到",
+            "trimmed": "已超出回滚范围"
           },
           "TerminalPane": {
             "ac112e9036": "删除标题",
@@ -29077,7 +29096,8 @@
       "pageSearch": "在此页面中搜索",
       "editorNavigateBack": "后退导航",
       "editorNavigateForward": "前进导航",
-      "editorGoToSymbolInWorkspace": "转到工作区中的符号"
+      "editorGoToSymbolInWorkspace": "转到工作区中的符号",
+      "terminalPromptOutline": "当前窗格的提问导航"
     },
     "group": {
       "global": "全局",

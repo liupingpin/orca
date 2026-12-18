@@ -10,6 +10,9 @@ import TerminalPaneHeaderOverlay from '../titles/TerminalPaneHeaderOverlay'
 import { showsSplitPaneHeaders } from '../titles/split-pane-header-mode'
 import { AgentLaunchPaneNoticePortal } from '../launch-outcome/AgentLaunchPaneNotice'
 import { SessionRestoredBannerPortals } from '../session-restore/SessionRestoredBannerPortals'
+import { TerminalBoxTableCopyPortals } from '../tables/TerminalBoxTableCopyPortals'
+import { TerminalPromptOutlinePortal } from '../prompt-outline/TerminalPromptOutlinePortal'
+import { useTerminalBufferType } from '../prompt-outline/use-terminal-buffer-type'
 import { handleInternalTerminalFileDrop } from '../input/file-drop/terminal-drop-handler'
 import { TerminalPaneNativeChatPortal } from '../chat/TerminalPaneNativeChatPortal'
 import { TerminalPaneSleepingPortals } from '../session-restore/spawn-deferral/TerminalPaneSleepingPortals'
@@ -96,6 +99,8 @@ export function TerminalPaneSurface({
     renameValue,
     renamingPaneId,
     searchOpen,
+    promptOutlineOpen,
+    showPromptOutline,
     sessionRestoredBannerPaneIds,
     setContainerRef,
     setRenameValue,
@@ -111,6 +116,8 @@ export function TerminalPaneSurface({
     visibleLaunchRefusal,
     worktreeId
   } = controller
+  const promptOutlineUnavailable =
+    useTerminalBufferType(activePane?.terminal ?? null) === 'alternate'
   // Why: an SSH, runtime, or not-yet-known host must not be described with this client's OS/shell.
   const paneOnClient = useAppStore(
     (state) => getKnownExecutionHostIdForWorktree(state, worktreeId) === LOCAL_EXECUTION_HOST_ID
@@ -215,6 +222,8 @@ export function TerminalPaneSurface({
       {showsSplitPaneHeaders({ paneCount, expandedPaneId, isolatedPaneKey }) ? null : (
         <SessionRestoredBannerPortals panes={managedPanes} paneIds={sessionRestoredBannerPaneIds} />
       )}
+      <TerminalBoxTableCopyPortals panes={managedPanes} />
+      <TerminalPromptOutlinePortal controller={controller} />
       <TerminalPaneNativeChatPortal controller={controller} />
       {Boolean(terminalManager) && (contextMenu.open || (isActive && hasOpenedContextMenu)) ? (
         <Suspense fallback={null}>
@@ -249,6 +258,12 @@ export function TerminalPaneSurface({
             onEqualizePaneSizes={contextMenu.onEqualizePaneSizes}
             onClosePane={contextMenu.onClosePane}
             onClearScreen={contextMenu.onClearScreen}
+            onPromptOutline={() => {
+              if (contextMenu.menuPaneId !== null) {
+                showPromptOutline(contextMenu.menuPaneId, true)
+              }
+            }}
+            promptOutlineUnavailable={promptOutlineUnavailable}
             onResetTerminal={contextMenu.onResetTerminal}
             canContinueAgentSessionInNewSession={contextMenuCanContinueInNewSession}
             onContinueAgentSessionInNewSession={contextMenu.onContinueAgentSessionInNewSession}
@@ -311,6 +326,7 @@ export function TerminalPaneSurface({
           onContinueAgentSessionInNewSession={(pane) =>
             contextMenu.runForPane(pane.id, contextMenu.onContinueAgentSessionInNewSession)
           }
+          onTogglePromptOutline={(pane) => showPromptOutline(pane.id, !promptOutlineOpen)}
           onSplitPane={splitTerminalPaneFromHeader}
           onBeginPaneDrag={beginPaneDragFromHeader}
           onActivatePaneTitleInteraction={activatePaneTitleInteraction}

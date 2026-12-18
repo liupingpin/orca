@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type ClipboardTextCopyStatus = 'idle' | 'copied' | 'failed'
 
+export type ClipboardTextWriter = (text: string) => Promise<void>
+
 const FEEDBACK_MS = 1500
 
 type Feedback = {
@@ -9,12 +11,20 @@ type Feedback = {
   status: Exclude<ClipboardTextCopyStatus, 'idle'>
 }
 
+const writePlainClipboardText: ClipboardTextWriter = (text) =>
+  window.api.ui.writeClipboardText(text)
+
 /** Show brief clipboard feedback, skipping late state writes after the menu/row unmounts. */
-export function useClipboardTextCopyFeedback(text: string): {
+export function useClipboardTextCopyFeedback(
+  text: string,
+  // Swaps the plain-text IPC for another writer (e.g. the rich text + HTML clipboard).
+  options?: { writeText?: ClipboardTextWriter }
+): {
   canCopy: boolean
   copyText: () => Promise<boolean>
   status: ClipboardTextCopyStatus
 } {
+  const writeText = options?.writeText ?? writePlainClipboardText
   // Key feedback to content so prop changes clear stale labels without derived-state effects.
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const isMountedRef = useRef(true)
@@ -58,7 +68,7 @@ export function useClipboardTextCopyFeedback(text: string): {
       return false
     }
     try {
-      await window.api.ui.writeClipboardText(text)
+      await writeText(text)
       if (!isMountedRef.current) {
         return true
       }
@@ -73,7 +83,7 @@ export function useClipboardTextCopyFeedback(text: string): {
       scheduleReset()
       return false
     }
-  }, [canCopy, scheduleReset, text])
+  }, [canCopy, scheduleReset, text, writeText])
 
   return { canCopy, copyText, status }
 }

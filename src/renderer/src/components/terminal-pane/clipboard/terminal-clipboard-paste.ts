@@ -6,6 +6,7 @@ import type {
 import { textOnlyLabelsCopiedFiles } from '../../../../../shared/native-chat/input/composer/native-chat-clipboard-event'
 import { TERMINAL_PASTE_MAX_BYTES } from '../input/paste/terminal-paste-limits'
 import type { TerminalPasteTextOptions } from '../input/paste/terminal-paste-model'
+import { withPastedLinks } from '@/components/native-chat/paste/native-chat-pasted-links'
 
 type SaveClipboardImageAsTempFile = (args?: {
   connectionId?: string | null
@@ -20,6 +21,8 @@ export type TerminalClipboardCopiedFiles = {
 }
 
 type PasteTerminalClipboardDeps = {
+  /** Given only for an agent pane, so its prompt keeps rich-text links as Markdown; resolves '' instead of rejecting. */
+  readClipboardHtml?: () => Promise<string>
   readClipboardContent: (
     options: ReadClipboardPasteContentOptions
   ) => Promise<ClipboardPasteContent>
@@ -50,6 +53,7 @@ export type TerminalClipboardPasteResult =
     }
 
 export async function pasteTerminalClipboard({
+  readClipboardHtml,
   readClipboardContent,
   saveClipboardImageAsTempFile,
   copiedFiles,
@@ -81,7 +85,7 @@ export async function pasteTerminalClipboard({
     }
     // Image-only clipboards can reject text reads; still try the screenshot path.
   }
-  const { text } = content
+  let { text } = content
   const copiedFilePaths = content.filePaths.length > 0 ? content.filePaths : eventCopiedFilePaths
   // Unlabelled files beside a picture (screenshot tools, Windows image files) keep the image path.
   if (
@@ -93,6 +97,9 @@ export async function pasteTerminalClipboard({
   ) {
     await copiedFiles.paste(copiedFilePaths)
     return { status: 'pasted', kind: 'file-paths' }
+  }
+  if (text && readClipboardHtml) {
+    text = withPastedLinks(text, await readClipboardHtml())
   }
   if (text) {
     try {

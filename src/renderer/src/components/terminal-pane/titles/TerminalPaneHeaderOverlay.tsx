@@ -3,7 +3,7 @@ import { useAppStore } from '@/store'
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import type { CSSProperties, RefObject } from 'react'
-import { MessageSquarePlus, SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
+import { SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,8 @@ import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChat
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { NativeChatSettingsButton } from '../../native-chat/appearance/NativeChatSettingsButton'
 import { PaneHeaderTitle } from './PaneHeaderTitle'
+import { TerminalPaneHandOffButton } from './TerminalPaneHandOffButton'
+import { TerminalPaneHeaderPromptOutlineButton } from '../prompt-outline/TerminalPaneHeaderPromptOutlineButton'
 import { usePaneHeaderTabSources } from './use-pane-header-title'
 import {
   SESSION_RESTORED_BANNER_TEXT,
@@ -72,6 +74,8 @@ type TerminalPaneHeaderOverlayProps = {
   canResumeInNewNativeChat?: boolean
   canContinueAgentSessionInNewSession?: boolean
   onContinueAgentSessionInNewSession?: (pane: ManagedPane) => void
+  /** Toggles the prompt outline for the pane; omitted by hosts without one. */
+  onTogglePromptOutline?: (pane: ManagedPane) => void
   onSplitPane: (pane: ManagedPane, direction: 'vertical' | 'horizontal') => void
   onBeginPaneDrag: (paneId: number, handle: HTMLElement, event: PointerEvent) => void
   onActivatePaneTitleInteraction: (paneId: number) => void
@@ -114,6 +118,7 @@ export default function TerminalPaneHeaderOverlay({
   canResumeInNewNativeChat,
   canContinueAgentSessionInNewSession,
   onContinueAgentSessionInNewSession,
+  onTogglePromptOutline,
   onSplitPane,
   onBeginPaneDrag,
   onActivatePaneTitleInteraction,
@@ -253,32 +258,16 @@ export default function TerminalPaneHeaderOverlay({
             {/* Actions belong to the active tab; visible inactive groups show titles only. */}
             {showAlwaysOnHeaders ? (
               <div className="pane-title-actions flex shrink-0 items-center">
+                {onTogglePromptOutline && isActivePane && !canShowTerminal ? (
+                  <TerminalPaneHeaderPromptOutlineButton
+                    pane={pane}
+                    onToggle={onTogglePromptOutline}
+                  />
+                ) : null}
                 {canContinueAgentSessionInNewSession && isActivePane ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="pane-title"
-                        size="icon-xs"
-                        aria-label={t(
-                          'components.agentSessionContinuation.handOffToAnotherAgent',
-                          'Hand off to agent'
-                        )}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onContinueAgentSessionInNewSession?.(pane)
-                        }}
-                      >
-                        <MessageSquarePlus className="size-3" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" sideOffset={4}>
-                      {t(
-                        'components.agentSessionContinuation.handOffToAnotherAgent',
-                        'Hand off to agent'
-                      )}
-                    </TooltipContent>
-                  </Tooltip>
+                  <TerminalPaneHandOffButton
+                    onHandOff={() => onContinueAgentSessionInNewSession?.(pane)}
+                  />
                 ) : null}
                 {canShowTerminal && isActivePane ? (
                   <Tooltip>

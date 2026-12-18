@@ -141,6 +141,8 @@ const STATIC_TITLE_COPY = {
   'terminal.paste': () => translate('keybindings.title.terminalPaste', 'Paste into terminal'),
   'terminal.search': () => translate('keybindings.title.terminalSearch', 'Search active pane'),
   'terminal.clear': () => translate('keybindings.title.terminalClear', 'Clear active pane'),
+  'terminal.promptOutline': () =>
+    translate('keybindings.title.terminalPromptOutline', 'Prompt outline for active pane'),
   'terminal.focusNextPane': () =>
     translate('keybindings.title.terminalFocusNextPane', 'Focus next pane'),
   'terminal.focusPreviousPane': () =>

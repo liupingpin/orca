@@ -1,5 +1,9 @@
 // Plain HTTP lacks navigator.clipboard; copy within a user gesture without putting copied text in the DOM.
-export function copyClipboardTextViaExecCommand(text: string, doc: Document = document): boolean {
+export function copyClipboardTextViaExecCommand(
+  text: string,
+  doc: Document = document,
+  html?: string
+): boolean {
   if (typeof doc.execCommand !== 'function' || typeof doc.addEventListener !== 'function') {
     return false
   }
@@ -9,6 +13,9 @@ export function copyClipboardTextViaExecCommand(text: string, doc: Document = do
       return
     }
     event.clipboardData.setData('text/plain', text)
+    if (html !== undefined) {
+      event.clipboardData.setData('text/html', html)
+    }
     // xterm overwrites text/plain during bubbling; preventDefault cannot block later handlers, so stop them too.
     event.stopImmediatePropagation()
     event.preventDefault()

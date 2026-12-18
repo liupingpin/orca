@@ -106,6 +106,7 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
     setTerminalLinkActionRequest((current) => closeTerminalLinkActionRequest(current, dismissed))
   }, [])
   const [searchOpen, setSearchOpen] = useState(false)
+  const [promptOutlineOpen, setPromptOutlineOpen] = useState(false)
   const searchOpenRef = useRef(false)
   // Keyboard callbacks must observe current search state immediately.
   // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
@@ -210,6 +211,8 @@ export function useTerminalPaneFoundation(props: TerminalPaneProps) {
     searchOpen,
     setSearchOpen,
     searchOpenRef,
+    promptOutlineOpen,
+    setPromptOutlineOpen,
     searchStateRef,
     searchInputRef,
     focusSearchInput,
