@@ -15,6 +15,7 @@ export function useTerminalPaneTitleEffects(controller: TerminalPaneMountedContr
     managerRef,
     terminalManager,
     paneCount,
+    paneCwdRef,
     paneLayoutRevision,
     paneTitles,
     paneTransportsRef,
@@ -69,6 +70,7 @@ export function useTerminalPaneTitleEffects(controller: TerminalPaneMountedContr
   useTerminalShutdownBufferCapture({
     clearedScrollbackLeafIdsRef,
     managerRef,
+    paneCwdRef,
     paneTransportsRef,
     setTabLayout,
     setTabLocalOnlyScrollback,

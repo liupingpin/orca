@@ -1,5 +1,11 @@
 import type { ChildProcess } from 'node:child_process'
-import type { SearchOptions, SearchResult } from '../../shared/file-search/code-search-types'
+import type {
+  SearchFileResult,
+  SearchOptions,
+  SearchResult
+} from '../../shared/file-search/code-search-types'
+import { TextSearchProgressBatches } from '../../shared/file-search/text-search-progress-batches'
+import { readRipgrepFileEndPath } from '../../shared/file-search/text-search-file-end'
 import { RipgrepSearchDiagnostics } from '../../shared/ripgrep/ripgrep-search-diagnostics'
 import { SearchSubprocessLineAccumulator } from '../../shared/process-streams/search-subprocess-lines'
 import {
@@ -42,7 +48,8 @@ export function runBundledRipgrepTextSearch({
   wslDistro,
   wslDistroForOutput,
   signal,
-  onSpawn
+  onSpawn,
+  onProgress
 }: {
   options: SearchOptions
   rootPath: string
@@ -51,6 +58,8 @@ export function runBundledRipgrepTextSearch({
   wslDistroForOutput?: string
   signal?: AbortSignal
   onSpawn: (child: ChildProcess) => () => void
+  /** Receives completed files while rg runs; the resolved result stays authoritative. */
+  onProgress?: (files: SearchFileResult[]) => void
 }): Promise<SearchResult> {
   throwIfSignalAborted(signal)
   const maxResults = Math.max(
@@ -61,6 +70,7 @@ export function runBundledRipgrepTextSearch({
     const rgArgs = buildRgArgs(options.query, '.', options)
 
     const acc = createAccumulator()
+    const progress = onProgress ? new TextSearchProgressBatches(onProgress) : null
     const lines = new SearchSubprocessLineAccumulator(undefined, 'discard')
     // rg routed through wsl.exe runs on Linux and reports Linux errno values.
     const diagnostics = new RipgrepSearchDiagnostics(
@@ -89,6 +99,8 @@ export function runBundledRipgrepTextSearch({
         return
       }
       resolved = true
+      // A success path flushed its files first; every other exit drops what is queued.
+      progress?.dispose()
       releaseChild?.()
       lines.clear()
       clearTimeout(killTimeout)
@@ -114,11 +126,20 @@ export function runBundledRipgrepTextSearch({
     }
     const resolveOnce = (code = 0, signal: NodeJS.Signals | null = null): void => {
       const error = diagnostics.failure(code, signal, acc)
+      if (!error && !resolved) {
+        progress?.finish(acc.fileMap.values())
+      }
       finish(error ? Promise.reject(error) : finalize(acc))
     }
     const rejectUnavailable = (): void => finish(Promise.reject(bundledRipgrepUnavailableError()))
     const processLine = (line: string): void => {
       ingestRgJsonLine(line, resultRootPath, acc, maxResults, transformAbsPath)
+      // rg prints a file's matches before its `end` record, so the file is complete here.
+      const endedPath = progress && readRipgrepFileEndPath(line, resultRootPath, transformAbsPath)
+      const ended = endedPath ? acc.fileMap.get(endedPath) : undefined
+      if (ended) {
+        progress?.fileCompleted(ended)
+      }
     }
 
     let nextChild: ReturnType<typeof spawnBundledRipgrep>

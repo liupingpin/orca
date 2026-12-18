@@ -222,6 +222,8 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
     }
     // Commands can change HEAD/index; nudge git UI immediately instead of waiting for polling.
     dispatchTerminalCommandFinishedEvent(session.deps.worktreeId, bestEffortExitCode)
+    // The command may have been a `cd`; the tracked cwd feeds splits and the restart cwd.
+    session.deps.onPaneCwdMayHaveChanged?.(session.pane.id)
     const state = useAppStore.getState()
     const entry = state.agentStatusByPaneKey.get(session.cacheKey)
     const inferenceResult = session.flushPendingInterruptInference()

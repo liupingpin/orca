@@ -26,6 +26,10 @@ import {
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { translate } from '@/i18n/i18n'
+import {
+  searchLocalFilesWithProgress,
+  type SearchProgressHandler
+} from './runtime-file-search-progress'
 
 function quickOpenRemoteUpdateRequiredMessage(): string {
   return translate(
@@ -37,7 +41,9 @@ function quickOpenRemoteUpdateRequiredMessage(): string {
 export async function searchRuntimeFiles(
   context: RuntimeFileOperationArgs,
   options: SearchOptions,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  // Completed files of a local search while it runs; SSH and runtime hosts reply once.
+  onProgress?: SearchProgressHandler
 ): Promise<SearchResult> {
   throwIfSignalAborted(signal)
   if (getRuntimeFileSearchRejectedField(options)) {
@@ -49,11 +55,11 @@ export async function searchRuntimeFiles(
     const cancel = (): void => {
       void window.api.fs.cancelSearch({ requestToken }).catch(() => undefined)
     }
-    const request = window.api.fs.search({
-      ...options,
-      connectionId: context.connectionId,
-      requestToken
-    })
+    const searchArgs = { ...options, connectionId: context.connectionId, requestToken }
+    const request =
+      onProgress && !context.connectionId
+        ? searchLocalFilesWithProgress(searchArgs, onProgress)
+        : window.api.fs.search(searchArgs)
     signal?.addEventListener('abort', cancel, { once: true })
     try {
       if (signal?.aborted) {

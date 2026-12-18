@@ -282,3 +282,29 @@ describe('combined search keyboard with Search text', () => {
     expect(resolveActiveCombinedSearchIndex(model, TEXT_FIRST_ACTIVE_KEY)).toBe(-1)
   })
 })
+
+describe('createCombinedSearchRows while a text scan streams', () => {
+  const text = textResult(2)
+  const base = {
+    names: names(null),
+    textResult: text,
+    textRows: buildSearchRows(text, new Set()),
+    textPending: true
+  }
+
+  it("shows the running scan's streamed rows under the pending row", () => {
+    const streaming = keys(createCombinedSearchRows({ ...base, textStreaming: true }))
+    expect(streaming.slice(streaming.indexOf('text-pending'))).toEqual([
+      'text-pending',
+      'file:/repo/src/a.ts',
+      'match:/repo/src/a.ts:1:1:0',
+      'match:/repo/src/a.ts:2:1:1'
+    ])
+  })
+
+  it("still hides an earlier generation's rows while a scan is pending", () => {
+    const pending = keys(createCombinedSearchRows(base))
+    expect(pending.at(-1)).toBe('text-pending')
+    expect(pending.some((key) => key.startsWith('file:'))).toBe(false)
+  })
+})

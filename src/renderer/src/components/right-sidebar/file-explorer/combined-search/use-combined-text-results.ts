@@ -70,6 +70,9 @@ export function useCombinedTextResults({
   // Pending only while the runner holds an admitted request for this query, so an abort,
   // workspace switch or owner change can never leave the field spinning.
   const textPending = (textQueryActive && pendingQuery === query) || deferredLagging
+  // Rows stored while the runner is still loading can only be the running scan's own stream.
+  const textStreaming =
+    textPending && resultsAreCurrent && searchState?.loading === true && storedResults !== null
 
   return {
     deferredResults,
@@ -79,6 +82,7 @@ export function useCombinedTextResults({
     textRows,
     textError,
     textNotice,
-    textPending
+    textPending,
+    textStreaming
   }
 }

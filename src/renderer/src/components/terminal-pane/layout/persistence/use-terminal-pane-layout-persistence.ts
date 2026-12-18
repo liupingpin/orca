@@ -16,6 +16,8 @@ import {
   retainLayoutScrollback
 } from './terminal-pane-layout-snapshot-merge'
 import { retireLeavesFromTerminalLayout } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-layout-leaf-retirement'
+import { applyPaneCwdsToLayout } from '../../cwd-memory/pane-cwd-persistence'
+import { isLocalCwdPaneTransport } from '../../cwd-memory/pane-cwd-locality'
 
 export function useTerminalPaneLayoutPersistence(controller: TerminalPaneStartupController) {
   const {
@@ -27,6 +29,7 @@ export function useTerminalPaneLayoutPersistence(controller: TerminalPaneStartup
     expandedPaneIdRef,
     managerRef,
     paneCount,
+    paneCwdRef,
     paneTitles,
     paneTitlesRef,
     paneTransportsRef,
@@ -103,6 +106,13 @@ export function useTerminalPaneLayoutPersistence(controller: TerminalPaneStartup
     if (Object.keys(titlesByLeafId).length > 0) {
       layout.titlesByLeafId = titlesByLeafId
     }
+    applyPaneCwdsToLayout(layout, {
+      prior: existing?.cwdsByLeafId,
+      panes: currentPanes,
+      paneCwdMap: paneCwdRef.current,
+      isLocalPane: (paneId) => isLocalCwdPaneTransport(paneTransportsRef.current.get(paneId)),
+      currentLeafIds
+    })
     const hostRetiredLeafIds = hostRetiredLeafIdsRef.current
     if (hostRetiredLeafIds.size > 0) {
       // Why: never retire the last pane here; the host drops a whole tab by itself.
@@ -134,6 +144,7 @@ export function useTerminalPaneLayoutPersistence(controller: TerminalPaneStartup
     containerRef,
     expandedPaneIdRef,
     managerRef,
+    paneCwdRef,
     paneTitlesRef,
     paneTransportsRef,
     remotePaneLayoutPusherRef,

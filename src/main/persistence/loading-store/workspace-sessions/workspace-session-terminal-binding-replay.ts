@@ -189,6 +189,11 @@ export function preserveMissingWorkspaceSessionTerminalBindings(
       layout.titlesByLeafId,
       liveLeafIds
     )
+    const cwdsByLeafId = preserveMissingLeafRecordEntries(
+      priorLayout.cwdsByLeafId,
+      layout.cwdsByLeafId,
+      liveLeafIds
+    )
     if (buffersByLeafId) {
       restoredLayout.buffersByLeafId = buffersByLeafId
     }
@@ -197,6 +202,9 @@ export function preserveMissingWorkspaceSessionTerminalBindings(
     }
     if (titlesByLeafId) {
       restoredLayout.titlesByLeafId = titlesByLeafId
+    }
+    if (cwdsByLeafId) {
+      restoredLayout.cwdsByLeafId = cwdsByLeafId
     }
   }
 

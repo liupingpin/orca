@@ -18,7 +18,7 @@ import {
 import {
   getTextSearchTimeoutMessage,
   getTextSearchTooLongMessage
-} from '@/components/right-sidebar/file-explorer/content-search/useFileSearchRunner'
+} from '@/components/right-sidebar/file-explorer/content-search/text-search-messages'
 import { useAppStore } from '@/store'
 import type { SearchResult } from '../../../../../shared/file-search/code-search-types'
 

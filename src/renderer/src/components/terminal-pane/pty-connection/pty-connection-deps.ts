@@ -101,6 +101,8 @@ export type PtyConnectionDeps = {
   clearExitedPanePtyLayoutBindingForLeaf?: (leafId: string, exitedPtyId: string) => void
   /** Settles the captured one-shot startup only after this pane owns a concrete PTY. */
   onStartupBound?: () => void
+  /** A shell command finished, so the pane may have changed folder; refresh its tracked cwd. */
+  onPaneCwdMayHaveChanged?: (paneId: number) => void
   /** Re-renders mobile lock overlays for fit/driver state that arrived before this pane bound its PTY. */
   refreshMobileOverlays?: () => void
   deferPtyInput?: (paneId: number, data: string, forward: (data: string) => void) => void

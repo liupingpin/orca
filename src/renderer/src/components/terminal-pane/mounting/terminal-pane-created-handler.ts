@@ -29,6 +29,7 @@ import type { TerminalPaneManagerOptionsContext } from './terminal-pane-mount-co
 import { installTerminalPaneInputHandling } from '../input/terminal-pane-pane-input'
 import { installTerminalPaneLinkHandling } from '../links/terminal-pane-pane-links'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
+import { resolvePaneSpawnCwd } from '../cwd-memory/restored-pane-spawn-cwd'
 
 export function createTerminalPaneCreatedHandler(
   context: TerminalPaneManagerOptionsContext
@@ -89,10 +90,17 @@ export function createTerminalPaneCreatedHandler(
     )
     refs.osc52DisposablesRef.current.set(pane.id, osc52Disposable)
 
+    // Split source, else a cold-restored pane's saved cwd, outranks the tab's startup cwd.
+    const paneSpawnCwd = resolvePaneSpawnCwd({
+      layout: deps.initialLayoutRef.current,
+      leafId: pane.leafId,
+      worktreeId: deps.worktreeId,
+      spawnHints: effectiveSpawnHints
+    })
     const existingPaneCwd = paneCwdRef.current.get(pane.id)
     if (!existingPaneCwd) {
       paneCwdRef.current.set(pane.id, {
-        cwd: resolvePaneSeedCwd(effectiveSpawnHints?.cwd, ptyDeps.cwd ?? ''),
+        cwd: resolvePaneSeedCwd(paneSpawnCwd, ptyDeps.cwd ?? ''),
         confirmed: false,
         ...(effectiveSpawnHints?.cwdPromise
           ? {
@@ -197,7 +205,7 @@ export function createTerminalPaneCreatedHandler(
             claimedDeferredSplitHandoff?.preconnectInput
           )
         : {}),
-      ...(effectiveSpawnHints?.cwd ? { cwd: effectiveSpawnHints.cwd } : {}),
+      ...(paneSpawnCwd ? { cwd: paneSpawnCwd } : {}),
       ...(effectiveSpawnHints?.cwdPromise ? { cwdPromise: effectiveSpawnHints.cwdPromise } : {}),
       ...(effectiveSpawnHints?.placement
         ? {

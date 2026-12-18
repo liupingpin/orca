@@ -55,7 +55,8 @@ beforeEach(() => {
           new Promise<SearchResult>((resolve) =>
             requests.push({ query: options.query, caseSensitive: options.caseSensitive, resolve })
           ),
-        cancelSearch: async () => undefined
+        cancelSearch: async () => undefined,
+        onSearchProgress: () => () => undefined
       }
     }
   })

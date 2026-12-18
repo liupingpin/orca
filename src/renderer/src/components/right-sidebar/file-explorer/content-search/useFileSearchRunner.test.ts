@@ -2,7 +2,11 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import type { SearchResult } from '../../../../../../shared/file-search/code-search-types'
+import type {
+  SearchFileResult,
+  SearchProgressEvent,
+  SearchResult
+} from '../../../../../../shared/file-search/code-search-types'
 import { useFileSearchRunner } from './useFileSearchRunner'
 
 const WORKTREE_ID = 'wt-1'
@@ -12,7 +16,13 @@ const updateActiveSearchState: Parameters<
 >[0]['updateActiveSearchState'] = (updates) =>
   useAppStore.getState().updateFileSearchState(WORKTREE_ID, updates)
 const initial = useAppStore.getState()
-const pending: { query: string; resolve: (result: SearchResult) => void }[] = []
+const pending: {
+  query: string
+  streamId?: string
+  resolve: (result: SearchResult) => void
+}[] = []
+// Not reset per test: the client keeps one shared subscription while any search is in flight.
+let progressListeners: ((event: SearchProgressEvent) => void)[] = []
 
 function resultFor(query: string): SearchResult {
   return {
@@ -35,9 +45,17 @@ beforeEach(() => {
     api: {
       ...window.api,
       fs: {
-        search: (options: { query: string }) =>
-          new Promise<SearchResult>((resolve) => pending.push({ query: options.query, resolve })),
-        cancelSearch: async () => undefined
+        search: (options: { query: string; streamId?: string }) =>
+          new Promise<SearchResult>((resolve) =>
+            pending.push({ query: options.query, streamId: options.streamId, resolve })
+          ),
+        cancelSearch: async () => undefined,
+        onSearchProgress: (listener: (event: SearchProgressEvent) => void) => {
+          progressListeners.push(listener)
+          return () => {
+            progressListeners = progressListeners.filter((entry) => entry !== listener)
+          }
+        }
       }
     }
   })
@@ -158,5 +176,109 @@ describe('text search runner publication', () => {
     act(() => result.current.executeSearch('x', { allowShortQuery: true }))
     await settle(300)
     expect(pending.map((request) => request.query)).toEqual(['x'])
+  })
+})
+
+function matchFile(name: string): SearchFileResult {
+  return {
+    filePath: `/repo/${name}`,
+    relativePath: name,
+    matches: [{ line: 1, column: 1, matchLength: 4, lineContent: 'cart' }],
+    matchCount: 1
+  }
+}
+
+async function stream(index: number, files: SearchFileResult[]): Promise<void> {
+  await act(async () => {
+    for (const listener of progressListeners) {
+      listener({ streamId: pending[index]?.streamId ?? '', files })
+    }
+  })
+}
+
+describe('text search runner streaming', () => {
+  const render = () =>
+    renderHook(() =>
+      useFileSearchRunner({
+        activeWorktreeId: WORKTREE_ID,
+        worktreePath: '/repo',
+        updateActiveSearchState
+      })
+    )
+  const shownPaths = (): string[] | undefined =>
+    stored()?.results?.files.map((file) => file.relativePath)
+
+  it('paints completed files while the scan runs, then commits the settled reply', async () => {
+    const { result } = render()
+    act(() => result.current.executeSearch('cart'))
+    await settle(300)
+    expect(pending[0]?.streamId).toBeTruthy()
+    expect(stored()?.results).toBeNull()
+
+    await stream(0, [matchFile('a.ts')])
+    expect(shownPaths()).toEqual(['a.ts'])
+    expect(stored()?.results?.truncated).toBe(false)
+    expect(stored()?.resultOwner).not.toBeNull()
+    expect(stored()?.loading).toBe(true)
+
+    // Batches inside the 100ms window coalesce into one trailing repaint.
+    await stream(0, [matchFile('b.ts')])
+    await stream(0, [matchFile('c.ts')])
+    expect(shownPaths()).toEqual(['a.ts'])
+    await settle(100)
+    expect(shownPaths()).toEqual(['a.ts', 'b.ts', 'c.ts'])
+
+    await act(async () => pending[0]?.resolve(resultFor('cart')))
+    expect(shownPaths()).toEqual(['cart.ts'])
+    expect(stored()?.loading).toBe(false)
+  })
+
+  it('never lets a trailing repaint overwrite the settled reply', async () => {
+    const { result } = render()
+    act(() => result.current.executeSearch('cart'))
+    await settle(300)
+    await stream(0, [matchFile('a.ts')])
+    await stream(0, [matchFile('b.ts')])
+    await act(async () => pending[0]?.resolve(resultFor('cart')))
+    await settle(200)
+    expect(shownPaths()).toEqual(['cart.ts'])
+  })
+
+  it("marks a superseded scan's streamed rows truncated and no longer loading", async () => {
+    const { result } = render()
+    act(() => result.current.executeSearch('cart'))
+    await settle(300)
+    await stream(0, [matchFile('a.ts')])
+
+    act(() => result.current.executeSearch('cart'))
+    expect(shownPaths()).toEqual(['a.ts'])
+    expect(stored()?.results?.truncated).toBe(true)
+    expect(stored()?.loading).toBe(false)
+
+    // The stale scan's late batches and reply never reach the panel.
+    await stream(0, [matchFile('late.ts')])
+    await settle(100)
+    expect(shownPaths()).toEqual(['a.ts'])
+  })
+
+  it('drops streamed rows when the query is cleared mid-scan', async () => {
+    const { result } = render()
+    act(() => result.current.executeSearch('cart'))
+    await settle(300)
+    await stream(0, [matchFile('a.ts')])
+    act(() => result.current.cancelPendingSearch())
+    expect(stored()?.results).toBeNull()
+    expect(stored()?.loading).toBe(false)
+  })
+
+  it('leaves a settled list alone when the next search starts', async () => {
+    const { result } = render()
+    act(() => result.current.executeSearch('cart'))
+    await settle(300)
+    await stream(0, [matchFile('a.ts')])
+    await act(async () => pending[0]?.resolve(resultFor('cart')))
+    act(() => result.current.executeSearch('cars'))
+    expect(stored()?.results?.truncated).toBe(false)
+    expect(shownPaths()).toEqual(['cart.ts'])
   })
 })

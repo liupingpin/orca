@@ -52,7 +52,8 @@ function installLocal(): void {
       fs: {
         search: (options: { query: string }) =>
           new Promise<SearchResult>((resolve) => respond(options.query, () => resolve(EMPTY))),
-        cancelSearch: async () => undefined
+        cancelSearch: async () => undefined,
+        onSearchProgress: () => () => undefined
       }
     }
   })
@@ -79,7 +80,8 @@ function installPaired(): void {
           localScansWhilePaired.push(options.query)
           return Promise.reject(new Error('a paired workspace must not search locally'))
         },
-        cancelSearch: async () => undefined
+        cancelSearch: async () => undefined,
+        onSearchProgress: () => () => undefined
       },
       runtimeEnvironments: {
         ...window.api?.runtimeEnvironments,

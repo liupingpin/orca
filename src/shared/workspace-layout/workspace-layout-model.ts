@@ -91,6 +91,8 @@ export type LayoutLeaf = {
   ptyGeneration?: number
   incarnationId?: string
   title?: string
+  /** Last known local shell cwd; a cold-restored pane respawns here. */
+  cwd?: string
   /** Last grid used to size the terminal at startup. */
   lastGrid?: TerminalGrid
   /** Slept pane record; mutually exclusive with resume. */

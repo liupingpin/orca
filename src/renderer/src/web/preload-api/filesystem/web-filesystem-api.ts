@@ -197,6 +197,8 @@ export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
     watchWorktree: () => Promise.resolve(undefined),
     unwatchWorktree: () => Promise.resolve(undefined),
     onFsChanged: () => noopUnsubscribe,
+    // Paired-web searches go over runtime RPC, which never streams.
+    onSearchProgress: () => noopUnsubscribe,
     onWatchPaused: () => noopUnsubscribe
   }
 }

@@ -127,7 +127,8 @@ export function useCombinedSearch({
     textRows,
     textError,
     textNotice,
-    textPending
+    textPending,
+    textStreaming
   } = useCombinedTextResults({
     query,
     forcedShortQuery,
@@ -153,6 +154,7 @@ export function useCombinedSearch({
         textResult: liveTextResult,
         textRows,
         textPending,
+        textStreaming,
         namesError: hasQuery ? namesError : null,
         textError,
         textNotice
@@ -168,7 +170,8 @@ export function useCombinedSearch({
       textNotice,
       textPending,
       textQueryActive,
-      textRows
+      textRows,
+      textStreaming
     ]
   )
 
