@@ -39,6 +39,10 @@ type FileExplorerToolbarProps = {
   onToggleGitIgnoredFiles: () => void
   showDotfiles: boolean
   onToggleDotfiles: () => void
+  /** The reveal item stays out of the menu when nothing is excluded. */
+  excludedFolderCount: number
+  showExcludedFolders: boolean
+  onToggleExcludedFolders: () => void
   searchOpen: boolean
   hasActiveSearchFilters: boolean
   searchRegionId?: string
@@ -73,6 +77,9 @@ export function FileExplorerToolbar({
   onToggleGitIgnoredFiles,
   showDotfiles,
   onToggleDotfiles,
+  excludedFolderCount,
+  showExcludedFolders,
+  onToggleExcludedFolders,
   searchOpen,
   hasActiveSearchFilters,
   searchRegionId,
@@ -228,6 +235,16 @@ export function FileExplorerToolbar({
                 'auto.components.right.sidebar.FileExplorerToolbar.d238264654',
                 'Show Git Ignored Files'
               )}
+            </DropdownMenuCheckboxItem>
+          ) : null}
+          {excludedFolderCount > 0 ? (
+            <DropdownMenuCheckboxItem
+              checked={showExcludedFolders}
+              onCheckedChange={onToggleExcludedFolders}
+            >
+              {t('fileExplorer.excludedPaths.showExcluded', 'Show Excluded Files ({{count}})', {
+                count: excludedFolderCount
+              })}
             </DropdownMenuCheckboxItem>
           ) : null}
           {hostOnly ? null : (

@@ -11,6 +11,7 @@ import {
   isPathIgnored
 } from '../../../../../../shared/git/status/git-path-decoration'
 import { useFileExplorerIgnoredPaths } from './use-file-explorer-ignored-paths'
+import { isWorkspaceExcludedRelPath } from '../../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 import {
   useFileExplorerNesting,
   type FileExplorerNestingOptions
@@ -26,6 +27,8 @@ type VisibleFileExplorerRowProjectionOptions = {
   ignoredSet: Set<string>
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
+  /** Workspace-relative excluded entries; empty while revealed. */
+  excludedPaths?: readonly string[]
   /** File nesting rules and expanded nest parents; null disables nesting. */
   nesting?: FileExplorerNestingOptions | null
 }
@@ -82,6 +85,12 @@ export function createVisibleFileExplorerRowProjection(
   }
   const shouldHideRow = (row: TreeNode): boolean => {
     if (!options.showDotfiles && isDotfileRelativePath(row.relativePath, worktreePath)) {
+      return true
+    }
+    // An excluded folder is never expanded into, so hiding it hides its subtree.
+    if (
+      isWorkspaceExcludedRelPath(row.relativePath, options.excludedPaths ?? EMPTY_RELATIVE_PATHS)
+    ) {
       return true
     }
     return !options.showGitIgnoredFiles && isPathIgnored(options.ignoredSet, row.relativePath)
@@ -196,7 +205,8 @@ export function useFileExplorerVisibleRowProjection(
   expanded: Set<string>,
   activeRepoSupportsGit: boolean,
   showDotfiles: boolean,
-  displayRootPath: string | null = worktreePath
+  displayRootPath: string | null = worktreePath,
+  excludedPaths: readonly string[] = EMPTY_RELATIVE_PATHS
 ): {
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
@@ -243,11 +253,13 @@ export function useFileExplorerVisibleRowProjection(
           ignoredSet,
           showDotfiles,
           showGitIgnoredFiles,
+          excludedPaths,
           nesting
         }
       ),
     [
       dirCache,
+      excludedPaths,
       expanded,
       ignoredSet,
       nesting,

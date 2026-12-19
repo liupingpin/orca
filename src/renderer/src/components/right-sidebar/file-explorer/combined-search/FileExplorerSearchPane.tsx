@@ -60,6 +60,7 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
   worktreePath,
   displayRootPath,
   showDotfiles,
+  excludedPaths,
   showGitIgnoredFiles,
   activeRepoSupportsGit,
   scopeLabel,
@@ -74,6 +75,8 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
   worktreePath: string | null
   displayRootPath: string | null
   showDotfiles: boolean
+  /** Excluded entries kept out of name matches; empty while the tree reveals them. */
+  excludedPaths: readonly string[]
   showGitIgnoredFiles: boolean
   activeRepoSupportsGit: boolean
   scopeLabel?: string
@@ -94,6 +97,7 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
       worktreePath,
       displayRootPath,
       showDotfiles,
+      excludedPaths,
       // Why: legacy hosts still return ignored files; rank deeper so hiding them leaves five rows.
       remotePreviewLimit:
         !showGitIgnoredFiles && activeRepoSupportsGit ? IGNORE_CHECK_WINDOW : undefined

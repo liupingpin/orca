@@ -27,6 +27,7 @@ import { FileExplorerToolbar } from './FileExplorerToolbar'
 import { folderRelativePathToIncludeGlob } from '../content-search/file-search-include-pattern'
 import { FileExplorerSearchPane } from '../combined-search/FileExplorerSearchPane'
 import { useFileExplorerSearchOpenState } from './use-file-explorer-search-open-state'
+import { useWorkspaceExcludedFoldersReveal } from './use-workspace-excluded-folders-reveal'
 import { useNameMatchRowActions } from '../combined-search/use-name-match-row-actions'
 import { useFileExplorerManualRefresh } from './useFileExplorerManualRefresh'
 import { useFileExplorerTree } from '../tree/useFileExplorerTree'
@@ -74,6 +75,7 @@ function FileExplorerFiles(): React.JSX.Element {
     activeWorktreeId ? (s.showDotfilesByWorktree[activeWorktreeId] ?? true) : true
   )
   const toggleShowDotfilesForWorktree = useAppStore((s) => s.toggleShowDotfilesForWorktree)
+  const excludedFolders = useWorkspaceExcludedFoldersReveal(activeWorktreeId)
 
   const savedRoot = useAppStore((s) =>
     activeWorktreeId ? s.explorerDisplayRootByWorktree[activeWorktreeId] : undefined
@@ -146,7 +148,8 @@ function FileExplorerFiles(): React.JSX.Element {
     expanded,
     activeRepoSupportsGit,
     showDotfiles,
-    visibleFilesWorktreePath ? displayRootPath : null
+    visibleFilesWorktreePath ? displayRootPath : null,
+    excludedFolders.hiddenPaths
   )
   const visibleRowCount = rowProjection.getVisibleCount()
   const manualRefresh = useFileExplorerManualRefresh(tree.refreshTree)
@@ -268,6 +271,7 @@ function FileExplorerFiles(): React.JSX.Element {
           onToggleGitIgnoredFiles={toggleGitIgnoredFiles}
           showDotfiles={showDotfiles}
           onToggleDotfiles={handleToggleDotfiles}
+          {...excludedFolders.toolbarProps}
           searchOpen={searchOpen}
           hasActiveSearchFilters={hasActiveSearchFilters}
           searchRegionId={searchRegionId}
@@ -304,6 +308,7 @@ function FileExplorerFiles(): React.JSX.Element {
           worktreePath={worktreePath}
           displayRootPath={displayRootPath}
           showDotfiles={showDotfiles}
+          excludedPaths={excludedFolders.hiddenPaths}
           showGitIgnoredFiles={showGitIgnoredFiles}
           activeRepoSupportsGit={activeRepoSupportsGit}
           scopeLabel={rootOptions?.find((option) => option.value === rootChoice)?.label}
@@ -324,6 +329,7 @@ function FileExplorerFiles(): React.JSX.Element {
               paneState={paneState}
               rowProjection={rowProjection}
               ignoredByRelativePath={ignoredByRelativePath}
+              revealedExcludedPaths={excludedFolders.revealedPaths}
               rowExpandedPaths={rowExpandedPaths}
               visibleRowCount={visibleRowCount}
               handleExplorerBackgroundContextMenuCapture={

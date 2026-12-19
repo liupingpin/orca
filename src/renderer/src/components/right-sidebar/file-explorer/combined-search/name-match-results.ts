@@ -8,6 +8,7 @@ import {
   splitFileNameFilterTokens
 } from '../../../../../../shared/file-listing/file-name-filter-tokens'
 import { isDotfileRelativePath } from '../tree/file-explorer-entries'
+import { isWorkspaceExcludedRelPath } from '../../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 
 export const NAME_MATCH_PREVIEW_LIMIT = 5
 
@@ -107,6 +108,7 @@ export function findNameMatches({
   worktreePath,
   displayRootPath,
   showDotfiles,
+  excludedPaths = [],
   limit
 }: {
   candidates: NameMatchCandidates
@@ -114,6 +116,8 @@ export function findNameMatches({
   worktreePath: string
   displayRootPath: string
   showDotfiles: boolean
+  /** Workspace-relative excluded entries; empty while they are revealed. */
+  excludedPaths?: readonly string[]
   /** null returns every match, fully sorted. */
   limit: number | null
 }): NameMatchResults {
@@ -137,6 +141,9 @@ export function findNameMatches({
       continue
     }
     if (!showDotfiles && isDotfileRelativePath(relativePath, worktreePath)) {
+      continue
+    }
+    if (excludedPaths.length > 0 && isWorkspaceExcludedRelPath(relativePath, excludedPaths)) {
       continue
     }
     total += 1

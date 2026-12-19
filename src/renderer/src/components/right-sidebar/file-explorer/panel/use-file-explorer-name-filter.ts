@@ -14,6 +14,7 @@ import {
 
 const NO_NAME_MATCHES: NameMatchResults = { total: 0, matches: [] }
 const NO_CANDIDATES: NameMatchCandidates = []
+const NO_EXCLUDED_PATHS: readonly string[] = []
 
 type UseFileExplorerNameFilterResult = {
   hasNameFilterQuery: boolean
@@ -34,6 +35,7 @@ export function useFileExplorerNameFilter({
   worktreePath,
   displayRootPath,
   showDotfiles,
+  excludedPaths = NO_EXCLUDED_PATHS,
   remotePreviewLimit = NAME_MATCH_PREVIEW_LIMIT
 }: {
   query: string
@@ -41,6 +43,7 @@ export function useFileExplorerNameFilter({
   worktreePath: string | null
   displayRootPath: string | null
   showDotfiles: boolean
+  excludedPaths?: readonly string[]
   /** Legacy remote listings can include ignored paths that consume preview slots. */
   remotePreviewLimit?: number
 }): UseFileExplorerNameFilterResult {
@@ -80,11 +83,13 @@ export function useFileExplorerNameFilter({
       worktreePath,
       displayRootPath: displayRootPath ?? worktreePath,
       showDotfiles,
+      excludedPaths,
       limit: showAll ? null : previewLimit
     })
   }, [
     candidates,
     displayRootPath,
+    excludedPaths,
     hasNameFilterQuery,
     loading,
     previewLimit,

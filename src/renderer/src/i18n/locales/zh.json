@@ -27541,6 +27541,15 @@
       "fileOptionCollapsedWithFolder_one": "{{name}}，{{folder}}，{{count}} 处匹配，已折叠",
       "fileOptionExpanded_one": "{{name}}，{{count}} 处匹配，已展开",
       "fileOptionExpandedWithFolder_one": "{{name}}，{{folder}}，{{count}} 处匹配，已展开"
+    },
+    "excludedPaths": {
+      "excludeAction": "从搜索中排除",
+      "excludeFileAction": "排除此文件",
+      "includeAction": "取消排除",
+      "excluded": "已将 {{path}} 从搜索中排除",
+      "included": "{{path}} 已恢复到搜索中",
+      "failed": "无法更新排除项",
+      "showExcluded": "显示已排除的文件（{{count}}）"
     }
   },
   "sparsePreset": {

@@ -27779,6 +27779,15 @@
       "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, expanded",
       "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, expanded",
       "matchOption": "Line {{line}}: {{preview}}"
+    },
+    "excludedPaths": {
+      "excludeAction": "Exclude from Search",
+      "excludeFileAction": "Exclude This File",
+      "includeAction": "Stop Excluding from Search",
+      "excluded": "{{path}} is excluded from search",
+      "included": "{{path}} is back in search",
+      "failed": "Could not update excluded files",
+      "showExcluded": "Show Excluded Files ({{count}})"
     }
   },
   "sparsePreset": {
