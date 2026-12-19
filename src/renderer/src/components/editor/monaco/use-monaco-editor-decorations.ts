@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type MutableRefObject,
+  type RefObject
+} from 'react'
 import type { editor } from 'monaco-editor'
 import { monaco } from '@/lib/editor/monaco/monaco-setup'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -23,6 +30,7 @@ export type MonacoEditorDecorations = {
 // Keep model-owned decorations together so swaps and unmounts release their resources.
 export function useMonacoEditorDecorations(params: {
   editorRef: MutableRefObject<editor.IStandaloneCodeEditor | null>
+  fileId: string
   mountedEditor: editor.IStandaloneCodeEditor | null
   content: string
   language: string
@@ -30,9 +38,11 @@ export function useMonacoEditorDecorations(params: {
   conflictDecorationsEnabled: boolean
   readOnly: boolean
   propsRef: MonacoEditorPropsRef
-  vimStatusBarRef: MutableRefObject<HTMLDivElement | null>
-  vimModeEnabled: boolean
-  vimImeSuppressionEnabled: boolean
+  vim: {
+    vimStatusBarRef: RefObject<HTMLDivElement | null>
+    vimModeEnabled: boolean
+    vimImeSuppressionEnabled: boolean
+  }
 }): MonacoEditorDecorations {
   const {
     editorRef,
@@ -42,11 +52,9 @@ export function useMonacoEditorDecorations(params: {
     markdownDocuments,
     conflictDecorationsEnabled,
     readOnly,
-    propsRef,
-    vimStatusBarRef,
-    vimModeEnabled,
-    vimImeSuppressionEnabled
+    propsRef
   } = params
+  const { vimStatusBarRef, vimModeEnabled, vimImeSuppressionEnabled } = params.vim
   const uiLanguageRevision = useUiLanguageRevision()
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))

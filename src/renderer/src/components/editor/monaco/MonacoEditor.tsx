@@ -246,6 +246,7 @@ export default function MonacoEditor({
 
   const decorations = useMonacoEditorDecorations({
     editorRef,
+    fileId,
     mountedEditor,
     content,
     language,
@@ -253,9 +254,7 @@ export default function MonacoEditor({
     conflictDecorationsEnabled,
     readOnly,
     propsRef,
-    vimStatusBarRef: vim.vimStatusBarRef,
-    vimModeEnabled: vim.vimModeEnabled,
-    vimImeSuppressionEnabled: vim.vimImeSuppressionEnabled
+    vim
   })
 
   const handleMount = useMonacoEditorMount({
