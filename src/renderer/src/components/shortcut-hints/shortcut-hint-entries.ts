@@ -1,6 +1,6 @@
 import {
-  getEffectiveKeybindingsForDefinition,
-  keybindingIsActiveInContext
+  bindingIsActiveInContext,
+  getEffectiveKeybindingsForDefinition
 } from '../../../../shared/keybindings/effective'
 import { formatKeybindingList } from '../../../../shared/keybindings/formatting'
 import { parseKeybinding } from '../../../../shared/keybindings/parser'
@@ -80,12 +80,17 @@ export function collectShortcutHintEntries(
   }
   const entries: ShortcutHintEntry[] = []
   for (const definition of definitions) {
-    // Orca-first keeps app shortcuts live in terminals; only terminal-first narrows the list.
-    if (!keybindingIsActiveInContext(definition, { context, terminalShortcutPolicy })) {
-      continue
-    }
     // Disabled actions come back as an empty list, which is also how unbound ones read.
     for (const binding of getEffectiveKeybindingsForDefinition(definition, platform, overrides)) {
+      // Terminal-first yields chord by chord (Ctrl+W goes to the shell, Ctrl+Shift+W stays).
+      if (
+        !bindingIsActiveInContext(definition, binding, platform, {
+          context,
+          terminalShortcutPolicy
+        })
+      ) {
+        continue
+      }
       const parsed = parseKeybinding(binding)
       // A double-tap gesture has no held-modifier state to hang a hint off.
       if (!parsed || parsed.doubleTapModifier || !parsed.key) {
