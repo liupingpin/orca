@@ -21,6 +21,7 @@ import { EditorPanelActionsMenu } from './EditorPanelActionsMenu'
 import { EditorFileLocationMenuItems } from './EditorFileLocationMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import { EditorPanelHeaderPath } from './EditorPanelHeaderPath'
+import { MarkdownPreviewToSideButton } from './MarkdownPreviewToSideButton'
 import { EditorRevealInWorkspaceButton } from './EditorRevealInWorkspaceButton'
 import { useDiffNavigation } from '../../diff/review/diff-navigation-context'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
@@ -61,6 +62,7 @@ type EditorPanelHeaderProps = {
   onOpenDiffTargetFile: (preferredMarkdownViewMode?: 'rich') => void
   onOpenPreview: () => void
   onOpenMarkdownPreview: () => void
+  markdownPreviewSide?: { isOpenToSide: boolean; openToSide: () => void }
   onToggleSideBySide: () => void
   onEditorToggleChange: (next: EditorToggleValue) => void
   onToggleMarkdownTableOfContents: () => void
@@ -99,6 +101,7 @@ export function EditorPanelHeader({
   onOpenDiffTargetFile,
   onOpenPreview,
   onOpenMarkdownPreview,
+  markdownPreviewSide,
   onToggleSideBySide,
   onEditorToggleChange,
   onToggleMarkdownTableOfContents,
@@ -164,6 +167,7 @@ export function EditorPanelHeader({
         canShowMarkdownPreview={canShowMarkdownPreview}
         onCopyPath={onCopyPath}
         onOpenMarkdownPreview={onOpenMarkdownPreview}
+        onOpenMarkdownPreviewToSide={markdownPreviewSide?.openToSide}
       />
       {isSingleDiff && (
         <SendNotesSlot className="ml-1">
@@ -203,6 +207,12 @@ export function EditorPanelHeader({
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
+      )}
+      {canShowMarkdownPreview && markdownPreviewSide && (
+        <MarkdownPreviewToSideButton
+          isOpen={markdownPreviewSide.isOpenToSide}
+          onClick={markdownPreviewSide.openToSide}
+        />
       )}
       {isSingleDiff && (
         <TooltipProvider>
