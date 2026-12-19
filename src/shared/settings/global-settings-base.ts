@@ -42,6 +42,7 @@ import type { KeybindingGlobalSettings } from '../keybindings/global-settings'
 import type { FloatingWorkspaceRolloutSettings } from './floating-workspace-settings-types'
 import type { WorkspaceBoardRolloutSettings } from './workspace-board-availability'
 import type { FileNestingGlobalSettings } from '../file-listing/file-nesting-patterns'
+import type { FilesExcludeGlobalSettings } from '../workspace/excluded-paths/files-exclude-settings'
 import type { WorkspaceCleanupPolicySettings } from '../workspace-cleanup/workspace-cleanup-policy'
 import type { PRAutoRefreshSettings } from '../source-control/hosted-review/review-refresh-policy'
 import type { GiteaGlobalSettings } from '../source-control/gitea-settings'
@@ -129,6 +130,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   FloatingWorkspaceRolloutSettings &
   WorkspaceBoardRolloutSettings &
   FileNestingGlobalSettings &
+  FilesExcludeGlobalSettings &
   WslDriveLegacyGitSetting & {
     /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean

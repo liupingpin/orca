@@ -1,4 +1,5 @@
 import type { AppState } from '../../types'
+import { normalizeWorkspaceExcludedPaths } from '../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 import { getWorkspaceExcludeRoot, rebaseWorkspaceExcludedPaths } from './workspace-exclude-root'
 
 const EMPTY: readonly string[] = []
@@ -10,9 +11,12 @@ const EMPTY: readonly string[] = []
 export type WorkspaceExcludeScope = 'files' | 'search'
 
 // Optional: partial store states (tests, early boot) may not carry the lookup yet.
-type ExcludedPathsState = Partial<Pick<AppState, 'getKnownWorktreeById'>>
+type ExcludedPathsState = Partial<Pick<AppState, 'getKnownWorktreeById' | 'settings'>>
 
-/** Everything the given workspace keeps out of its tree (`files`) or its searches (`search`). */
+/**
+ * Everything the given workspace keeps out of its tree (`files`) or its searches
+ * (`search`): its own entries plus the global `filesExcludePatterns`.
+ */
 export function getWorkspaceExcludedPaths(
   state: ExcludedPathsState,
   worktreeId: string | null,
@@ -21,7 +25,13 @@ export function getWorkspaceExcludedPaths(
   if (!worktreeId) {
     return EMPTY
   }
-  return state.getKnownWorktreeById?.(worktreeId)?.excludedPaths ?? EMPTY
+  const workspacePaths = state.getKnownWorktreeById?.(worktreeId)?.excludedPaths ?? EMPTY
+  const globalPatterns = state.settings?.filesExcludePatterns ?? EMPTY
+  if (globalPatterns.length === 0 || workspacePaths.length === 0) {
+    // Each half is normalized where it is stored.
+    return workspacePaths.length === 0 ? globalPatterns : workspacePaths
+  }
+  return normalizeWorkspaceExcludedPaths([...workspacePaths, ...globalPatterns])
 }
 
 /**

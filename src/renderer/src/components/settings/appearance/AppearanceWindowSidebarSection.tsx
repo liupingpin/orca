@@ -15,6 +15,8 @@ import { useAvailableStatusBarToggles } from '../../status-bar/composition/use-a
 import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearance-search'
 import { getFileNestingEntry } from './appearance-file-nesting-search'
 import { FileNestingSetting } from './FileNestingSetting'
+import { getFilesExcludePatternsEntry } from './appearance-files-exclude-search'
+import { FilesExcludePatternsSetting } from './FilesExcludePatternsSetting'
 import {
   getSidebarEntries,
   getLeftSidebarAppearanceEntry,
@@ -77,6 +79,7 @@ export function AppearanceWindowSidebarSection({
   const layoutEntries = getLayoutEntries()
   const followSymlinkEntry = getFollowSymlinkedDirectoriesEntry(t)
   const fileNestingEntry = getFileNestingEntry(t)
+  const filesExcludeEntry = getFilesExcludePatternsEntry(t)
   const statusBarTitle = t('auto.components.settings.AppearancePane.3a5d06686d', 'Status bar')
   const statusBarDescription = t(
     'auto.components.settings.AppearancePane.statusBarDescription',
@@ -392,6 +395,9 @@ export function AppearanceWindowSidebarSection({
               </SearchableSetting>
               <SearchableSetting {...fileNestingEntry}>
                 <FileNestingSetting settings={settings} updateSettings={updateSettings} />
+              </SearchableSetting>
+              <SearchableSetting {...filesExcludeEntry}>
+                <FilesExcludePatternsSetting settings={settings} updateSettings={updateSettings} />
               </SearchableSetting>
             </SettingsGroupSubsection>
           ) : null}

@@ -1682,6 +1682,17 @@
         "test": "test"
       }
     },
+    "filesExcludePatterns": {
+      "label": "Exclude file patterns",
+      "description": "Matching files are hidden from the file tree, Quick Open and searches in every project, but stay under version control. Merged with each workspace's own excluded paths.",
+      "placeholder": "e.g. *.meta",
+      "remove": "Remove {{pattern}}",
+      "keywords": {
+        "exclude": "exclude",
+        "hide": "hide",
+        "glob": "glob"
+      }
+    },
     "accounts": {
       "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
       "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default."
@@ -27784,8 +27795,12 @@
       "excludeAction": "Exclude from Search",
       "excludeFileAction": "Exclude This File",
       "includeAction": "Stop Excluding from Search",
+      "excludePatternAction": "Exclude All {{pattern}} Files",
+      "stopExcludingPatternAction": "Stop Excluding {{pattern}}",
       "excluded": "{{path}} is excluded from search",
       "included": "{{path}} is back in search",
+      "patternExcluded": "{{pattern}} files are now hidden in every project",
+      "patternIncluded": "{{pattern}} files are back",
       "failed": "Could not update excluded files",
       "showExcluded": "Show Excluded Files ({{count}})"
     }

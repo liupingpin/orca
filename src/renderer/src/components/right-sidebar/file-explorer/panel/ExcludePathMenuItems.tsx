@@ -7,12 +7,18 @@ import { getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store/index'
 import { getWorkspaceExcludeRoot } from '@/store/workspaces/excluded-paths/workspace-exclude-root'
 import { normalizeRelativePath } from '../../../../../../shared/file-access/cross-platform-path'
-import { normalizeWorkspaceExcludedPaths } from '../../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
+import {
+  isWorkspaceExcludedRelPath,
+  normalizeWorkspaceExcludedPaths
+} from '../../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
+
+const NO_PATTERNS: string[] = []
 
 /**
  * Hides a file or folder from this workspace's tree and searches, or brings it
- * back. An excluded row leaves the tree, so its undo is reached through the
- * explorer's "Show Excluded Files" reveal.
+ * back. A file with an extension also offers "all *.ext files", written to the
+ * global `filesExcludePatterns`. An excluded row leaves the tree, so its undo is
+ * reached through the explorer's "Show Excluded Files" reveal.
  */
 export function ExcludePathMenuItems({
   nodePath,
@@ -23,6 +29,8 @@ export function ExcludePathMenuItems({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const updateWorktreeMeta = useAppStore((s) => s.updateWorktreeMeta)
+  const updateSettings = useAppStore((s) => s.updateSettings)
+  const globalPatterns = useAppStore((s) => s.settings?.filesExcludePatterns ?? NO_PATTERNS)
   const target = useAppStore(
     useShallow((s) => {
       const worktree = s.activeWorktreeId ? s.getKnownWorktreeById(s.activeWorktreeId) : null
@@ -45,6 +53,10 @@ export function ExcludePathMenuItems({
   const current = target.excludedPaths ?? []
   const excluded = current.includes(path)
   const worktreeId = target.worktreeId
+  const name = path.split('/').at(-1) ?? path
+  const extensionStart = name.lastIndexOf('.')
+  const extensionPattern =
+    !isDirectory && extensionStart > 0 ? `*${name.slice(extensionStart)}` : null
 
   const commitWorkspace = async (next: string[], undone: boolean): Promise<void> => {
     // The store action applies the change locally and routes the write to the owning host.
@@ -59,6 +71,29 @@ export function ExcludePathMenuItems({
       undone
         ? t('fileExplorer.excludedPaths.included', '{{path}} is back in search', { path })
         : t('fileExplorer.excludedPaths.excluded', '{{path}} is excluded from search', { path })
+    )
+  }
+
+  const commitGlobalPatterns = async (
+    next: string[],
+    change: { added: string } | { removed: string }
+  ): Promise<void> => {
+    try {
+      await updateSettings({ filesExcludePatterns: normalizeWorkspaceExcludedPaths(next) })
+    } catch {
+      toast.error(t('fileExplorer.excludedPaths.failed', 'Could not update excluded files'))
+      return
+    }
+    toast.success(
+      'removed' in change
+        ? t('fileExplorer.excludedPaths.patternIncluded', '{{pattern}} files are back', {
+            pattern: change.removed
+          })
+        : t(
+            'fileExplorer.excludedPaths.patternExcluded',
+            '{{pattern}} files are now hidden in every project',
+            { pattern: change.added }
+          )
     )
   }
 
@@ -78,12 +113,49 @@ export function ExcludePathMenuItems({
     )
   }
 
+  // A revealed row hidden by a global pattern undoes through the pattern, not the list.
+  const matchedPattern =
+    globalPatterns.find((pattern) => isWorkspaceExcludedRelPath(path, [pattern])) ?? null
+  if (matchedPattern) {
+    return (
+      <ContextMenuItem
+        onSelect={() =>
+          void commitGlobalPatterns(
+            globalPatterns.filter((pattern) => pattern !== matchedPattern),
+            { removed: matchedPattern }
+          )
+        }
+      >
+        <Eye />
+        {t('fileExplorer.excludedPaths.stopExcludingPatternAction', 'Stop Excluding {{pattern}}', {
+          pattern: matchedPattern
+        })}
+      </ContextMenuItem>
+    )
+  }
+
   return (
-    <ContextMenuItem onSelect={() => void commitWorkspace([...current, path], false)}>
-      <EyeOff />
-      {isDirectory
-        ? t('fileExplorer.excludedPaths.excludeAction', 'Exclude from Search')
-        : t('fileExplorer.excludedPaths.excludeFileAction', 'Exclude This File')}
-    </ContextMenuItem>
+    <>
+      <ContextMenuItem onSelect={() => void commitWorkspace([...current, path], false)}>
+        <EyeOff />
+        {isDirectory
+          ? t('fileExplorer.excludedPaths.excludeAction', 'Exclude from Search')
+          : t('fileExplorer.excludedPaths.excludeFileAction', 'Exclude This File')}
+      </ContextMenuItem>
+      {extensionPattern && !globalPatterns.includes(extensionPattern) ? (
+        <ContextMenuItem
+          onSelect={() =>
+            void commitGlobalPatterns([...globalPatterns, extensionPattern], {
+              added: extensionPattern
+            })
+          }
+        >
+          <EyeOff />
+          {t('fileExplorer.excludedPaths.excludePatternAction', 'Exclude All {{pattern}} Files', {
+            pattern: extensionPattern
+          })}
+        </ContextMenuItem>
+      ) : null}
+    </>
   )
 }

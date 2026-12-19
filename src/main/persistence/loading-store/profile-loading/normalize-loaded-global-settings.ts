@@ -12,6 +12,7 @@ import {
 } from '../../../../shared/terminal/predictive-echo/settings'
 import { normalizeOpenInApplications } from '../../../../shared/editor/launch/open-in-applications'
 import { normalizeFileNestingPatterns } from '../../../../shared/file-listing/file-nesting-patterns'
+import { normalizeWorkspaceExcludedPaths } from '../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 
 import { normalizeTerminalShortcutPolicy } from '../../../../shared/keybindings/effective'
 import { normalizeAppIconId } from '../../../../shared/app-lifecycle/identity/app-icon'
@@ -233,6 +234,14 @@ export function normalizeLoadedGlobalSettings(
     }),
     fileNestingEnabled: parsed.settings?.fileNestingEnabled !== false,
     fileNestingPatterns: normalizeFileNestingPatterns(parsed.settings?.fileNestingPatterns),
+    // Hand-edited JSON must not reach the tree filters or glob builders unvalidated.
+    ...(parsed.settings?.filesExcludePatterns !== undefined
+      ? {
+          filesExcludePatterns: normalizeWorkspaceExcludedPaths(
+            parsed.settings.filesExcludePatterns
+          )
+        }
+      : {}),
     allowedUncHosts: normalizeAllowedUncHosts(parsed.settings?.allowedUncHosts),
     pausedAccounts: normalizePausedAccounts(parsed.settings?.pausedAccounts, {
       claude: parsed.settings?.claudeManagedAccounts,
