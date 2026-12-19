@@ -677,6 +677,17 @@
         "test": "测试"
       }
     },
+    "filesExcludePatterns": {
+      "label": "排除文件 Pattern",
+      "description": "匹配的文件在所有项目的文件树、Quick Open 和搜索中隐藏，但仍受版本控制。与各工作区自己的排除路径合并。",
+      "placeholder": "例如 *.meta",
+      "remove": "移除 {{pattern}}",
+      "keywords": {
+        "exclude": "排除",
+        "hide": "隐藏",
+        "glob": "glob"
+      }
+    },
     "accounts": {
       "codexRemoveHome": "Orca 会删除此账户在 {{host}} 上的 Codex 文件夹，包括其中的登录信息和 MCP 登录。此操作无法撤销。如果此账户被选中，你下次启动的 Codex 将使用系统默认",
       "claudeRemoveProfile": "Orca 会删除此账户在 {{host}} 上自己的 Claude 文件夹及其中保存的登录信息，你的系统默认登录以及与其共享的聊天记录会保留。如果此账户被选中，你下次启动的 Claude 将使用系统默认"
@@ -898,6 +909,27 @@
       "includeHelp": "匹配相对于工作区根目录的路径。没有匹配的 glob 时不会格式化。* 和 ** 会跳过以点开头的名称；请明确列出，例如 .github/**/*.yml。要使用此命令，请在通用 > 编辑器中启用“保存时格式化”",
       "710343e374": "格式化程序命令",
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\""
+    },
+    "codeWorkspace": {
+      "title": "VS Code 工作区文件",
+      "description": "在本项目的每个工作区应用 .code-workspace 文件中的 files.exclude 和 search.exclude 规则。路径相对于各工作区根目录；文件中的其他设置会被忽略。",
+      "keywords": "vs code code-workspace files.exclude search.exclude 工作区文件",
+      "missing": "此工作区中没有这个文件。",
+      "unreadable": "无法读取此文件。",
+      "malformed": "文件有语法错误；已使用能解析的部分。",
+      "excludeCounts": "files.exclude：{{files}} 条规则 · search.exclude：{{search}} 条规则",
+      "unbind": "解除绑定",
+      "bind": "绑定",
+      "searching": "正在搜索此工作区…",
+      "listIncomplete": "列表可能不完整；可直接输入其他文件的路径。",
+      "placeholder": "tools/project.code-workspace",
+      "suggestion": {
+        "title": "使用 VS Code 工作区文件？",
+        "single": "此工作区中有 {{file}}。绑定后，它的 files.exclude 和 search.exclude 规则会应用到本项目的每个工作区。",
+        "multiple": "此工作区中有 {{count}} 个 .code-workspace 文件。请在项目设置中选择一个来应用它的排除规则。",
+        "choose": "选择…",
+        "dismiss": "不再提示"
+      }
     },
     "sharedLinks": {
       "bots": "Bots",
@@ -27553,6 +27585,20 @@
       "fileOptionCollapsedWithFolder_one": "{{name}}，{{folder}}，{{count}} 处匹配，已折叠",
       "fileOptionExpanded_one": "{{name}}，{{count}} 处匹配，已展开",
       "fileOptionExpandedWithFolder_one": "{{name}}，{{folder}}，{{count}} 处匹配，已展开"
+    },
+    "excludedPaths": {
+      "excludeAction": "从搜索中排除",
+      "excludeFileAction": "排除此文件",
+      "includeAction": "取消排除",
+      "excludePatternAction": "排除所有 {{pattern}} 文件",
+      "stopExcludingPatternAction": "停止排除 {{pattern}}",
+      "excludedBy": "由 {{file}} 排除",
+      "excluded": "已将 {{path}} 从搜索中排除",
+      "included": "{{path}} 已恢复到搜索中",
+      "patternExcluded": "已在所有项目中隐藏 {{pattern}} 文件",
+      "patternIncluded": "{{pattern}} 文件已恢复显示",
+      "failed": "无法更新排除项",
+      "showExcluded": "显示已排除的文件（{{count}}）"
     }
   },
   "sparsePreset": {

@@ -11,6 +11,7 @@ import {
 } from '../../worktree/visibility/visibility-sources'
 import { OptionalFiniteNumber, OptionalString } from '../rpc-param-primitives'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
+import { normalizeCodeWorkspaceFileUpdate } from '../../workspace/code-workspace/code-workspace-binding'
 import { normalizeDictationTerms } from '../../speech/dictation/dictation-dictionary'
 import { RepoWorkspaceCleanupPolicyParam } from '../workspace-cleanup/workspace-cleanup-policy-params'
 
@@ -71,6 +72,8 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       dictationTerms: z.unknown().transform(normalizeDictationTerms).optional(),
       issueSourcePreference: z.enum(['auto', 'upstream', 'origin']).optional(),
       defaultJiraProject: z.unknown().optional().transform(normalizeJiraProjectReference),
+      // Null unbinds; anything not a workspace-relative .code-workspace path changes nothing.
+      codeWorkspaceFile: z.unknown().optional().transform(normalizeCodeWorkspaceFileUpdate),
       ghAccount: z
         .unknown()
         .optional()

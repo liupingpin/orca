@@ -109,6 +109,7 @@ export class RepoUpdatePersistenceOperations {
         | 'dictationTerms'
         | 'issueSourcePreference'
         | 'defaultJiraProject'
+        | 'codeWorkspaceFile'
         | 'forkSyncMode'
         | 'agentWorkspaceTrust'
         | 'externalWorktreeVisibilityPromptDismissedAt'

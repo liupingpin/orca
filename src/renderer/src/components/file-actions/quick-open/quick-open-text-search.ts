@@ -20,6 +20,8 @@ import {
   getTextSearchTooLongMessage
 } from '@/components/right-sidebar/file-explorer/content-search/text-search-messages'
 import { useAppStore } from '@/store'
+import { getWorkspaceSearchExcludedPathsForRoot } from '@/store/workspaces/excluded-paths/workspace-excluded-paths-selector'
+import { getFileSearchRequestPatterns } from '@/components/right-sidebar/file-explorer/content-search/file-search-request-patterns'
 import type { SearchResult } from '../../../../../shared/file-search/code-search-types'
 
 export const QUICK_OPEN_TEXT_SEARCH_PREFIX = '%'
@@ -66,7 +68,12 @@ export async function runQuickOpenTextSearch(
     rootPath: worktreePath,
     executionHostId
   })
-  const rejectedField = getRuntimeFileSearchRejectedField({ query })
+  // Workspace exclusions ride the exclude field, capped so it can never reject the search.
+  const { excludePattern } = getFileSearchRequestPatterns(
+    undefined,
+    getWorkspaceSearchExcludedPathsForRoot(useAppStore.getState(), worktreeId, worktreePath)
+  )
+  const rejectedField = getRuntimeFileSearchRejectedField({ query, excludePattern })
   if (rejectedField) {
     return { result: null, error: getTextSearchTooLongMessage(rejectedField), owner }
   }
@@ -84,6 +91,7 @@ export async function runQuickOpenTextSearch(
         caseSensitive: false,
         wholeWord: false,
         useRegex: false,
+        excludePattern,
         maxResults: QUICK_OPEN_TEXT_SEARCH_MAX_RESULTS,
         // Why: the main process single-flights searches per lane and root; its own lane keeps
         // Quick Open from cancelling (or being cancelled by) the sidebar search.

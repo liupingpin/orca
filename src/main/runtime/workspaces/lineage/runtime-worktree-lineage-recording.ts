@@ -15,6 +15,8 @@ import {
 } from '../../../../shared/workspace/identity/workspace-scope'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { worktreeRowTarget } from '../../../persistence/host-qualified-worktree-meta'
+import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
+import { inheritWorkspaceExcludedPaths } from './workspace-excluded-paths-inheritance'
 
 type LineageParent =
   | {
@@ -142,6 +144,12 @@ export function recordCreatedWorktreeLineage(
       })
       return { lineage, workspaceLineage, warnings }
     }
+    // The one place that knows which workspace this one was cut from, after the child's row exists.
+    inheritWorkspaceExcludedPaths(
+      store,
+      target,
+      hostWorktreeTarget({ id: resolution.parent.worktree.id, hostId: target.hostId })
+    )
   } else if (resolution.parent.type === 'worktree') {
     warnings.push({
       code: 'LINEAGE_PARENT_CONTEXT_MISSING',

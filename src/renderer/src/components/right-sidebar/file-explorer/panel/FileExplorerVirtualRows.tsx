@@ -15,6 +15,7 @@ import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projec
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { getFileExplorerOperationExecutionHostId } from '../navigation/file-explorer-operation-owner'
 import type { WorkspaceFileDragSource } from '@/lib/files/drop/workspace-file-drag'
+import { isWorkspaceExcludedRelPath } from '../../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 
 type FileExplorerVirtualRowsProps = {
   virtualizer: Virtualizer<HTMLDivElement, Element>
@@ -27,6 +28,8 @@ type FileExplorerVirtualRowsProps = {
   folderStatusByRelativePath: Map<string, GitFileStatus | null>
   statusByRelativePath: Map<string, GitFileStatus>
   ignoredByRelativePath: Set<string>
+  /** Excluded entries shown again by the reveal toggle; their rows render dimmed. */
+  revealedExcludedPaths?: readonly string[]
   expanded: Set<string>
   canCollapseFolderSubtree?: boolean
   loadingDirPaths: ReadonlySet<string>
@@ -65,6 +68,8 @@ type FileExplorerVirtualRowsProps = {
   dragSourcePath: string | null
   nativeDropTargetDir: string | null
 }
+
+const EMPTY_REVEALED_EXCLUDED_PATHS: readonly string[] = []
 
 /** Hidden selections still drag; fall back to cached host ownership when the projection omits them. */
 function getDraggedPathOperationOwner(
@@ -116,6 +121,7 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
     folderStatusByRelativePath,
     statusByRelativePath,
     ignoredByRelativePath,
+    revealedExcludedPaths = EMPTY_REVEALED_EXCLUDED_PATHS,
     expanded,
     canCollapseFolderSubtree = true,
     loadingDirPaths,
@@ -202,11 +208,11 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
         const nodeStatus = n.isDirectory
           ? getPathDecoration(folderStatusByRelativePath, normalizedRelativePath)
           : getPathDecoration(statusByRelativePath, normalizedRelativePath)
-        const isIgnored = shouldShowIgnoredDecoration(
-          nodeStatus,
-          ignoredByRelativePath,
-          normalizedRelativePath
-        )
+        // Revealed excluded rows borrow the gitignore decoration: present but deliberately hidden.
+        const isIgnored =
+          shouldShowIgnoredDecoration(nodeStatus, ignoredByRelativePath, normalizedRelativePath) ||
+          (revealedExcludedPaths.length > 0 &&
+            isWorkspaceExcludedRelPath(normalizedRelativePath, revealedExcludedPaths))
 
         const rowParentDir = n.isDirectory ? n.path : dirname(n.path)
         const sourceParentDir = dragSourcePath ? dirname(dragSourcePath) : null

@@ -66,6 +66,7 @@ export function registerRepoUpdateHandler(
             | 'customWorktreeVisibilitySources'
             | 'worktreeVisibilitySourcePreferences'
             | 'projectGroupId'
+            | 'codeWorkspaceFile'
           >
         > & {
           projectGroupOrder?: number | null

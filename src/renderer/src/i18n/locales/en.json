@@ -1682,6 +1682,17 @@
         "test": "test"
       }
     },
+    "filesExcludePatterns": {
+      "label": "Exclude file patterns",
+      "description": "Matching files are hidden from the file tree, Quick Open and searches in every project, but stay under version control. Merged with each workspace's own excluded paths.",
+      "placeholder": "e.g. *.meta",
+      "remove": "Remove {{pattern}}",
+      "keywords": {
+        "exclude": "exclude",
+        "hide": "hide",
+        "glob": "glob"
+      }
+    },
     "accounts": {
       "codexRemoveHome": "Orca deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
       "claudeRemoveProfile": "Orca deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default."
@@ -2407,6 +2418,27 @@
       "save": "Save formatter",
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\"",
       "710343e374": "Formatter command"
+    },
+    "codeWorkspace": {
+      "title": "VS Code workspace file",
+      "description": "Apply a .code-workspace file's files.exclude and search.exclude rules in every workspace of this project. The path is relative to each workspace root; other settings in the file are ignored.",
+      "keywords": "vs code code-workspace files.exclude search.exclude",
+      "missing": "This workspace has no such file.",
+      "unreadable": "Couldn't read this file.",
+      "malformed": "The file has syntax errors; the parts that parsed are used.",
+      "excludeCounts": "files.exclude: {{files}} rules · search.exclude: {{search}} rules",
+      "unbind": "Unbind",
+      "bind": "Bind",
+      "searching": "Searching this workspace…",
+      "listIncomplete": "This list may be incomplete; enter the path of any other file.",
+      "placeholder": "tools/project.code-workspace",
+      "suggestion": {
+        "title": "Use the VS Code workspace file?",
+        "single": "{{file}} is in this workspace. Binding it applies its files.exclude and search.exclude rules to every workspace of this project.",
+        "multiple": "This workspace has {{count}} .code-workspace files. Choose one in project settings to apply its exclude rules.",
+        "choose": "Choose…",
+        "dismiss": "Don't Ask Again"
+      }
     },
     "sharedLinks": {
       "bots": "Bots",
@@ -27791,6 +27823,20 @@
       "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, expanded",
       "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, expanded",
       "matchOption": "Line {{line}}: {{preview}}"
+    },
+    "excludedPaths": {
+      "excludeAction": "Exclude from Search",
+      "excludeFileAction": "Exclude This File",
+      "includeAction": "Stop Excluding from Search",
+      "excludePatternAction": "Exclude All {{pattern}} Files",
+      "stopExcludingPatternAction": "Stop Excluding {{pattern}}",
+      "excludedBy": "Excluded by {{file}}",
+      "excluded": "{{path}} is excluded from search",
+      "included": "{{path}} is back in search",
+      "patternExcluded": "{{pattern}} files are now hidden in every project",
+      "patternIncluded": "{{pattern}} files are back",
+      "failed": "Could not update excluded files",
+      "showExcluded": "Show Excluded Files ({{count}})"
     }
   },
   "sparsePreset": {

@@ -38,6 +38,7 @@ import {
 import { isRevealOrEditorOpenBlocked } from '@/lib/files/os-open/local-path-open-guard'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { OpenInContextSubmenu } from '../../../file-actions/OpenInContextSubmenu'
+import { ExcludePathMenuItems } from './ExcludePathMenuItems'
 import type { FileExplorerRowProps } from './FileExplorerRow'
 import {
   shouldShowCollapseFolderAction,
@@ -255,6 +256,9 @@ export function FileExplorerRowContextMenu({
             <ContextMenuShortcut>{findInFolderShortcutLabel}</ContextMenuShortcut>
           ) : null}
         </ContextMenuItem>
+      )}
+      {writesBlocked ? null : (
+        <ExcludePathMenuItems nodePath={node.path} isDirectory={node.isDirectory} />
       )}
       <OpenInContextSubmenu path={node.path} workspaceId={activeWorktreeId} owner={revealOwner} />
       <ContextMenuItem

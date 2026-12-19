@@ -6,6 +6,7 @@ import { normalizeWorkspaceLinkedItem } from '../../../../shared/workspace-attac
 import { isWorkspaceLinkedItemSourceContextMatch } from '../../../../shared/workspace-attachments/workspace-linked-item-source-context'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../../shared/workspace/status/workspace-statuses'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
+import { normalizeWorkspaceExcludedPaths } from '../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 import { WORKTREE_META_PERSISTED_DEFAULTS } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
 import { normalizeGitHubPRSuppressionUpdate } from '../../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { WorkspaceAttachmentMutation } from '../../../../shared/workspace-attachments/workspace-attachment-mutation'
@@ -74,6 +75,15 @@ export function mergeWorktreeMetaForWrite(
   )
     ? sourceContext
     : null
+  // Normalized on write so tree filters and rg globs can trust the stored shape.
+  if (metaUpdates.excludedPaths !== undefined) {
+    const excludedPaths = normalizeWorkspaceExcludedPaths(metaUpdates.excludedPaths)
+    if (excludedPaths.length === 0) {
+      delete updated.excludedPaths
+    } else {
+      updated.excludedPaths = excludedPaths
+    }
+  }
   updated.instanceId ||= randomUUID()
   return updated
 }

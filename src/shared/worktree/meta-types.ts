@@ -96,6 +96,8 @@ export type WorktreeMeta = {
   sparseDirectories?: string[]
   sparseBaseRef?: string
   sparsePresetId?: string
+  /** See {@link Worktree.excludedPaths}. Stored through `normalizeWorkspaceExcludedPaths`. */
+  excludedPaths?: string[]
   /** Intended create base for stale-base probes. Persisted metadata, not UI drift state. */
   baseRef?: string
   /** True when Orca checked out a pre-existing local branch that delete must not prune. */
