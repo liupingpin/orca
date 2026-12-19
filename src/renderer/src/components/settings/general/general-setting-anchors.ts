@@ -25,6 +25,7 @@ export const GENERAL_SETTING_ANCHORS = {
   minimap: 'general-editor-minimap',
   jsonSchemas: 'general-editor-json-schemas',
   inlineBlame: 'general-editor-inline-blame',
+  gitGutter: 'general-editor-git-gutter',
   diffView: 'general-editor-diff-view',
   diffGuessFileEncoding: 'general-editor-diff-guess-file-encoding',
   diffFileEncoding: 'general-editor-diff-file-encoding',

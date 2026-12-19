@@ -10,6 +10,7 @@ import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 import { getJsonSchemasSearchEntry } from './EditorJsonSchemasSetting'
 import { getEditorKeybindingsSearchEntry, getVimImeSearchEntry } from './EditorKeybindingsSetting'
 import { getDiffEncodingSearchEntries } from './DiffFileEncodingSettings'
+import { getEditorGitGutterSearchEntry } from './EditorGitGutterSetting'
 
 export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.formatOnSave, getFormatOnSaveSearchEntry()),
@@ -149,6 +150,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
       ...translateSearchKeyword('settings.general.inlineBlameKeywordAnnotation', 'annotation')
     ]
   }),
+  generalSetting(GENERAL_SETTING_ANCHORS.gitGutter, getEditorGitGutterSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.markdownView, {
     title: translate('auto.components.settings.general.search.0f9304f821', 'Default Markdown view'),
     description: translate(

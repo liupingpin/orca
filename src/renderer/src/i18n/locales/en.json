@@ -2384,6 +2384,11 @@
       "lf": "LF",
       "crlf": "CRLF"
     },
+    "editorGitGutter": {
+      "title": "Change indicators",
+      "description": "Mark added, modified, and deleted lines beside the line numbers and in the scrollbar, compared with the last commit.",
+      "keywordGutter": "gutter"
+    },
     "repositoryFormatter": {
       "description": "Use this project’s formatter for Format on Save.",
       "saveFailed": "Could not save formatter settings.",

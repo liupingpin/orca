@@ -19,6 +19,7 @@ import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-con
 import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
 import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
 import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
+import { useEditorGitGutter } from '../git-gutter/useEditorGitGutter'
 
 export type MonacoEditorDecorations = {
   markdownDocLinkDecorationsRef: MutableRefObject<MarkdownDocLinkDecorationController | null>
@@ -46,6 +47,7 @@ export function useMonacoEditorDecorations(params: {
 }): MonacoEditorDecorations {
   const {
     editorRef,
+    fileId,
     mountedEditor,
     content,
     language,
@@ -56,6 +58,7 @@ export function useMonacoEditorDecorations(params: {
   } = params
   const { vimStatusBarRef, vimModeEnabled, vimImeSuppressionEnabled } = params.vim
   const uiLanguageRevision = useUiLanguageRevision()
+  useEditorGitGutter({ editorInstance: mountedEditor, fileId, content })
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))
   const completionModelRef = useRef<editor.ITextModel | null>(null)

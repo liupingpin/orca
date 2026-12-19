@@ -23,6 +23,7 @@ import { EditorInsertFinalNewlineSetting } from './EditorInsertFinalNewlineSetti
 import { EditorEndOfLineSetting } from './EditorEndOfLineSetting'
 import { EditorTypographySettings } from './EditorTypographySettings'
 import { DiffSettingsGroup } from './DiffSettingsGroup'
+import { EditorGitGutterSetting } from './EditorGitGutterSetting'
 import {
   createAutoSaveDelayDraftState,
   resolveAutoSaveDelayDraftState,
@@ -205,6 +206,7 @@ export function GeneralEditorSettingsSection({
             onChange={() => updateSettings({ editorInlineBlame: !settings.editorInlineBlame })}
           />
         </SearchableSetting>
+        <EditorGitGutterSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
       <DiffSettingsGroup settings={settings} updateSettings={updateSettings} />
       <SettingsGroup title={t('settings.general.editorGroups.markdown', 'Markdown')}>
