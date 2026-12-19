@@ -117,7 +117,13 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     group: 'Terminal Panes',
     scope: 'terminal',
     searchKeywords: ['shortcut', 'pane', 'close'],
-    defaultBindings: platformBindings(['Mod+W'])
+    // Why the second linux/win32 chord: terminal-first hands plain Ctrl+W to readline's word-kill,
+    // which would otherwise leave those platforms with no way to close a pane.
+    defaultBindings: {
+      darwin: ['Mod+W'],
+      linux: ['Mod+W', 'Ctrl+Shift+W'],
+      win32: ['Mod+W', 'Ctrl+Shift+W']
+    }
   },
   {
     id: 'terminal.splitRight',
