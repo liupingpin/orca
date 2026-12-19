@@ -9,6 +9,7 @@ import {
   type GhAccountBinding
 } from '../../../shared/github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../../shared/jira/jira-project-reference'
+import { normalizeCodeWorkspaceFileUpdate } from '../../../shared/workspace/code-workspace/code-workspace-binding'
 
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
 import {
@@ -83,6 +84,7 @@ export function sanitizeRepoUpdatesForPersistence<
       | 'forkSyncMode'
       | 'agentWorkspaceTrust'
       | 'defaultJiraProject'
+      | 'codeWorkspaceFile'
       | 'customWorktreeVisibilitySources'
       | 'worktreeVisibilitySourcePreferences'
     >
@@ -101,6 +103,14 @@ export function sanitizeRepoUpdatesForPersistence<
       delete sanitized.defaultJiraProject
     } else {
       sanitized.defaultJiraProject = reference
+    }
+  }
+  if ('codeWorkspaceFile' in sanitized) {
+    const binding = normalizeCodeWorkspaceFileUpdate(sanitized.codeWorkspaceFile)
+    if (binding === undefined) {
+      delete sanitized.codeWorkspaceFile
+    } else {
+      sanitized.codeWorkspaceFile = binding
     }
   }
   if ('badgeColor' in sanitized) {

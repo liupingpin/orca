@@ -64,6 +64,7 @@ import { createStructuredChatCompanionWritesSlice } from './slices/agent-status/
 import { createEphemeralVmLifecycleSlice } from './slices/ephemeral-vm/ephemeral-vm-lifecycle'
 import { createWorkspaceAttentionSlice } from './slices/workspace-attention/workspace-attention-slice'
 import { createTeammateViewSlice } from './slices/teammate-view/teammate-view-slice'
+import { createCodeWorkspaceSlice } from './slices/code-workspace/code-workspace-slice'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
 import type { createWebRuntimeSessionTerminal } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-creation'
 import {
@@ -167,7 +168,8 @@ export const useAppStore = create<AppState>()(
               ...createStructuredChatCompanionWritesSlice(...a),
               ...createWorkspaceAttentionSlice(...a),
               ...createEphemeralVmLifecycleSlice(...a),
-              ...createTeammateViewSlice(...a)
+              ...createTeammateViewSlice(...a),
+              ...createCodeWorkspaceSlice(...a)
             }
           })
         ),

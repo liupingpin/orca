@@ -5,6 +5,7 @@ import { useWebSessionTabsSync } from '../runtime/web-session-tabs-sync/use-web-
 import { useVisibleReviewRefreshReporting } from '../store/slices/hosted-review/refresh/use-visible-review-refresh-reporting'
 import { useRemoteHostPRAutoRefreshCadence } from '../store/github/refresh/use-remote-host-pr-auto-refresh-cadence'
 import { useBotPanelMemory } from '../components/bots/use-bot-panel-memory'
+import { useCodeWorkspaceSync } from '../components/code-workspace/use-code-workspace-sync'
 
 /** Hosts services that track the active workspace, so a switch re-renders this null node instead of App. */
 export function ActiveWorkspaceSyncGate(): null {
@@ -19,5 +20,7 @@ export function ActiveWorkspaceSyncGate(): null {
   useEditorExternalWatch()
   // Above the sidebar, which Settings and other full pages unmount while navigation goes on.
   useBotPanelMemory()
+  // Keeps the active workspace's bound .code-workspace read, for its exclude rules.
+  useCodeWorkspaceSync()
   return null
 }

@@ -1,6 +1,10 @@
 import type { AppState } from '../../types'
 import { normalizeWorkspaceExcludedPaths } from '../../../../../shared/workspace/excluded-paths/workspace-excluded-paths'
 import { getWorkspaceExcludeRoot, rebaseWorkspaceExcludedPaths } from './workspace-exclude-root'
+import {
+  getCodeWorkspaceContent,
+  type CodeWorkspaceSelectorState
+} from './code-workspace-selectors'
 
 const EMPTY: readonly string[] = []
 
@@ -11,27 +15,50 @@ const EMPTY: readonly string[] = []
 export type WorkspaceExcludeScope = 'files' | 'search'
 
 // Optional: partial store states (tests, early boot) may not carry the lookup yet.
-type ExcludedPathsState = Partial<Pick<AppState, 'getKnownWorktreeById' | 'settings'>>
+type ExcludedPathsState = Partial<Pick<AppState, 'getKnownWorktreeById' | 'settings'>> &
+  CodeWorkspaceSelectorState
+
+function getCodeWorkspaceEntries(
+  state: ExcludedPathsState,
+  worktreeId: string,
+  scope: WorkspaceExcludeScope
+): readonly string[] {
+  const content = getCodeWorkspaceContent(state, worktreeId)
+  if (!content) {
+    return EMPTY
+  }
+  return scope === 'files'
+    ? content.filesExclude
+    : [...content.filesExclude, ...content.searchExclude]
+}
 
 /**
  * Everything the given workspace keeps out of its tree (`files`) or its searches
- * (`search`): its own entries plus the global `filesExcludePatterns`.
+ * (`search`): its own entries, the global `filesExcludePatterns`, and a bound
+ * `.code-workspace`'s rules.
  */
 export function getWorkspaceExcludedPaths(
   state: ExcludedPathsState,
   worktreeId: string | null,
-  _scope: WorkspaceExcludeScope = 'files'
+  scope: WorkspaceExcludeScope = 'files'
 ): readonly string[] {
   if (!worktreeId) {
     return EMPTY
   }
   const workspacePaths = state.getKnownWorktreeById?.(worktreeId)?.excludedPaths ?? EMPTY
   const globalPatterns = state.settings?.filesExcludePatterns ?? EMPTY
-  if (globalPatterns.length === 0 || workspacePaths.length === 0) {
-    // Each half is normalized where it is stored.
-    return workspacePaths.length === 0 ? globalPatterns : workspacePaths
-  }
-  return normalizeWorkspaceExcludedPaths([...workspacePaths, ...globalPatterns])
+  const userEntries =
+    globalPatterns.length === 0 || workspacePaths.length === 0
+      ? // Each half is normalized where it is stored.
+        workspacePaths.length === 0
+        ? globalPatterns
+        : workspacePaths
+      : normalizeWorkspaceExcludedPaths([...workspacePaths, ...globalPatterns])
+  const codeWorkspaceEntries = getCodeWorkspaceEntries(state, worktreeId, scope)
+  // Validated when parsed, and may carry a root anchor normalization would strip: appended as is.
+  return codeWorkspaceEntries.length === 0
+    ? userEntries
+    : [...new Set([...userEntries, ...codeWorkspaceEntries])]
 }
 
 /**

@@ -41,6 +41,10 @@ import {
   RepositoryFormatterSection,
   getRepositoryFormatterSearchEntry
 } from './RepositoryFormatterSection'
+import {
+  RepositoryCodeWorkspaceSection,
+  getRepositoryCodeWorkspaceSearchEntry
+} from './code-workspace/RepositoryCodeWorkspaceSection'
 
 const EMPTY_WSL_DISTROS: string[] = []
 const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
@@ -258,6 +262,15 @@ export function RepositoryPane({
     matchesSettingsSearch(searchQuery, [getRepositoryFormatterSearchEntry(t)]) ? (
       <RepositoryFormatterSection
         key={`formatter-${repo.id}-${selectedHostId}`}
+        repo={repo}
+        updateRepo={updateSelectedRepo}
+        forceVisible={forceFullPaneForRepoMatch}
+      />
+    ) : null,
+    forceFullPaneForRepoMatch ||
+    matchesSettingsSearch(searchQuery, [getRepositoryCodeWorkspaceSearchEntry(t)]) ? (
+      <RepositoryCodeWorkspaceSection
+        key={`code-workspace-${repo.id}-${selectedHostId}`}
         repo={repo}
         updateRepo={updateSelectedRepo}
         forceVisible={forceFullPaneForRepoMatch}

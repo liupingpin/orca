@@ -2407,6 +2407,20 @@
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\"",
       "710343e374": "Formatter command"
     },
+    "codeWorkspace": {
+      "title": "VS Code workspace file",
+      "description": "Apply a .code-workspace file's files.exclude and search.exclude rules in every workspace of this project. The path is relative to each workspace root; other settings in the file are ignored.",
+      "keywords": "vs code code-workspace files.exclude search.exclude",
+      "missing": "This workspace has no such file.",
+      "unreadable": "Couldn't read this file.",
+      "malformed": "The file has syntax errors; the parts that parsed are used.",
+      "excludeCounts": "files.exclude: {{files}} rules · search.exclude: {{search}} rules",
+      "unbind": "Unbind",
+      "bind": "Bind",
+      "searching": "Searching this workspace…",
+      "listIncomplete": "This list may be incomplete; enter the path of any other file.",
+      "placeholder": "tools/project.code-workspace"
+    },
     "sharedLinks": {
       "bots": "Bots",
       "skills": "Skills",
@@ -27797,6 +27811,7 @@
       "includeAction": "Stop Excluding from Search",
       "excludePatternAction": "Exclude All {{pattern}} Files",
       "stopExcludingPatternAction": "Stop Excluding {{pattern}}",
+      "excludedBy": "Excluded by {{file}}",
       "excluded": "{{path}} is excluded from search",
       "included": "{{path}} is back in search",
       "patternExcluded": "{{pattern}} files are now hidden in every project",

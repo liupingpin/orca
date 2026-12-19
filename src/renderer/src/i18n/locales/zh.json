@@ -898,6 +898,20 @@
       "710343e374": "格式化程序命令",
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\""
     },
+    "codeWorkspace": {
+      "title": "VS Code 工作区文件",
+      "description": "在本项目的每个工作区应用 .code-workspace 文件中的 files.exclude 和 search.exclude 规则。路径相对于各工作区根目录；文件中的其他设置会被忽略。",
+      "keywords": "vs code code-workspace files.exclude search.exclude 工作区文件",
+      "missing": "此工作区中没有这个文件。",
+      "unreadable": "无法读取此文件。",
+      "malformed": "文件有语法错误；已使用能解析的部分。",
+      "excludeCounts": "files.exclude：{{files}} 条规则 · search.exclude：{{search}} 条规则",
+      "unbind": "解除绑定",
+      "bind": "绑定",
+      "searching": "正在搜索此工作区…",
+      "listIncomplete": "列表可能不完整；可直接输入其他文件的路径。",
+      "placeholder": "tools/project.code-workspace"
+    },
     "sharedLinks": {
       "bots": "Bots",
       "skills": "技能",
@@ -27559,6 +27573,7 @@
       "includeAction": "取消排除",
       "excludePatternAction": "排除所有 {{pattern}} 文件",
       "stopExcludingPatternAction": "停止排除 {{pattern}}",
+      "excludedBy": "由 {{file}} 排除",
       "excluded": "已将 {{path}} 从搜索中排除",
       "included": "{{path}} 已恢复到搜索中",
       "patternExcluded": "已在所有项目中隐藏 {{pattern}} 文件",

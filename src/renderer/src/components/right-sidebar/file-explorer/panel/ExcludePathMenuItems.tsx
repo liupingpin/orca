@@ -6,6 +6,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store/index'
 import { getWorkspaceExcludeRoot } from '@/store/workspaces/excluded-paths/workspace-exclude-root'
+import {
+  getCodeWorkspaceBinding,
+  getCodeWorkspaceContent
+} from '@/store/workspaces/excluded-paths/code-workspace-selectors'
 import { normalizeRelativePath } from '../../../../../../shared/file-access/cross-platform-path'
 import {
   isWorkspaceExcludedRelPath,
@@ -31,6 +35,10 @@ export function ExcludePathMenuItems({
   const updateWorktreeMeta = useAppStore((s) => s.updateWorktreeMeta)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const globalPatterns = useAppStore((s) => s.settings?.filesExcludePatterns ?? NO_PATTERNS)
+  const codeWorkspaceBinding = useAppStore((s) => getCodeWorkspaceBinding(s, s.activeWorktreeId))
+  const codeWorkspaceExcludes = useAppStore(
+    (s) => getCodeWorkspaceContent(s, s.activeWorktreeId)?.filesExclude ?? NO_PATTERNS
+  )
   const target = useAppStore(
     useShallow((s) => {
       const worktree = s.activeWorktreeId ? s.getKnownWorktreeById(s.activeWorktreeId) : null
@@ -129,6 +137,18 @@ export function ExcludePathMenuItems({
         <Eye />
         {t('fileExplorer.excludedPaths.stopExcludingPatternAction', 'Stop Excluding {{pattern}}', {
           pattern: matchedPattern
+        })}
+      </ContextMenuItem>
+    )
+  }
+
+  // The bound .code-workspace owns this rule; it is edited there, not undone here.
+  if (codeWorkspaceBinding && isWorkspaceExcludedRelPath(path, codeWorkspaceExcludes)) {
+    return (
+      <ContextMenuItem disabled>
+        <EyeOff />
+        {t('fileExplorer.excludedPaths.excludedBy', 'Excluded by {{file}}', {
+          file: codeWorkspaceBinding
         })}
       </ContextMenuItem>
     )
