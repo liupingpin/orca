@@ -38,7 +38,7 @@ describe('shouldAutoTriggerInlineCompletion', () => {
 
 describe('shouldRequestInlineCompletion', () => {
   const quietLine = () => ({ lineBeforeCursor: 'r', lineAfterCursor: '', previousLine: null })
-  const base = { modelLength: 10, line: quietLine }
+  const base = { modelLength: 10, vimCommandMode: false, line: quietLine }
 
   it('asks nothing when off, even on the shortcut', () => {
     expect(shouldRequestInlineCompletion({ ...base, mode: 'off', explicit: true })).toBe(false)
@@ -59,6 +59,12 @@ describe('shouldRequestInlineCompletion', () => {
         line: () => ({ lineBeforeCursor: 'ret', lineAfterCursor: '', previousLine: null })
       })
     ).toBe(true)
+  })
+
+  it('stays silent in Vim command modes, even on the shortcut', () => {
+    expect(
+      shouldRequestInlineCompletion({ ...base, mode: 'auto', explicit: true, vimCommandMode: true })
+    ).toBe(false)
   })
 
   it('skips huge models', () => {

@@ -41,10 +41,12 @@ export function shouldAutoTriggerInlineCompletion(args: InlineCompletionLineCont
 export function shouldRequestInlineCompletion(args: {
   mode: InlineCompletionMode
   explicit: boolean
+  /** Vim outside Insert mode: keys are commands, so not even the shortcut asks. */
+  vimCommandMode: boolean
   modelLength: number
   line: () => InlineCompletionLineContext
 }): boolean {
-  if (args.mode === 'off' || (!args.explicit && args.mode !== 'auto')) {
+  if (args.mode === 'off' || (!args.explicit && args.mode !== 'auto') || args.vimCommandMode) {
     return false
   }
   if (args.modelLength > INLINE_COMPLETION_MAX_MODEL_CHARS) {

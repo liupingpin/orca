@@ -10,6 +10,8 @@ export type InlineCompletionModelEntry = {
   getFilePath: () => string
   languageId: string
   getMode: () => InlineCompletionMode
+  /** True while this editor's Vim is in a command mode. */
+  isVimCommandMode: () => boolean
 }
 
 /** Quiet time after the last keystroke before a request is sent, on top of Monaco's own debounce. */
@@ -66,6 +68,7 @@ async function provideInlineCompletions(
   const requested = shouldRequestInlineCompletion({
     mode: entry.getMode(),
     explicit,
+    vimCommandMode: entry.isVimCommandMode(),
     modelLength: model.getValueLength(),
     line: () => {
       const line = model.getLineContent(position.lineNumber)

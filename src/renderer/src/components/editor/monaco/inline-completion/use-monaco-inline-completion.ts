@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { getInlineCompletionMode } from '../../../../../../shared/editor/inline-completion/inline-completion-types'
 import type { MonacoEditorPropsRef } from '../monaco-editor-mount-params'
+import { vimBlocksInlineCompletion } from '../vim/vim-editor-mode'
 import { registerInlineCompletionModel } from './monaco-inline-completion-provider'
 
 export const INLINE_COMPLETION_TRIGGER_ACTION_ID = 'inlineCompletion.trigger'
@@ -42,7 +43,8 @@ export function useMonacoInlineCompletion({
         ? registerInlineCompletionModel(monaco, model, {
             getFilePath: () => propsRef.current.relativePath,
             languageId: language,
-            getMode: () => getInlineCompletionMode(useAppStore.getState().settings)
+            getMode: () => getInlineCompletionMode(useAppStore.getState().settings),
+            isVimCommandMode: () => vimBlocksInlineCompletion(mountedEditor)
           })
         : null
     }
