@@ -867,6 +867,15 @@
       "vimImeKeywords": "输入法 中文 日文 韩文 普通模式",
       "vimImeDescription": "在 Vim 的 Normal 和 Visual 模式下，阻止输入法组字，让按键作为命令执行；进入 Insert 模式后恢复。"
     },
+    "editorInlineCompletion": {
+      "title": "AI 代码补全",
+      "description": "在文件编辑器中用你自己的 Claude 登录（haiku）给出灰色补全建议：写完函数签名后补函数体，在 // 后补注释。Tab 采纳，Esc 取消。「仅快捷键」模式只在按 {{shortcut}} 时补全。开启后会常驻两个预热的 Claude 进程（每个约 150 MB）。",
+      "keywords": "claude ai 补全 代码补全 灰色建议 自动补全 copilot ghost text completion",
+      "off": "关闭",
+      "manual": "仅快捷键",
+      "auto": "边写边补",
+      "triggerAction": "触发 Claude 补全"
+    },
     "editorEndOfLine": {
       "title": "换行符",
       "description": "新文件以及尚无换行的文件所用的换行符。“自动”取决于运行该文件所在工作区的系统：Linux、macOS 和 WSL 使用 LF，Windows 使用 CRLF。已有换行的文件保留其原有换行符",

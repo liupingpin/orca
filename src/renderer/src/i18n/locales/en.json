@@ -2376,6 +2376,15 @@
       "vimImeKeywords": "vim ime input method chinese japanese korean normal mode",
       "vimImeDescription": "In Vim Normal and Visual modes, keep the input method from composing so keys act as commands. Insert mode restores it."
     },
+    "editorInlineCompletion": {
+      "title": "AI code completion",
+      "description": "Grey ghost-text suggestions in file editors from your own Claude login (haiku): a function body after its signature, or a comment after //. Tab accepts, Esc dismisses. Shortcut only suggests on {{shortcut}}. While on, two Claude processes stay warm (about 150 MB each).",
+      "keywords": "claude ai completion ghost text autocomplete copilot suggestion",
+      "off": "Off",
+      "manual": "Shortcut only",
+      "auto": "While typing",
+      "triggerAction": "Trigger Claude Completion"
+    },
     "editorEndOfLine": {
       "title": "End of line",
       "description": "Line ending for new files and files with no line breaks yet. Auto follows the system that runs the file’s workspace: LF for Linux, macOS, and WSL, CRLF for Windows. Files with line breaks keep theirs.",
