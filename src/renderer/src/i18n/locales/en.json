@@ -2419,7 +2419,14 @@
       "bind": "Bind",
       "searching": "Searching this workspace…",
       "listIncomplete": "This list may be incomplete; enter the path of any other file.",
-      "placeholder": "tools/project.code-workspace"
+      "placeholder": "tools/project.code-workspace",
+      "suggestion": {
+        "title": "Use the VS Code workspace file?",
+        "single": "{{file}} is in this workspace. Binding it applies its files.exclude and search.exclude rules to every workspace of this project.",
+        "multiple": "This workspace has {{count}} .code-workspace files. Choose one in project settings to apply its exclude rules.",
+        "choose": "Choose…",
+        "dismiss": "Don't Ask Again"
+      }
     },
     "sharedLinks": {
       "bots": "Bots",

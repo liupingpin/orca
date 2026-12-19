@@ -12,6 +12,10 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { useCodeWorkspacePreview, usePreviewWorkspace } from './use-code-workspace-preview'
 
+export function getRepositoryCodeWorkspaceSectionId(repoId: string): string {
+  return `repo-${repoId}-code-workspace`
+}
+
 export function getRepositoryCodeWorkspaceSearchEntry(t: Translate = translate) {
   return {
     title: t('settings.codeWorkspace.title', 'VS Code workspace file'),
@@ -99,7 +103,11 @@ export function RepositoryCodeWorkspaceSection({
   }
 
   return (
-    <SearchableSetting {...entry} forceVisible={forceVisible}>
+    <SearchableSetting
+      {...entry}
+      id={getRepositoryCodeWorkspaceSectionId(repo.id)}
+      forceVisible={forceVisible}
+    >
       <SettingsGroup title={entry.title} description={entry.description}>
         <div className="space-y-2 py-4">
           {binding ? (

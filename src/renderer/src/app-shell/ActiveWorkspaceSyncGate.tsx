@@ -6,6 +6,7 @@ import { useVisibleReviewRefreshReporting } from '../store/slices/hosted-review/
 import { useRemoteHostPRAutoRefreshCadence } from '../store/github/refresh/use-remote-host-pr-auto-refresh-cadence'
 import { useBotPanelMemory } from '../components/bots/use-bot-panel-memory'
 import { useCodeWorkspaceSync } from '../components/code-workspace/use-code-workspace-sync'
+import { useCodeWorkspaceBindSuggestion } from '../components/code-workspace/use-code-workspace-bind-suggestion'
 
 /** Hosts services that track the active workspace, so a switch re-renders this null node instead of App. */
 export function ActiveWorkspaceSyncGate(): null {
@@ -22,5 +23,6 @@ export function ActiveWorkspaceSyncGate(): null {
   useBotPanelMemory()
   // Keeps the active workspace's bound .code-workspace read, for its exclude rules.
   useCodeWorkspaceSync()
+  useCodeWorkspaceBindSuggestion()
   return null
 }

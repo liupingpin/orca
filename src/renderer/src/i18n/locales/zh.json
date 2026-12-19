@@ -910,7 +910,14 @@
       "bind": "绑定",
       "searching": "正在搜索此工作区…",
       "listIncomplete": "列表可能不完整；可直接输入其他文件的路径。",
-      "placeholder": "tools/project.code-workspace"
+      "placeholder": "tools/project.code-workspace",
+      "suggestion": {
+        "title": "使用 VS Code 工作区文件？",
+        "single": "此工作区中有 {{file}}。绑定后，它的 files.exclude 和 search.exclude 规则会应用到本项目的每个工作区。",
+        "multiple": "此工作区中有 {{count}} 个 .code-workspace 文件。请在项目设置中选择一个来应用它的排除规则。",
+        "choose": "选择…",
+        "dismiss": "不再提示"
+      }
     },
     "sharedLinks": {
       "bots": "Bots",
