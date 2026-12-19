@@ -10,7 +10,7 @@ import { renameFileOnDisk } from '@/lib/editor/file-operations/rename-file'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { useAppStore } from '@/store/index'
-import { STATUS_COLORS } from '../../../lib/source-control/paths/git-path-decoration'
+import { getEditorTabStatusColor } from './editor-tab-status-color'
 import { STATUS_LABELS } from '../../../../../shared/git/status/git-status-labels'
 import { getUntitledFileRoot } from '@/components/editor/panel/untitled-rename/untitled-file-rename-path'
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
@@ -162,7 +162,7 @@ export default function EditorFileTab({
     [file.filePath]
   )
 
-  const tabStatusColor = tabStatus ? STATUS_COLORS[tabStatus] : undefined
+  const tabStatusColor = tabStatus ? getEditorTabStatusColor(tabStatus) : undefined
   const tabStatusStyle = tabStatusColor
     ? { color: `var(--tab-status-ink, ${tabStatusColor})` }
     : undefined
