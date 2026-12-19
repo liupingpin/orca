@@ -12,12 +12,13 @@ import {
   getLegacySearchBindings,
   isDigitIndexActionId
 } from './definitions'
-import { keybindingConflictIdentities } from './matching-key'
+import { keybindingConflictIdentities, platformModifiers } from './matching-key'
 import {
   normalizeKeybindingWithOptions,
   normalizeOptionsForAction,
   canonicalizeDigitIndexBinding
 } from './normalization'
+import { parseKeybinding } from './parser'
 
 export function getDefaultBindings(
   definition: KeybindingDefinition,
@@ -189,23 +190,8 @@ export function normalizeTerminalShortcutPolicy(
   return policy === 'terminal-first' ? 'terminal-first' : 'orca-first'
 }
 
-const TUI_CONFLICT_ACTIONS = new Set<KeybindingActionId>([
-  'terminal.search',
-  'terminal.clear',
-  'terminal.selectAll',
-  'terminal.splitRight',
-  'terminal.splitDown',
-  'terminal.closePane',
-  'worktree.history.back',
-  'worktree.history.forward'
-])
-
 export function isKeybindingAllowedInTerminal(definition: KeybindingDefinition): boolean {
-  // Keep clipboard, input-source and pane navigation controls available.
-  return (
-    !TUI_CONFLICT_ACTIONS.has(definition.id) &&
-    (definition.scope === 'terminal' || definition.allowInTerminal === true)
-  )
+  return definition.scope === 'terminal' || definition.allowInTerminal === true
 }
 
 export function isKeybindingPotentialTerminalConflict(definition: KeybindingDefinition): boolean {
@@ -258,6 +244,62 @@ export function keybindingIsActiveInContext(
   // Why: Orca-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
   if (normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === 'orca-first') {
     return true
+  }
+  return isKeybindingAllowedInTerminal(definition)
+}
+
+// Ctrl+[ is Esc, Ctrl+\ is SIGQUIT, Ctrl+] is telnet escape, Ctrl+_ is readline undo.
+// The other control-character punctuation (^ @ ?) has no key token, so it can't reach here.
+const TERMINAL_CONTROL_CHARACTER_KEYS = new Set([
+  'BracketLeft',
+  'BracketRight',
+  'Backslash',
+  'Underscore'
+])
+
+/**
+ * Whether `binding` reaches the terminal as an ASCII control character, which readline and TUIs
+ * claim regardless of which Orca action holds the chord. Digits are excluded on purpose: Ctrl+1-9
+ * carry no readline meaning and are how terminal-first users still switch tabs.
+ */
+export function isTerminalControlCharacterBinding(
+  binding: string,
+  platform: NodeJS.Platform
+): boolean {
+  const parsed = parseKeybinding(binding)
+  if (!parsed || parsed.doubleTapModifier) {
+    return false
+  }
+  const modifiers = platformModifiers(parsed, platform)
+  if (!modifiers.control || modifiers.meta || modifiers.alt || modifiers.shift) {
+    return false
+  }
+  return (
+    (parsed.key.length === 1 && parsed.key >= 'A' && parsed.key <= 'Z') ||
+    TERMINAL_CONTROL_CHARACTER_KEYS.has(parsed.key)
+  )
+}
+
+/**
+ * Per-binding version of {@link keybindingIsActiveInContext}: terminal-first yields by chord
+ * rather than by scope, so one action can keep some of its bindings and lose others.
+ */
+export function bindingIsActiveInContext(
+  definition: KeybindingDefinition,
+  binding: string,
+  platform: NodeJS.Platform,
+  options: KeybindingMatchOptions = {}
+): boolean {
+  if (options.context !== 'terminal') {
+    return true
+  }
+  if (normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === 'orca-first') {
+    return true
+  }
+  // Why before the scope check: a terminal-scoped command like Close Pane still has no claim on
+  // Ctrl+W, which the shell reads as a word-kill.
+  if (isTerminalControlCharacterBinding(binding, platform)) {
+    return false
   }
   return isKeybindingAllowedInTerminal(definition)
 }

@@ -77,7 +77,8 @@ export function buildShortcutRowVisibility(
           terminalStatus: getShortcutTerminalStatus(
             item,
             options.terminalShortcutPolicy,
-            effective.length > 0 && !clearOnly,
+            clearOnly ? [] : effective,
+            options.platform,
             t
           )
         }

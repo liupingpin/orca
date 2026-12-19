@@ -751,6 +751,9 @@
       "workspacePathMissing": "磁盘上找不到该工作区路径"
     },
     "shortcuts": {
+      "terminalStatus": {
+        "partiallyYielded": "部分快捷键会交给终端或 TUI，其余仍然运行。"
+      },
       "parseFailed": "无法解析快捷键",
       "hints": {
         "title": "快捷键提示",

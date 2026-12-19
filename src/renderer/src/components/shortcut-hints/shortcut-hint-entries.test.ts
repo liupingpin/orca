@@ -73,23 +73,25 @@ describe('collectShortcutHintEntries', () => {
     ).toEqual(['Z'])
   })
 
-  it('narrows to terminal-allowed actions only under terminal-first', () => {
+  it('narrows per binding under terminal-first', () => {
     const definitions = [
-      definition('app-only', ['Mod+E']),
-      definition('terminal-ok', ['Mod+R'], { allowInTerminal: true })
+      definition('app-only', ['Mod+Shift+E']),
+      // Ctrl+R reaches the shell as a control character; Ctrl+Shift+R stays with the app.
+      definition('terminal-ok', ['Mod+R', 'Mod+Shift+R'], { allowInTerminal: true })
     ]
+    const terminalFirst = {
+      definitions,
+      context: 'terminal' as const,
+      terminalShortcutPolicy: 'terminal-first' as const
+    }
+    expect(collect({ heldModifiers: ['Ctrl'], ...terminalFirst })).toEqual([])
     expect(
-      collect({
-        heldModifiers: ['Ctrl'],
-        definitions,
-        context: 'terminal',
-        terminalShortcutPolicy: 'terminal-first'
-      }).map((e) => e.title)
-    ).toEqual(['terminal-ok'])
+      collect({ heldModifiers: ['Ctrl', 'Shift'], ...terminalFirst }).map((e) => e.keyLabel)
+    ).toEqual(['Ctrl+⇧+R'])
     // orca-first keeps app shortcuts live inside terminals, so nothing is filtered.
     expect(
       collect({
-        heldModifiers: ['Ctrl'],
+        heldModifiers: ['Ctrl', 'Shift'],
         definitions,
         context: 'terminal',
         terminalShortcutPolicy: 'orca-first'

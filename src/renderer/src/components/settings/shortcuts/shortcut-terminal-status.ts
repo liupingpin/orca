@@ -1,7 +1,7 @@
 import {
+  bindingIsActiveInContext,
   isKeybindingAllowedInTerminal,
-  isKeybindingPotentialTerminalConflict,
-  keybindingIsActiveInContext
+  isKeybindingPotentialTerminalConflict
 } from '../../../../../shared/keybindings/effective'
 import type {
   KeybindingDefinition,
@@ -18,13 +18,40 @@ export type ShortcutTerminalStatus = {
 export function getShortcutTerminalStatus(
   definition: KeybindingDefinition,
   terminalShortcutPolicy: TerminalShortcutPolicy,
-  hasEffectiveBinding: boolean,
+  effectiveBindings: readonly string[],
+  platform: NodeJS.Platform,
   t: Translate = translate
 ): ShortcutTerminalStatus | undefined {
-  if (!hasEffectiveBinding) {
+  if (effectiveBindings.length === 0) {
     return undefined
   }
-  if (definition.scope === 'terminal' && isKeybindingAllowedInTerminal(definition)) {
+  // Terminal-first yields chord by chord, so an action can keep some bindings and lose others —
+  // the badge has to report what the user will actually observe, not the action's scope.
+  const activeBindings = effectiveBindings.filter((binding) =>
+    bindingIsActiveInContext(definition, binding, platform, {
+      context: 'terminal',
+      terminalShortcutPolicy
+    })
+  )
+  if (activeBindings.length === 0) {
+    return {
+      label: t('auto.components.settings.ShortcutsPane.5c65d5db9d', 'Terminal first'),
+      description: t(
+        'auto.components.settings.ShortcutsPane.f0b35b0b2e',
+        'Disabled while a terminal or TUI has keyboard focus.'
+      )
+    }
+  }
+  if (activeBindings.length < effectiveBindings.length) {
+    return {
+      label: t('auto.components.settings.ShortcutsPane.5c65d5db9d', 'Terminal first'),
+      description: t(
+        'settings.shortcuts.terminalStatus.partiallyYielded',
+        'Some of its chords go to the terminal or TUI; the rest still run.'
+      )
+    }
+  }
+  if (definition.scope === 'terminal') {
     return {
       label: t('auto.components.settings.ShortcutsPane.cb02e00202', 'Terminal'),
       description: t(
@@ -45,23 +72,11 @@ export function getShortcutTerminalStatus(
   if (!isKeybindingPotentialTerminalConflict(definition)) {
     return undefined
   }
-  const activeInTerminal = keybindingIsActiveInContext(definition, {
-    context: 'terminal',
-    terminalShortcutPolicy
-  })
-  return activeInTerminal
-    ? {
-        label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'Orca first'),
-        description: t(
-          'auto.components.settings.ShortcutsPane.dfa8ff612f',
-          'Also runs while a terminal or TUI has keyboard focus.'
-        )
-      }
-    : {
-        label: t('auto.components.settings.ShortcutsPane.5c65d5db9d', 'Terminal first'),
-        description: t(
-          'auto.components.settings.ShortcutsPane.f0b35b0b2e',
-          'Disabled while a terminal or TUI has keyboard focus.'
-        )
-      }
+  return {
+    label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'Orca first'),
+    description: t(
+      'auto.components.settings.ShortcutsPane.dfa8ff612f',
+      'Also runs while a terminal or TUI has keyboard focus.'
+    )
+  }
 }

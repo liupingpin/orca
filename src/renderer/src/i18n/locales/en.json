@@ -1737,6 +1737,9 @@
       }
     },
     "shortcuts": {
+      "terminalStatus": {
+        "partiallyYielded": "Some of its chords go to the terminal or TUI; the rest still run."
+      },
       "parseFailed": "Unable to parse shortcut.",
       "hints": {
         "title": "Shortcut hints",
