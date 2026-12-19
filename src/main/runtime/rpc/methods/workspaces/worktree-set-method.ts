@@ -68,6 +68,7 @@ export const WORKTREE_SET_METHOD = defineMethod({
           sparseDirectories: params.sparseDirectories,
           sparseBaseRef: params.sparseBaseRef,
           sparsePresetId: params.sparsePresetId,
+          excludedPaths: params.excludedPaths,
           baseRef: params.baseRef,
           workspaceStatus: params.workspaceStatus,
           pushTarget: params.pushTarget,

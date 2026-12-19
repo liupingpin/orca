@@ -60,6 +60,8 @@ export const WorktreeSet = lazyZodSchema(() =>
     sparseDirectories: z.array(z.string()).optional(),
     sparseBaseRef: OptionalString,
     sparsePresetId: OptionalString,
+    // Older hosts strip this, so their workspaces keep no exclusions.
+    excludedPaths: z.array(z.string()).optional(),
     baseRef: OptionalString,
     workspaceStatus: OptionalString,
     pushTarget: z
