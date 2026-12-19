@@ -1,6 +1,6 @@
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import { useEffect, useRef, useState } from 'react'
-import { Eye, Pencil } from 'lucide-react'
+import { Columns2, Eye, Pencil } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +26,7 @@ type EditorPanelHeaderPathProps = {
   canShowMarkdownPreview: boolean
   onCopyPath: () => void
   onOpenMarkdownPreview: () => void
+  onOpenMarkdownPreviewToSide?: () => void
 }
 
 export function EditorPanelHeaderPath({
@@ -33,7 +34,8 @@ export function EditorPanelHeaderPath({
   copiedPathVisible,
   canShowMarkdownPreview,
   onCopyPath,
-  onOpenMarkdownPreview
+  onOpenMarkdownPreview,
+  onOpenMarkdownPreviewToSide
 }: EditorPanelHeaderPathProps): React.JSX.Element {
   const t = useTranslate()
   const [pathMenuOpen, setPathMenuOpen] = useState(false)
@@ -45,6 +47,7 @@ export function EditorPanelHeaderPath({
   // Why: virtual editor tabs use synthetic ids instead of on-disk paths.
   const isVirtualEditorTab = isVirtualEditorFile(activeFile)
   const markdownPreviewShortcutLabel = useShortcutLabel('editor.markdownPreview')
+  const markdownPreviewToSideShortcutLabel = useShortcutLabel('editor.markdownPreviewToSide')
   const {
     canRename,
     currentFileName,
@@ -174,6 +177,16 @@ export function EditorPanelHeaderPath({
                 {t('auto.components.editor.EditorPanelHeader.4157f3cbf3', 'Open Markdown Preview')}
                 <DropdownMenuShortcut>{markdownPreviewShortcutLabel}</DropdownMenuShortcut>
               </DropdownMenuItem>
+              {onOpenMarkdownPreviewToSide && (
+                <DropdownMenuItem onSelect={onOpenMarkdownPreviewToSide}>
+                  <Columns2 className="w-3.5 h-3.5 mr-1.5" />
+                  {t(
+                    'files.changedFile.openMarkdownPreviewToSide',
+                    'Open Markdown Preview to the Side'
+                  )}
+                  <DropdownMenuShortcut>{markdownPreviewToSideShortcutLabel}</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              )}
             </>
           )}
         </DropdownMenuContent>

@@ -34,6 +34,8 @@ Use these _only_ for git status. Don't reuse them for unrelated state colors —
 
 Diff hunks (line, changed-character and gutter tints in chat diffs and Monaco's diff editor) use `--diff-added` / `--diff-removed` and their `-background`, `-emphasis` and `-gutter` tints instead. The hues default to the matching decoration colors, so themes can tune diffs separately from file status. Diff _text_ in chat uses `text-chat-diff-added` / `text-chat-diff-removed`.
 
+The file editor's change gutter (bars beside the line numbers and marks in the overview ruler) has its own set: `--editor-gutter-added`, `--editor-gutter-modified`, `--editor-gutter-deleted`. A 3px bar carries its meaning by hue alone, while a file-tree label is read next to its filename, so these follow VS Code's `editorGutter.*` roles: modified is **blue** here rather than the amber the decoration palette uses, which is hard to tell from the added olive at that width. Use them only for gutter marks, with one exception: an editor tab's label for a modified file uses `--editor-gutter-modified`, so the tab reads in the same blue as the bars inside it (the JetBrains convention); the file tree keeps the amber. The overview-ruler copies in `git-gutter-decorations.ts` must stay in step with these tokens.
+
 ## List rows: hover, selected, current
 
 A common point of drift. Use these conventions for any list-style row (worktrees, command palette items, settings nav):

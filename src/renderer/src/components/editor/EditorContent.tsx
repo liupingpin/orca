@@ -264,6 +264,7 @@ export function EditorContent({
             content={previewContent}
             filePath={activeFile.filePath}
             sourceFileId={previewSourceFileId}
+            scrollSyncSourceFileId={activeFile.markdownPreviewSourceFileId}
             sourceWorktreeId={activeFile.worktreeId}
             sourceRelativePath={activeFile.relativePath}
             sourceRuntimeEnvironmentId={activeFile.runtimeEnvironmentId}

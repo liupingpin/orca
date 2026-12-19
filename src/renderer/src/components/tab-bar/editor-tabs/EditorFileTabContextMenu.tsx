@@ -1,4 +1,15 @@
-import { Copy, CopyX, ExternalLink, Eye, ListX, Pencil, Pin, PinOff, X } from 'lucide-react'
+import {
+  AlignLeft,
+  Copy,
+  CopyX,
+  ExternalLink,
+  Eye,
+  ListX,
+  Pencil,
+  Pin,
+  PinOff,
+  X
+} from 'lucide-react'
 import {
   ContextMenuItem,
   ContextMenuSeparator,
@@ -23,6 +34,7 @@ import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-conte
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { RevealInWorkspaceIcon } from '@/components/icons/RevealInWorkspaceIcon'
 import { canRevealEditorFileInWorkspace } from '@/components/editor/panel/header/editor-header-workspace-reveal'
+import { runEditorTabFormatDocument } from './editor-tab-format-document'
 
 type EditorFileTabContextMenuProps = {
   file: OpenFile & { tabId?: string }
@@ -180,6 +192,15 @@ export function EditorFileTabContextMenu({
               'auto.components.tab.bar.EditorFileTabContextMenu.bfd5797ef4',
               'Open Markdown Preview'
             )}
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </>
+      ) : null}
+      {file.mode === 'edit' && file.readOnly !== true && !isVirtualEditorFile(file) ? (
+        <>
+          <ContextMenuItem onSelect={() => void runEditorTabFormatDocument(file.id)}>
+            <AlignLeft className="size-3.5" />
+            {t('components.tab.bar.EditorFileTabContextMenu.formatDocument', 'Format Document')}
           </ContextMenuItem>
           <ContextMenuSeparator />
         </>

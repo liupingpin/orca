@@ -14,6 +14,7 @@ import { useMarkdownPreviewDocument } from '../document-worker/use-markdown-prev
 import { useMarkdownPreviewDocumentSearch } from '../search/use-markdown-preview-document-search'
 import type { VirtualMarkdownPreviewNavigation } from '../viewport/use-markdown-preview-navigation'
 import { useMarkdownPreviewViewport } from '../viewport/use-markdown-preview-viewport'
+import { useMarkdownPreviewScrollSync } from '../viewport/use-markdown-preview-scroll-sync'
 import { readMarkdownPreviewChatSelection } from '../review/markdown-preview-chat-selection'
 import { SelectionAddToChatPopover } from '../../../native-chat/selection-quotes/SelectionAddToChatPopover'
 import { openAddToChatMenuAt } from '../../../native-chat/selection-quotes/add-to-chat-point-menu'
@@ -25,6 +26,7 @@ export default function MarkdownPreview({
   content,
   filePath,
   sourceFileId = null,
+  scrollSyncSourceFileId = null,
   sourceWorktreeId = null,
   sourceRelativePath = null,
   sourceRuntimeEnvironmentId = undefined,
@@ -51,6 +53,7 @@ export default function MarkdownPreview({
     largePreview: incomingLargePreview
   })
   const { rootRef } = foundation
+  useMarkdownPreviewScrollSync(rootRef, scrollSyncSourceFileId)
   const largePreview = exceedsMarkdownRichModeSizeLimit(foundation.renderedContent)
   const recordBeforeSwap = useCallback(() => {
     rootRef.current?.dispatchEvent(new Event(VIRTUALIZED_SCROLL_ANCHOR_RECORD_EVENT))

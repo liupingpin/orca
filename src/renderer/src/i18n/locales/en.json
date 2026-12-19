@@ -2407,6 +2407,11 @@
       "lf": "LF",
       "crlf": "CRLF"
     },
+    "editorGitGutter": {
+      "title": "Change indicators",
+      "description": "Mark added, modified, and deleted lines beside the line numbers and in the scrollbar, compared with the last commit.",
+      "keywordGutter": "gutter"
+    },
     "repositoryFormatter": {
       "description": "Use this project’s formatter for Format on Save.",
       "saveFailed": "Could not save formatter settings.",
@@ -25139,6 +25144,7 @@
         },
         "EditorFileTabContextMenu": {
           "closeOthers": "Close Others",
+          "formatDocument": "Format Document",
           "revealInWorkspace": "Reveal in Workspace"
         },
         "CopyTabIdMenuItem": {
@@ -26538,6 +26544,10 @@
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
+      },
+      "formatDocument": {
+        "noFormatter": "No formatter for this file. Set a formatter command in Settings > Projects.",
+        "failed": "Could not format {{file}}: {{reason}}"
       },
       "EditorPanelHeader": {
         "revealInWorkspace": "Reveal in Workspace"
@@ -29400,6 +29410,7 @@
       "69b2b72c98": "Annotate page element",
       "6a99c55b2d": "Save file",
       "e25a3e5f9a": "Show Markdown preview",
+      "editorMarkdownPreviewToSide": "Open Markdown preview to the side",
       "92fad2c21f": "Show browser history",
       "7055c70bdb": "Go to next change",
       "e37b19864c": "Show checks",

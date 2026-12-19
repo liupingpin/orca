@@ -267,5 +267,14 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'terminal', 'prompt', 'outline', 'history', 'jump'],
     // Not LiWork's Mod+Shift+H: that is sidebar.projects.toggleCollapse on Windows/Linux.
     defaultBindings: platformBindings(['Mod+Shift+P'])
+  },
+  {
+    id: 'editor.markdownPreviewToSide',
+    title: 'Open Markdown Preview to the Side',
+    group: 'Editors',
+    scope: 'editor',
+    searchKeywords: ['shortcut', 'editor', 'markdown', 'preview', 'side', 'split'],
+    // VS Code's binding; free in the default keymap. The app router runs before monaco-vim.
+    defaultBindings: platformBindings(['Mod+Alt+V'])
   }
 ]

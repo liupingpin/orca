@@ -106,3 +106,11 @@ export function isMarkdownPreviewShortcut(
 ): boolean {
   return keybindingMatchesAction('editor.markdownPreview', event, platform, keybindings)
 }
+
+export function isMarkdownPreviewToSideShortcut(
+  event: KeyboardEvent,
+  platform: NodeJS.Platform,
+  keybindings?: KeybindingOverrides
+): boolean {
+  return keybindingMatchesAction('editor.markdownPreviewToSide', event, platform, keybindings)
+}
