@@ -5,6 +5,8 @@ export type MarkdownPreviewProps = {
   content: string
   filePath: string
   sourceFileId?: string | null
+  /** Only the standalone preview tab joins scroll sync, so an in-pane rendering cannot take its slot. */
+  scrollSyncSourceFileId?: string | null
   sourceWorktreeId?: string | null
   /** Workspace-relative path of the previewed file, as the editor names it. */
   sourceRelativePath?: string | null

@@ -20,6 +20,7 @@ import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actio
 import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
 import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
 import { useEditorGitGutter } from '../git-gutter/useEditorGitGutter'
+import { useMonacoMarkdownScrollSync } from './use-monaco-markdown-scroll-sync'
 
 export type MonacoEditorDecorations = {
   markdownDocLinkDecorationsRef: MutableRefObject<MarkdownDocLinkDecorationController | null>
@@ -59,6 +60,7 @@ export function useMonacoEditorDecorations(params: {
   const { vimStatusBarRef, vimModeEnabled, vimImeSuppressionEnabled } = params.vim
   const uiLanguageRevision = useUiLanguageRevision()
   useEditorGitGutter({ editorInstance: mountedEditor, fileId, content })
+  useMonacoMarkdownScrollSync(mountedEditor, fileId, language)
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))
   const completionModelRef = useRef<editor.ITextModel | null>(null)
