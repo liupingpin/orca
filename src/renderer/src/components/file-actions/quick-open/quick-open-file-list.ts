@@ -1,4 +1,9 @@
-import { getRuntimeFileListTarget, useKeyedExcludeRequest } from './quick-open-file-list-target'
+import {
+  dropPatternExcludedFiles,
+  getRuntimeFileListTarget,
+  useKeyedExcludeRequest,
+  useWorkspaceListingExcludedPaths
+} from './quick-open-file-list-target'
 
 import {
   mergeQuickOpenRecentCandidates,
@@ -78,6 +83,7 @@ export function useRuntimeFileListForWorktree({
   const worktree = useFileListWorktree(worktreeId)
   const worktreePath = worktree?.path ?? null
   const repoWorktrees = useWorktreesForRepo(worktree?.repoId ?? null)
+  const workspaceExcludedPaths = useWorkspaceListingExcludedPaths(worktreeId, worktreePath)
   const [listing, setListing] = useState(NO_LISTING)
   const [loadingRequest, setLoadingRequest] = useState({ requestKey: '', loading: false })
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -87,8 +93,8 @@ export function useRuntimeFileListForWorktree({
   })
 
   const target = useMemo(
-    () => getRuntimeFileListTarget(worktreeId, worktreePath, repoWorktrees),
-    [repoWorktrees, worktreeId, worktreePath]
+    () => getRuntimeFileListTarget(worktreeId, worktreePath, repoWorktrees, workspaceExcludedPaths),
+    [repoWorktrees, workspaceExcludedPaths, worktreeId, worktreePath]
   )
   const excludeRequest = useKeyedExcludeRequest(target.excludeRequest)
 
@@ -220,7 +226,11 @@ export function useRuntimeFileListForWorktree({
         }
         const publish = (next: typeof result & { recentError?: string }): void => {
           if (!cancelled) {
-            setListing({ requestKey, ...next })
+            setListing({
+              requestKey,
+              ...next,
+              files: dropPatternExcludedFiles(next.files, excludeRequest.patterns)
+            })
             setListedOperationOwner(requestOperationOwner)
           }
         }

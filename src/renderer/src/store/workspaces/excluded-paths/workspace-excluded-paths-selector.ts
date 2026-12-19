@@ -1,4 +1,5 @@
 import type { AppState } from '../../types'
+import { getWorkspaceExcludeRoot, rebaseWorkspaceExcludedPaths } from './workspace-exclude-root'
 
 const EMPTY: readonly string[] = []
 
@@ -8,7 +9,8 @@ const EMPTY: readonly string[] = []
  */
 export type WorkspaceExcludeScope = 'files' | 'search'
 
-type ExcludedPathsState = Pick<AppState, 'getKnownWorktreeById'>
+// Optional: partial store states (tests, early boot) may not carry the lookup yet.
+type ExcludedPathsState = Partial<Pick<AppState, 'getKnownWorktreeById'>>
 
 /** Everything the given workspace keeps out of its tree (`files`) or its searches (`search`). */
 export function getWorkspaceExcludedPaths(
@@ -19,7 +21,7 @@ export function getWorkspaceExcludedPaths(
   if (!worktreeId) {
     return EMPTY
   }
-  return state.getKnownWorktreeById(worktreeId)?.excludedPaths ?? EMPTY
+  return state.getKnownWorktreeById?.(worktreeId)?.excludedPaths ?? EMPTY
 }
 
 /**
@@ -32,6 +34,28 @@ export function getWorkspaceExcludedPathsKey(
   scope: WorkspaceExcludeScope = 'files'
 ): string {
   return JSON.stringify(getWorkspaceExcludedPaths(state, worktreeId, scope))
+}
+
+/** Search-scope entries re-rooted for a listing or search rooted at `rootPath`. */
+export function getWorkspaceSearchExcludedPathsForRoot(
+  state: ExcludedPathsState,
+  worktreeId: string | null,
+  rootPath: string | null
+): readonly string[] {
+  const entries = getWorkspaceExcludedPaths(state, worktreeId, 'search')
+  if (!worktreeId || entries.length === 0) {
+    return entries
+  }
+  const excludeRoot = getWorkspaceExcludeRoot(state.getKnownWorktreeById?.(worktreeId))
+  return rebaseWorkspaceExcludedPaths(entries, excludeRoot, rootPath)
+}
+
+export function getWorkspaceSearchExcludedPathsKeyForRoot(
+  state: ExcludedPathsState,
+  worktreeId: string | null,
+  rootPath: string | null
+): string {
+  return JSON.stringify(getWorkspaceSearchExcludedPathsForRoot(state, worktreeId, rootPath))
 }
 
 /** Reads a key back from `getWorkspaceExcludedPathsKey`; anything else reads as no exclusions. */

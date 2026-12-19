@@ -26,6 +26,7 @@ import { runWithFinally } from '@/lib/run-with-finally'
 import { getTextSearchTimeoutMessage, getTextSearchTooLongMessage } from './text-search-messages'
 import { useFileSearchStreams } from './file-search-stream'
 import { getFileSearchRequestPatterns } from './file-search-request-patterns'
+import { getWorkspaceSearchExcludedPathsForRoot } from '@/store/workspaces/excluded-paths/workspace-excluded-paths-selector'
 
 const SEARCH_DEBOUNCE_MS = 300
 export const TEXT_SEARCH_MIN_QUERY_LENGTH = 2
@@ -160,7 +161,10 @@ export function useFileSearchRunner({
           : undefined
         const rejectedField = getRuntimeFileSearchRejectedField({
           query,
-          ...getFileSearchRequestPatterns(currentSearchState)
+          ...getFileSearchRequestPatterns(
+            currentSearchState,
+            getWorkspaceSearchExcludedPathsForRoot(stateAtDispatch, activeWorktreeId, worktreePath)
+          )
         })
         if (rejectedField) {
           // Why: an oversized input was never searched, so it must not read as a complete miss.
@@ -216,7 +220,10 @@ export function useFileSearchRunner({
           async () => {
             try {
               const connectionId = getConnectionId(activeWorktreeId) ?? undefined
-              const requestPatterns = getFileSearchRequestPatterns(activeSearchState)
+              const requestPatterns = getFileSearchRequestPatterns(
+                activeSearchState,
+                getWorkspaceSearchExcludedPathsForRoot(state, activeWorktreeId, worktreePath)
+              )
               const dispatchRejectedField = getRuntimeFileSearchRejectedField({
                 query,
                 ...requestPatterns
