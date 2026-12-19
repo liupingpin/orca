@@ -23950,6 +23950,7 @@
         },
         "EditorFileTabContextMenu": {
           "closeOthers": "关闭其他",
+          "formatDocument": "格式化文档",
           "revealInWorkspace": "定位到 Workspace 路径"
         },
         "CopyTabIdMenuItem": {
@@ -25469,6 +25470,10 @@
     "editor": {
       "formatOnSave": {
         "failed": "无法格式化 {{file}}。将不经格式化直接保存：{{reason}}"
+      },
+      "formatDocument": {
+        "noFormatter": "没有适用于此文件的格式化器。可在「设置 > 项目」中配置格式化命令。",
+        "failed": "无法格式化 {{file}}：{{reason}}"
       },
       "EditorPanelHeader": {
         "revealInWorkspace": "定位到 Workspace 路径"

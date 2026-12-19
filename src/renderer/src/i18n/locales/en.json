@@ -25100,6 +25100,7 @@
         },
         "EditorFileTabContextMenu": {
           "closeOthers": "Close Others",
+          "formatDocument": "Format Document",
           "revealInWorkspace": "Reveal in Workspace"
         },
         "CopyTabIdMenuItem": {
@@ -26499,6 +26500,10 @@
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
+      },
+      "formatDocument": {
+        "noFormatter": "No formatter for this file. Set a formatter command in Settings > Projects.",
+        "failed": "Could not format {{file}}: {{reason}}"
       },
       "EditorPanelHeader": {
         "revealInWorkspace": "Reveal in Workspace"
