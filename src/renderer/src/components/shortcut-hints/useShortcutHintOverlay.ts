@@ -17,6 +17,16 @@ import {
   reduceModifierHold
 } from './modifier-hold-state'
 
+const SHORTCUT_RECORDER_ACTIVE_SELECTOR = '[data-shortcut-recorder-active]'
+
+// Why: while Settings records a chord, held modifiers are the chord being typed, not a hint request.
+function isShortcutRecorderActive(target: EventTarget | null): boolean {
+  return (
+    (target instanceof Element && target.closest(SHORTCUT_RECORDER_ACTIVE_SELECTOR) !== null) ||
+    document.querySelector(SHORTCUT_RECORDER_ACTIVE_SELECTOR) !== null
+  )
+}
+
 /** Entries to show while modifiers are held; mount only while the setting is on. */
 export function useShortcutHintOverlay(platform: NodeJS.Platform): ShortcutHintEntry[] {
   const [hold, dispatch] = useReducer(reduceModifierHold, initialModifierHoldState)
@@ -26,9 +36,21 @@ export function useShortcutHintOverlay(platform: NodeJS.Platform): ShortcutHintE
     let timer: ReturnType<typeof setTimeout> | undefined
     const restartTimer = (): void => {
       clearTimeout(timer)
-      timer = setTimeout(() => dispatch({ type: 'delay-elapsed' }), MODIFIER_HOLD_DELAY_MS)
+      timer = setTimeout(() => {
+        // Recording can start during the wait (click the recorder while still holding a key).
+        if (isShortcutRecorderActive(null)) {
+          dispatch({ type: 'dismiss' })
+          return
+        }
+        dispatch({ type: 'delay-elapsed' })
+      }, MODIFIER_HOLD_DELAY_MS)
     }
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (isShortcutRecorderActive(event.target)) {
+        clearTimeout(timer)
+        dispatch({ type: 'dismiss' })
+        return
+      }
       if (!isModifierKey(event.key)) {
         clearTimeout(timer)
         dispatch({ type: 'non-modifier-pressed' })

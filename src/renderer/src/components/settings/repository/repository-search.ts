@@ -14,6 +14,7 @@ import {
   getRepositoryGitWorktreeSearchMetadata
 } from './worktrees/repository-git-worktree-search-entries'
 import { getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
+import { getRepositoryCodeWorkspaceSearchEntry } from './code-workspace/RepositoryCodeWorkspaceSection'
 import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
 import { getRepositoryWorkspaceCleanupSearchEntries } from './workspace-cleanup/repository-workspace-cleanup-search'
@@ -223,6 +224,7 @@ export function getRepositoryPaneSearchEntries(
   const parts = getRepositorySearchParts(repo, options, t)
   const entries = [
     getRepositoryFormatterSearchEntry(t),
+    getRepositoryCodeWorkspaceSearchEntry(t),
     parts.agentTrust,
     parts.browserProfile,
     parts.jira,

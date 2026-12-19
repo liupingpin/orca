@@ -35,6 +35,8 @@ import type { BotsGlobalSettings } from '../bots-global-settings'
 import type { WindowMaterialSettings } from '../app-lifecycle/windows/window-material'
 import type { EditorSaveSettings } from '../editor/saving/editor-save-settings'
 import type { EditorKeymapSettings } from '../editor/keymap/editor-keymap-settings'
+import type { EditorInlineCompletionSettings } from '../editor/inline-completion/editor-inline-completion-settings'
+import type { EditorGitGutterSettings } from '../editor/views/editor-git-gutter-settings'
 import type { NestedWorkerDepthSettings } from '../orchestration/workers/nested-worker-depth'
 import type { SshRemoteControlSettings } from '../remote-runtime/ssh/ssh-remote-control-settings'
 import type { AgentWorkspaceTrustSettings } from '../agent-launch/permissions/agent-workspace-trust-decision'
@@ -42,6 +44,7 @@ import type { KeybindingGlobalSettings } from '../keybindings/global-settings'
 import type { FloatingWorkspaceRolloutSettings } from './floating-workspace-settings-types'
 import type { WorkspaceBoardRolloutSettings } from './workspace-board-availability'
 import type { FileNestingGlobalSettings } from '../file-listing/file-nesting-patterns'
+import type { FilesExcludeGlobalSettings } from '../workspace/excluded-paths/files-exclude-settings'
 import type { WorkspaceCleanupPolicySettings } from '../workspace-cleanup/workspace-cleanup-policy'
 import type { PRAutoRefreshSettings } from '../source-control/hosted-review/review-refresh-policy'
 import type { GiteaGlobalSettings } from '../source-control/gitea-settings'
@@ -109,6 +112,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   DesktopWindowSettings &
   EditorSaveSettings &
   EditorKeymapSettings &
+  EditorInlineCompletionSettings &
+  EditorGitGutterSettings &
   BotsGlobalSettings &
   BrowserPasswordsGlobalSettings &
   BrowserSignInImportGlobalSettings &
@@ -129,6 +134,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   FloatingWorkspaceRolloutSettings &
   WorkspaceBoardRolloutSettings &
   FileNestingGlobalSettings &
+  FilesExcludeGlobalSettings &
   WslDriveLegacyGitSetting & {
     /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean

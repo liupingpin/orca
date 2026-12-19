@@ -8,9 +8,9 @@ import { DEFINITIONS_BY_ID, DIGIT_INDEX_KEY_PATTERN } from './definitions'
 import { canonicalizeParsedKeybinding, parseKeybinding } from './parser'
 import { digitKeyMatches } from './matching-key'
 import {
+  bindingIsActiveInContext,
   getDefaultBindings,
-  getEffectiveKeybindingsForAction,
-  keybindingIsActiveInContext
+  getEffectiveKeybindingsForAction
 } from './effective'
 
 export { keybindingMatchesInput } from './matching-input'
@@ -27,11 +27,11 @@ export function keybindingMatchesAction(
   if (!definition) {
     return false
   }
-  if (!keybindingIsActiveInContext(definition, options)) {
-    return false
-  }
-  return getEffectiveKeybindingsForAction(actionId, platform, overrides).some((binding) =>
-    keybindingMatchesInput(binding, input, platform)
+  // Why match first, then gate: the gate is per-binding, so Ctrl+W can yield while Ctrl+Shift+W stays.
+  return getEffectiveKeybindingsForAction(actionId, platform, overrides).some(
+    (binding) =>
+      keybindingMatchesInput(binding, input, platform) &&
+      bindingIsActiveInContext(definition, binding, platform, options)
   )
 }
 
@@ -80,7 +80,7 @@ export function matchKeybindingDigitIndex(
   options: KeybindingMatchOptions = {}
 ): number | null {
   const definition = DEFINITIONS_BY_ID.get(actionId)
-  if (!definition || !keybindingIsActiveInContext(definition, options)) {
+  if (!definition) {
     return null
   }
   const digit = digitFromInput(input, platform)
@@ -93,7 +93,10 @@ export function matchKeybindingDigitIndex(
       continue
     }
     const candidate = canonicalizeParsedKeybinding({ ...parsed, key: digit })
-    if (keybindingMatchesInput(candidate, input, platform)) {
+    if (
+      keybindingMatchesInput(candidate, input, platform) &&
+      bindingIsActiveInContext(definition, candidate, platform, options)
+    ) {
       return Number(digit) - 1
     }
   }

@@ -30,6 +30,8 @@ type FileExplorerFilesTreePaneProps = {
   paneState: ReturnType<typeof useFileExplorerTreePaneState>
   rowProjection: FileExplorerRowProjection
   ignoredByRelativePath: Set<string>
+  /** Excluded entries shown again by the reveal toggle; their rows render dimmed. */
+  revealedExcludedPaths: readonly string[]
   rowExpandedPaths: Set<string>
   visibleRowCount: number
   handleExplorerBackgroundContextMenuCapture: (event: React.MouseEvent<HTMLDivElement>) => void
@@ -49,6 +51,7 @@ export function FileExplorerFilesTreePane({
   paneState,
   rowProjection,
   ignoredByRelativePath,
+  revealedExcludedPaths,
   rowExpandedPaths,
   visibleRowCount,
   handleExplorerBackgroundContextMenuCapture,
@@ -195,6 +198,7 @@ export function FileExplorerFilesTreePane({
           folderStatusByRelativePath={folderStatusByRelativePath}
           statusByRelativePath={statusByRelativePath}
           ignoredByRelativePath={ignoredByRelativePath}
+          revealedExcludedPaths={revealedExcludedPaths}
           expanded={rowExpandedPaths}
           canCollapseFolderSubtree
           loadingDirPaths={loadingDirPaths}

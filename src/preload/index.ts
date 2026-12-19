@@ -49,6 +49,7 @@ import { orcaUninstallApi } from './api/orca-uninstall/orca-uninstall-bridge'
 import { codexConfigSyncApi } from './api/agent-accounts/codex-config-sync-bridge'
 import { preflightApi } from './api/preflight/preflight-bridge'
 import { backgroundWorkerApi } from './api/diagnostics/background-worker-bridge'
+import { inlineCompletionApi } from './api/editor/inline-completion-bridge'
 import { notificationsApi } from './api/notifications/notifications-bridge'
 import { onboardingApi } from './api/onboarding/onboarding-bridge'
 import { dashboardApi } from './api/window-ui/dashboard-bridge'
@@ -169,6 +170,7 @@ const api = {
   codexConfigSync: codexConfigSyncApi,
   preflight: preflightApi,
   backgroundWorker: backgroundWorkerApi,
+  inlineCompletion: inlineCompletionApi,
   notifications: notificationsApi,
   onboarding: onboardingApi,
   dashboard: dashboardApi,

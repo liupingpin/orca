@@ -1,5 +1,6 @@
 import type { editor } from 'monaco-editor'
 import { createVimCommandModeInputBlock } from './vim-command-mode-input-block'
+import { forgetVimEditorMode, noteVimEditorMode } from './vim-editor-mode'
 
 // monaco-vim emulates the keymap only: `gd`, `:%s` live preview and macro replay (`@q`) are unsupported.
 export type VimModeController = { dispose: () => void }
@@ -56,7 +57,17 @@ export async function installMonacoVimMode(
   const { initVimMode, VimMode } = await import('monaco-vim')
   ensureExCommands(VimMode)
   const vim = initVimMode(editorInstance, statusBarNode)
-  // Opted out leaves the editor exactly as before: no block, no subscription.
+  noteVimEditorMode(editorInstance, 'normal')
+  vim.on('vim-mode-change', (event: { mode?: string }) => {
+    const mode = event?.mode ?? ''
+    noteVimEditorMode(editorInstance, mode)
+    // Esc in Insert never reaches Monaco's own dismiss (monaco-vim takes it), so leaving
+    // Insert clears any ghost text itself: one Esc both returns to Normal and dismisses.
+    if (mode.toLowerCase() !== 'insert') {
+      editorInstance.trigger('vim', 'editor.action.inlineSuggest.hide', undefined)
+    }
+  })
+  // Opted out leaves the input surface exactly as before: no block, no IME subscription.
   const inputBlock =
     options.suppressImeInCommandModes === false
       ? null
@@ -84,6 +95,7 @@ export async function installMonacoVimMode(
       disposed = true
       focusSub.dispose()
       inputBlock?.dispose()
+      forgetVimEditorMode(editorInstance)
       if (activeWrite === onWrite) {
         activeWrite = null
       }

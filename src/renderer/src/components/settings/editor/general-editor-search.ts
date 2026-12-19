@@ -9,7 +9,9 @@ import { getInsertFinalNewlineSearchEntry } from './EditorInsertFinalNewlineSett
 import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 import { getJsonSchemasSearchEntry } from './EditorJsonSchemasSetting'
 import { getEditorKeybindingsSearchEntry, getVimImeSearchEntry } from './EditorKeybindingsSetting'
+import { getEditorInlineCompletionSearchEntry } from './EditorInlineCompletionSetting'
 import { getDiffEncodingSearchEntries } from './DiffFileEncodingSettings'
+import { getEditorGitGutterSearchEntry } from './EditorGitGutterSetting'
 
 export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.formatOnSave, getFormatOnSaveSearchEntry()),
@@ -58,6 +60,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.editorKeybindings, getEditorKeybindingsSearchEntry()),
   // Lands on the keymap row: the IME row only renders once Vim is chosen.
   generalSetting(GENERAL_SETTING_ANCHORS.editorKeybindings, getVimImeSearchEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.inlineCompletion, getEditorInlineCompletionSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.collapseUnchanged, {
     title: translate(
       'auto.components.settings.general.search.aa367d753d',
@@ -149,6 +152,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
       ...translateSearchKeyword('settings.general.inlineBlameKeywordAnnotation', 'annotation')
     ]
   }),
+  generalSetting(GENERAL_SETTING_ANCHORS.gitGutter, getEditorGitGutterSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.markdownView, {
     title: translate('auto.components.settings.general.search.0f9304f821', 'Default Markdown view'),
     description: translate(

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type MutableRefObject,
+  type RefObject
+} from 'react'
 import type { editor } from 'monaco-editor'
 import { monaco } from '@/lib/editor/monaco/monaco-setup'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -11,7 +18,10 @@ import type { MarkdownDocLinkDecorationController } from '../markdown-source-too
 import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-conflict-decorations'
 import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
 import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
+import { useMonacoInlineCompletion } from './inline-completion/use-monaco-inline-completion'
 import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
+import { useEditorGitGutter } from '../git-gutter/useEditorGitGutter'
+import { useMonacoMarkdownScrollSync } from './use-monaco-markdown-scroll-sync'
 
 export type MonacoEditorDecorations = {
   markdownDocLinkDecorationsRef: MutableRefObject<MarkdownDocLinkDecorationController | null>
@@ -23,6 +33,7 @@ export type MonacoEditorDecorations = {
 // Keep model-owned decorations together so swaps and unmounts release their resources.
 export function useMonacoEditorDecorations(params: {
   editorRef: MutableRefObject<editor.IStandaloneCodeEditor | null>
+  fileId: string
   mountedEditor: editor.IStandaloneCodeEditor | null
   content: string
   language: string
@@ -30,24 +41,28 @@ export function useMonacoEditorDecorations(params: {
   conflictDecorationsEnabled: boolean
   readOnly: boolean
   propsRef: MonacoEditorPropsRef
-  vimStatusBarRef: MutableRefObject<HTMLDivElement | null>
-  vimModeEnabled: boolean
-  vimImeSuppressionEnabled: boolean
+  vim: {
+    vimStatusBarRef: RefObject<HTMLDivElement | null>
+    vimModeEnabled: boolean
+    vimImeSuppressionEnabled: boolean
+  }
 }): MonacoEditorDecorations {
   const {
     editorRef,
+    fileId,
     mountedEditor,
     content,
     language,
     markdownDocuments,
     conflictDecorationsEnabled,
     readOnly,
-    propsRef,
-    vimStatusBarRef,
-    vimModeEnabled,
-    vimImeSuppressionEnabled
+    propsRef
   } = params
+  const { vimStatusBarRef, vimModeEnabled, vimImeSuppressionEnabled } = params.vim
   const uiLanguageRevision = useUiLanguageRevision()
+  useMonacoInlineCompletion({ mountedEditor, language, readOnly, propsRef })
+  useEditorGitGutter({ editorInstance: mountedEditor, fileId, content })
+  useMonacoMarkdownScrollSync(mountedEditor, fileId, language)
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))
   const completionModelRef = useRef<editor.ITextModel | null>(null)

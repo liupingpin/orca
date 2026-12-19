@@ -1,0 +1,80 @@
+import { useCallback, useId, useRef, useState, type RefObject } from 'react'
+import { useAppStore } from '@/store/index'
+import type { FileExplorerSearchControl } from '../combined-search/FileExplorerSearchPane'
+import type { OpenExplorerSearchOptions } from '../selection/file-explorer-search-shortcut'
+
+type FileExplorerSearchOpenState = {
+  searchOpen: boolean
+  searchRegionId: string
+  searchToggleRef: RefObject<HTMLButtonElement | null>
+  searchControlRef: RefObject<FileExplorerSearchControl | null>
+  clearSearch: () => void
+  openSearch: (options?: OpenExplorerSearchOptions) => void
+  closeSearch: (restoreFocus?: boolean) => void
+  toggleSearch: () => void
+}
+
+/** Whether the combined search field is open for the active worktree, and the actions that drive it. */
+export function useFileExplorerSearchOpenState(
+  activeWorktreeId: string | null,
+  searchActive: boolean
+): FileExplorerSearchOpenState {
+  const hasPendingSearchTrigger = useAppStore((s) => {
+    const state = activeWorktreeId ? s.fileSearchStateByWorktree[activeWorktreeId] : undefined
+    return state?.seedRequestId !== undefined || state?.focusRequestId !== undefined
+  })
+  const [searchOpenState, setSearchOpenState] = useState<{
+    worktreeId: string | null
+    open: boolean
+  }>(() => ({ worktreeId: activeWorktreeId, open: searchActive || hasPendingSearchTrigger }))
+  if (searchOpenState.worktreeId !== activeWorktreeId) {
+    setSearchOpenState({
+      worktreeId: activeWorktreeId,
+      open: searchActive || hasPendingSearchTrigger
+    })
+  } else if (hasPendingSearchTrigger && !searchOpenState.open) {
+    setSearchOpenState({ worktreeId: activeWorktreeId, open: true })
+  }
+  const searchOpen =
+    searchOpenState.worktreeId === activeWorktreeId
+      ? searchOpenState.open || hasPendingSearchTrigger
+      : searchActive || hasPendingSearchTrigger
+  const searchRegionId = useId()
+  const searchToggleRef = useRef<HTMLButtonElement>(null)
+  const searchControlRef = useRef<FileExplorerSearchControl>(null)
+  const clearSearch = useCallback(() => searchControlRef.current?.clear(), [])
+  const openSearch = useCallback(
+    (options?: OpenExplorerSearchOptions) => {
+      setSearchOpenState({ worktreeId: activeWorktreeId, open: true })
+      searchControlRef.current?.open(options)
+    },
+    [activeWorktreeId]
+  )
+  const closeSearch = useCallback(
+    (restoreFocus = true) => {
+      setSearchOpenState({ worktreeId: activeWorktreeId, open: false })
+      if (restoreFocus) {
+        searchToggleRef.current?.focus({ preventScroll: true })
+      }
+    },
+    [activeWorktreeId]
+  )
+  const toggleSearch = useCallback(() => {
+    if (searchOpen) {
+      searchControlRef.current?.clear()
+      setSearchOpenState({ worktreeId: activeWorktreeId, open: false })
+    } else {
+      openSearch()
+    }
+  }, [activeWorktreeId, openSearch, searchOpen])
+  return {
+    searchOpen,
+    searchRegionId,
+    searchToggleRef,
+    searchControlRef,
+    clearSearch,
+    openSearch,
+    closeSearch,
+    toggleSearch
+  }
+}

@@ -7,7 +7,11 @@ import type { MonacoVimModeOptions } from './monaco-vim-mode'
 type ExHandler = () => void
 type ModeHandler = (event: { mode?: string }) => void
 type EditContextHost = Element & { editContext?: unknown }
-type FakeEditor = editor.IStandaloneCodeEditor & { focus_: () => void; surface_: EditContextHost }
+type FakeEditor = editor.IStandaloneCodeEditor & {
+  focus_: () => void
+  surface_: EditContextHost
+  triggered_: string[]
+}
 
 // Fresh module and mock per test: the adapter keeps module-level `:w` routing state.
 async function loadModule() {
@@ -27,7 +31,9 @@ async function loadModule() {
     VimMode: { Vim: { defineEx } }
   }))
   const { installMonacoVimMode } = await import('./monaco-vim-mode')
+  const { vimBlocksInlineCompletion } = await import('./vim-editor-mode')
   return {
+    vimBlocksInlineCompletion,
     install: (ed: FakeEditor, onWrite: () => void, options?: MonacoVimModeOptions) =>
       installMonacoVimMode(ed, document.createElement('div'), onWrite, options),
     defineEx,
@@ -37,7 +43,6 @@ async function loadModule() {
       expect(handler).toBeTypeOf('function')
       handler?.()
     },
-    modeHandlerCount: () => modeHandlers.length,
     changeMode: (mode: string) => modeHandlers.forEach((handler) => handler({ mode }))
   }
 }
@@ -49,6 +54,7 @@ function fakeEditor(hasFocus: boolean): FakeEditor {
   surface.className = 'native-edit-context'
   surface.editContext = { id: 'ctx' }
   dom.appendChild(surface)
+  const triggered: string[] = []
   const fake = {
     hasTextFocus: () => hasFocus,
     getDomNode: () => dom,
@@ -56,8 +62,10 @@ function fakeEditor(hasFocus: boolean): FakeEditor {
       focusHandlers.push(callback)
       return { dispose: vi.fn() }
     },
+    trigger: (_source: string, handlerId: string) => triggered.push(handlerId),
     focus_: () => focusHandlers.forEach((handler) => handler()),
-    surface_: surface
+    surface_: surface,
+    triggered_: triggered
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: monaco-vim is mocked, and installMonacoVimMode reads only the members this fake supplies.
   return fake as unknown as FakeEditor
@@ -160,13 +168,33 @@ describe('installMonacoVimMode', () => {
     expect(ed.surface_.editContext).toBeDefined()
   })
 
-  it('touches neither the surface nor the mode events when opted out', async () => {
-    const { install, modeHandlerCount } = await loadModule()
+  it('never touches the surface when opted out, in any mode', async () => {
+    const { install, changeMode } = await loadModule()
     const ed = fakeEditor(true)
 
     await install(ed, vi.fn(), { suppressImeInCommandModes: false })
+    changeMode('normal')
 
     expect(ed.surface_.editContext).toBeDefined()
-    expect(modeHandlerCount()).toBe(0)
+  })
+
+  it('allows inline completions only in insert mode and hides them on leaving it', async () => {
+    const { install, changeMode, vimBlocksInlineCompletion } = await loadModule()
+    const ed = fakeEditor(true)
+    const controller = await install(ed, vi.fn())
+    expect(vimBlocksInlineCompletion(ed)).toBe(true)
+
+    changeMode('insert')
+    expect(vimBlocksInlineCompletion(ed)).toBe(false)
+    expect(ed.triggered_).toEqual([])
+
+    // Esc out of insert: monaco-vim keeps the key, so the adapter dismisses the ghost text.
+    changeMode('normal')
+    expect(vimBlocksInlineCompletion(ed)).toBe(true)
+    expect(ed.triggered_).toEqual(['editor.action.inlineSuggest.hide'])
+
+    // Without Vim the editor is unconstrained again.
+    controller.dispose()
+    expect(vimBlocksInlineCompletion(ed)).toBe(false)
   })
 })

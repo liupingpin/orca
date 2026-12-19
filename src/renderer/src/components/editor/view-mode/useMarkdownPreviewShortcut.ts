@@ -4,7 +4,12 @@ import { detectLanguage } from '../../../../../shared/editor-language/editor-lan
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { useAppStore } from '@/store/index'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { canOpenMarkdownPreview, isMarkdownPreviewShortcut } from './markdown-preview-controls'
+import {
+  canOpenMarkdownPreview,
+  isMarkdownPreviewShortcut,
+  isMarkdownPreviewToSideShortcut
+} from './markdown-preview-controls'
+import { openEditorMarkdownPreviewToSide } from './use-markdown-preview-side-split'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 
 type UseMarkdownPreviewShortcutParams = {
@@ -55,9 +60,11 @@ export function useMarkdownPreviewShortcut({
       return
     }
     const handleKeyDown = (event: KeyboardEvent): void => {
+      const platform = getShortcutPlatform()
+      const toSide = isMarkdownPreviewToSideShortcut(event, platform, keybindings)
       if (
         event.defaultPrevented ||
-        !isMarkdownPreviewShortcut(event, getShortcutPlatform(), keybindings)
+        (!toSide && !isMarkdownPreviewShortcut(event, platform, keybindings))
       ) {
         return
       }
@@ -68,6 +75,12 @@ export function useMarkdownPreviewShortcut({
       }
       event.preventDefault()
       event.stopPropagation()
+      if (toSide) {
+        if (activeFile) {
+          openEditorMarkdownPreviewToSide(activeFile, activeViewStateId)
+        }
+        return
+      }
       openMarkdownPreview(
         {
           filePath: activeFilePath,

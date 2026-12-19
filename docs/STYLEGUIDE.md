@@ -44,7 +44,7 @@ Tokens pair a **surface** with a **foreground** that meets contrast on it; alway
 - `destructive` = delete/discard/irreversible actions and error states; never Cancel.
 - `border` = all hairlines; `ring` = focus-visible outlines and selection halos, not persistent decoration.
 - `sidebar*` only inside the worktree sidebar; `editor-surface` for Monaco/markdown editor panes, not app chrome.
-- `--git-decoration-*` only for git status, never other state.
+- `--git-decoration-*` only for git status, never other state. The editor change gutter uses its own `--editor-gutter-*` set (modified is blue, not amber); see [color.md](./styleguide/color.md#git-decoration-colors).
 - **List rows:** idle transparent; hover `bg-accent` (`bg-sidebar-accent` in the sidebar); cmdk keyboard selection must not rely on flat `bg-accent` on light popovers/dialogs — use the `.jump-palette-item[data-selected='true']` recipe in `main.css`; the persistent current row is `bg-accent` plus `data-current="true"`. Never invent a "selected" color.
 
 ## Typography

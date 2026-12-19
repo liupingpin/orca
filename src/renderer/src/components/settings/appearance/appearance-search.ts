@@ -13,7 +13,7 @@ import { getStatusBarUsageFormatEntry } from './appearance-status-bar-usage-form
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
-import { getFileNestingEntry } from './appearance-file-nesting-search'
+import { getFileExplorerFilterEntries } from './appearance-files-exclude-search'
 
 export const getThemeEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
@@ -216,7 +216,7 @@ export const getLayoutEntries = createLocalizedCatalog((): SettingsSearchEntry[]
     ]
   },
   getFollowSymlinkedDirectoriesEntry(),
-  getFileNestingEntry()
+  ...getFileExplorerFilterEntries()
 ])
 
 export const getTitlebarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [

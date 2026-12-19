@@ -25,6 +25,8 @@ import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-
 import { runWithFinally } from '@/lib/run-with-finally'
 import { getTextSearchTimeoutMessage, getTextSearchTooLongMessage } from './text-search-messages'
 import { useFileSearchStreams } from './file-search-stream'
+import { getFileSearchRequestPatterns } from './file-search-request-patterns'
+import { getWorkspaceSearchExcludedPathsForRoot } from '@/store/workspaces/excluded-paths/workspace-excluded-paths-selector'
 
 const SEARCH_DEBOUNCE_MS = 300
 export const TEXT_SEARCH_MIN_QUERY_LENGTH = 2
@@ -130,6 +132,11 @@ export function useFileSearchRunner({
           setSettledGeneration(searchId)
         }
       }
+      // Why: a skipped scan settles with its reason, so the field neither spins nor claims "No results".
+      const settleWithoutScan = (error: FileSearchError | null): void => {
+        updateActiveSearchState({ query, error, results: null, resultOwner: null, loading: false })
+        settle()
+      }
 
       // Why: typing shares this field with the name filter, so every store write waits for the pause.
       searchTimerRef.current = setTimeout(async () => {
@@ -154,46 +161,29 @@ export function useFileSearchRunner({
           : undefined
         const rejectedField = getRuntimeFileSearchRejectedField({
           query,
-          includePattern: currentSearchState?.includePattern || undefined,
-          excludePattern: currentSearchState?.excludePattern || undefined
+          ...getFileSearchRequestPatterns(
+            currentSearchState,
+            getWorkspaceSearchExcludedPathsForRoot(stateAtDispatch, activeWorktreeId, worktreePath)
+          )
         })
         if (rejectedField) {
           // Why: an oversized input was never searched, so it must not read as a complete miss.
-          updateActiveSearchState({
-            query,
-            error: { kind: 'input-limit', message: getTextSearchTooLongMessage(rejectedField) },
-            results: null,
-            resultOwner: null,
-            loading: false
+          settleWithoutScan({
+            kind: 'input-limit',
+            message: getTextSearchTooLongMessage(rejectedField)
           })
-          settle()
           return
         }
-        // Why: a skipped scan settles with its reason, so the field neither spins nor claims "No results".
         if (!worktreePath || !activeWorktreeId || ownerIsTwin) {
-          updateActiveSearchState({
-            query,
-            error: {
-              kind: 'unavailable',
-              message: translate('fileSearch.unavailable', 'Not available here')
-            },
-            results: null,
-            resultOwner: null,
-            loading: false
+          settleWithoutScan({
+            kind: 'unavailable',
+            message: translate('fileSearch.unavailable', 'Not available here')
           })
-          settle()
           return
         }
 
         if (options?.allowShortQuery ? !query.trim() : !isTextSearchQuery(query)) {
-          updateActiveSearchState({
-            query,
-            error: null,
-            results: null,
-            resultOwner: null,
-            loading: false
-          })
-          settle()
+          settleWithoutScan(null)
           return
         }
         // Why: publish the pending state without the previous query's rows so none stay activatable.
@@ -230,10 +220,13 @@ export function useFileSearchRunner({
           async () => {
             try {
               const connectionId = getConnectionId(activeWorktreeId) ?? undefined
+              const requestPatterns = getFileSearchRequestPatterns(
+                activeSearchState,
+                getWorkspaceSearchExcludedPathsForRoot(state, activeWorktreeId, worktreePath)
+              )
               const dispatchRejectedField = getRuntimeFileSearchRejectedField({
                 query,
-                includePattern: activeSearchState?.includePattern || undefined,
-                excludePattern: activeSearchState?.excludePattern || undefined
+                ...requestPatterns
               })
               if (dispatchRejectedField) {
                 if (canPublish()) {
@@ -261,8 +254,7 @@ export function useFileSearchRunner({
                   caseSensitive: activeSearchState?.caseSensitive ?? false,
                   wholeWord: activeSearchState?.wholeWord ?? false,
                   useRegex: activeSearchState?.useRegex ?? false,
-                  includePattern: activeSearchState?.includePattern || undefined,
-                  excludePattern: activeSearchState?.excludePattern || undefined,
+                  ...requestPatterns,
                   maxResults: SEARCH_MAX_RESULTS
                 },
                 controller.signal,

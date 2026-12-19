@@ -157,6 +157,8 @@ export type Worktree = {
   sparseBaseRef?: string
   /** Saved preset identity; clear when refresh reports the worktree is no longer sparse. */
   sparsePresetId?: string
+  /** Workspace-relative directories and patterns hidden from the file tree and left out of searches. */
+  excludedPaths?: string[]
   /** Intended create base for stale-base probes. Persisted metadata, not UI drift state. */
   baseRef?: string
   /** Remote/branch Orca should publish review commits to when it created this worktree. */
