@@ -57,6 +57,7 @@ import type { BrowserPasswordsApi } from './api/browser/browser-passwords-api'
 import type { PluginsApi } from './api/plugins/plugin-host-api'
 import type { PreflightApi } from './api/preflight/preflight-api'
 import type { BackgroundWorkerApi } from './api/diagnostics/background-worker-api'
+import type { InlineCompletionApi } from './api/editor/inline-completion-api'
 import type { PtyApi } from './api/terminal/pty-api'
 import type { ProjectGroupsApi, ProjectsApi, RepositoryApi } from './api/projects/repository-api'
 import type { RuntimeApi } from './api/runtime/runtime-api'
@@ -209,6 +210,8 @@ export type PreloadApi = {
   legacyRelayBridge?: LegacyRelayBridgeApi
   /** Desktop only: heavy background work paused after repeated crashes. */
   backgroundWorker?: BackgroundWorkerApi
+  /** Desktop only: the paired web client has no local claude to run completions on. */
+  inlineCompletion?: InlineCompletionApi
   automations: AutomationsApi
   wsl: RuntimeApi['wsl']
   wslMove: WslMoveApi

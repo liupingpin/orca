@@ -19,6 +19,7 @@ import { DiffFileEncodingSettings } from './DiffFileEncodingSettings'
 import { DiffShowWhitespaceSetting } from './DiffShowWhitespaceSetting'
 import { EditorWordWrapSetting } from './EditorWordWrapSetting'
 import { EditorKeybindingsSetting } from './EditorKeybindingsSetting'
+import { EditorInlineCompletionSetting } from './EditorInlineCompletionSetting'
 import { EditorJsonSchemasSetting } from './EditorJsonSchemasSetting'
 import { EditorFontFamilySetting } from './EditorFontFamilySetting'
 import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
@@ -166,6 +167,7 @@ export function GeneralEditorSettingsSection({
         <EditorTypographySettings settings={settings} updateSettings={updateSettings} />
         <EditorWordWrapSetting settings={settings} updateSettings={updateSettings} />
         <EditorKeybindingsSetting settings={settings} updateSettings={updateSettings} />
+        <EditorInlineCompletionSetting settings={settings} updateSettings={updateSettings} />
         <EditorJsonSchemasSetting settings={settings} updateSettings={updateSettings} />
         <SearchableSetting
           id={GENERAL_SETTING_ANCHORS.minimap}

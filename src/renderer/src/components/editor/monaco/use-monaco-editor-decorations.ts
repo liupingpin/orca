@@ -11,6 +11,7 @@ import type { MarkdownDocLinkDecorationController } from '../markdown-source-too
 import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-conflict-decorations'
 import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
 import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
+import { useMonacoInlineCompletion } from './inline-completion/use-monaco-inline-completion'
 import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
 
 export type MonacoEditorDecorations = {
@@ -48,6 +49,7 @@ export function useMonacoEditorDecorations(params: {
     vimImeSuppressionEnabled
   } = params
   const uiLanguageRevision = useUiLanguageRevision()
+  useMonacoInlineCompletion({ mountedEditor, language, readOnly, propsRef })
 
   const completionOwnerRef = useRef(Symbol('markdown-completion'))
   const completionModelRef = useRef<editor.ITextModel | null>(null)
