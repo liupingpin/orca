@@ -150,32 +150,12 @@ export function RemoteMobilePairingPane({
                 >
                   <MobilePairingPathOption
                     optionRef={(el) => {
-                      optionRefs.current.automatic = el
-                    }}
-                    selected={connectionMode === 'automatic'}
-                    tabIndex={connectionMode === 'automatic' ? 0 : -1}
-                    positionInSet={1}
-                    setSize={2}
-                    onSelect={() => remote.changeConnectionMode('automatic')}
-                    title={t(
-                      'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-                      'Orca Relay'
-                    )}
-                    description={t(
-                      'components.settings.mobile.remote.relayDescription',
-                      'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
-                      h
-                    )}
-                  />
-                  <div className="border-t border-border" />
-                  <MobilePairingPathOption
-                    optionRef={(el) => {
                       optionRefs.current['local-only'] = el
                     }}
                     selected={connectionMode === 'local-only'}
                     tabIndex={connectionMode === 'local-only' ? 0 : -1}
-                    positionInSet={2}
-                    setSize={2}
+                    positionInSet={1}
+                    setSize={1}
                     onSelect={() => remote.changeConnectionMode('local-only')}
                     title={t(
                       'auto.components.settings.MobilePairingConnectionOptions.localTitle',
@@ -288,20 +268,7 @@ export function RemoteMobilePairingPane({
                   )}
                 </p>
               ) : noLanRoute ? (
-                <>
-                  <p>{unavailable.guidance}</p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      remote.changeConnectionMode('automatic')
-                      void generateOffer({ mode: 'automatic' })
-                    }}
-                  >
-                    {t('components.settings.mobile.remote.useRelay', 'Use Relay')}
-                  </Button>
-                </>
+                <p>{unavailable.guidance}</p>
               ) : (
                 <>
                   <p>{unavailable.guidance}</p>

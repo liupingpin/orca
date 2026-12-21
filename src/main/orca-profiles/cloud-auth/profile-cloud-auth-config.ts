@@ -37,7 +37,20 @@ function endpoint(baseUrl: string, path: string): string {
   return new URL(path, `${baseUrl}/`).toString()
 }
 
+const ORCA_CLOUD_OFF_MESSAGE = 'Orca Cloud is turned off in this build.'
+
+// This build never talks to Orca Cloud: sign-in, connector cloud, Relay, bot and skill sharing and
+// cloud artifacts all see it as unconfigured. Settings and bots sync over WebDAV instead.
 export function getOrcaCloudAuthConfig(
+  _env: NodeJS.ProcessEnv = process.env,
+  _packaged: boolean = isPackagedOrcaBuild(),
+  _managed: boolean = isDeviceManaged()
+): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  return { configured: false, setupMessage: ORCA_CLOUD_OFF_MESSAGE }
+}
+
+// Upstream's resolution, kept unchanged so upstream merges stay clean; nothing in this build calls it.
+export function readUpstreamOrcaCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild(),
   managed: boolean = isDeviceManaged()

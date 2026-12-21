@@ -63,7 +63,8 @@ export function MobilePairingConnectionOptions({
   const configured = authStatus?.configured !== false
   const needsSignIn = value === 'automatic' && !signedIn && configured
   // Availability is a property of the build, not of the current selection.
-  const relayUnavailable = relayBlocked || (!signedIn && !configured)
+  // This build has no Orca Relay.
+  const relayUnavailable = true
   const relayDisabled = relayMintRetrying || relayUnavailable
   const optionRefs = useRef<Record<MobilePairingConnectionMode, HTMLDivElement | null>>({
     automatic: null,

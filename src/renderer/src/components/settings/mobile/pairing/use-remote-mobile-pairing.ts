@@ -46,7 +46,7 @@ export function useRemoteMobilePairing(args: {
   const { environmentId, capable, connected } = args
   const hostId = toRuntimeExecutionHostId(environmentId)
   const mountedRef = useMountedRef()
-  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('automatic')
+  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('local-only')
   const [offer, setOffer] = useState<QrOfferState | null>(null)
   const [unavailable, setUnavailable] = useState<RemoteMobileOfferUnavailable | null>(null)
   const [loading, setLoading] = useState(false)
@@ -208,7 +208,8 @@ export function useRemoteMobilePairing(args: {
 
   const changeConnectionMode = useCallback(
     (nextMode: MobilePairingConnectionMode) => {
-      if (nextMode === connectionMode) {
+      // No Orca Relay in this build: LAN or Tailscale only.
+      if (nextMode === connectionMode || nextMode === 'automatic') {
         return
       }
       setConnectionMode(nextMode)
