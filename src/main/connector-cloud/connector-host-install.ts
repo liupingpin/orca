@@ -1,3 +1,6 @@
+// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
+// Fork: Feishu is the only built-in bot connector, so Telegram, iMessage, webhooks, Google, Composio,
+// GitHub installations and Linear logins are not installed here.
 import { teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import { BotAvatarSync } from './bot-avatar-sync'
 import { createConnectorCloud } from './connector-cloud-install'
@@ -5,7 +8,6 @@ import { connectorAccountCloudCall } from './connector-token-mint'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
-// The connector and what moves with it, on any host: the desktop app, Electron `orca serve` and orcad.
 import type { ConnectorRuntimeKind } from './connector-machine'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
@@ -85,11 +87,18 @@ export function installConnectorHost({
       getBots: () => (runtime.bots.enabled() && !isFenced() ? store.getBots() : []),
       seam: () => runtime.getExternalConversationSeam(),
       host: () => runtimeConversationHost(runtime),
-      onOwnerPaired: async (botId, appId, ownerOpenId) => {
+      onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] }),
+      onOwnerPaired: async (botId, appId, ownerOpenId, metadata) => {
         await runtime.bots
           .update(botId, (saved) => ({
             larkApps: (saved.larkApps ?? []).map((entry) =>
-              entry.appId === appId ? { ...entry, ownerOpenId } : entry
+              entry.appId === appId
+                ? {
+                    ...entry,
+                    ownerOpenId,
+                    ...(metadata?.botName ? { botName: metadata.botName } : {})
+                  }
+                : entry
             )
           }))
           .catch(() => undefined)
@@ -99,9 +108,13 @@ export function installConnectorHost({
       runtime.larkHost = service
     }
   })
-  runtime.ensureLarkHost = larkInstall.ensureStarted
+  runtime.larkHostLifecycle = larkInstall
+  // Fork: bots turned on starts Feishu at once, so a bot's app connects without waiting for setup.
+  runtime.ensureLarkHost = () =>
+    larkInstall.ensureStarted().then((result) => (result.status === 'ready' ? result.host : null))
   return {
     stop: () => {
+      runtime.larkHostLifecycle = null
       runtime.ensureLarkHost = null
       offBack?.()
       offPolicy()

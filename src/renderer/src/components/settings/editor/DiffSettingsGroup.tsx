@@ -1,5 +1,6 @@
 import type React from 'react'
 import { GENERAL_SETTING_ANCHORS } from '../general/general-setting-anchors'
+import { getGeneralEditorSettingKeywords } from './general-editor-search'
 import { Label } from '../../ui/label'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -32,10 +33,10 @@ export function DiffSettingsGroup({
           'auto.components.settings.GeneralEditorSettingsSection.b492397d34',
           'Preferred presentation format for showing git diffs by default.'
         )}
-        keywords={['diff', 'view', 'inline', 'side-by-side', 'split']}
-        className="flex items-center justify-between gap-4 py-3"
+        keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.diffView)}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
       >
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="min-w-0 grow basis-44 space-y-0.5">
           <Label>
             {t(
               'auto.components.settings.GeneralEditorSettingsSection.b11d620d45',
@@ -78,20 +79,20 @@ export function DiffSettingsGroup({
         id={GENERAL_SETTING_ANCHORS.diffWrap}
         title={t(
           'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
-          'Diff word wrap'
+          'Wrap lines in diffs'
         )}
         description={t(
           'auto.components.settings.GeneralEditorSettingsSection.4aa4d9fb73',
           'Wrap long lines in diff editors instead of requiring horizontal scrolling.'
         )}
-        keywords={['diff', 'word wrap', 'wrap', 'markdown', 'long lines']}
-        className="flex items-center justify-between gap-4 py-3"
+        keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.diffWrap)}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
       >
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="min-w-0 grow basis-44 space-y-0.5">
           <Label>
             {t(
               'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
-              'Diff word wrap'
+              'Wrap lines in diffs'
             )}
           </Label>
           <p className="text-xs text-muted-foreground">
@@ -104,7 +105,7 @@ export function DiffSettingsGroup({
         <SettingsSegmentedControl
           ariaLabel={t(
             'auto.components.settings.GeneralEditorSettingsSection.6f33c2a32f',
-            'Diff word wrap'
+            'Wrap lines in diffs'
           )}
           value={settings.diffWordWrap ? 'on' : 'off'}
           onChange={(option) => updateSettings({ diffWordWrap: option === 'on' })}
@@ -130,10 +131,10 @@ export function DiffSettingsGroup({
           'auto.components.settings.GeneralEditorSettingsSection.1b87897af9',
           'Show or hide the file tree when opening combined diff views.'
         )}
-        keywords={['diff', 'tree', 'file tree', 'combined diff', 'sidebar']}
-        className="flex items-center justify-between gap-4 py-3"
+        keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.diffTree)}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
       >
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="min-w-0 grow basis-44 space-y-0.5">
           <Label>
             {t(
               'auto.components.settings.GeneralEditorSettingsSection.3f63d16992',

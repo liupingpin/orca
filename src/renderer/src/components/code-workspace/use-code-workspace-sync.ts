@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { getConnectionIdForFileFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { ORCA_WORKTREE_FILE_CHANGE_EVENT } from '@/runtime/files/watching/worktree-file-change-event'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getCodeWorkspaceBinding } from '@/store/workspaces/excluded-paths/code-workspace-selectors'
 import { getWorkspaceExcludeRoot } from '@/store/workspaces/excluded-paths/workspace-exclude-root'
 import {
@@ -91,7 +92,7 @@ function watchCodeWorkspaceFile(worktreeId: string, rootPath: string, binding: s
 }
 
 export function useCodeWorkspaceSync(): void {
-  const worktreeId = useAppStore((s) => s.activeWorktreeId)
+  const worktreeId = useAppStoreKey('activeWorktreeId')
   const rootPath = useAppStore((s) =>
     s.activeWorktreeId ? getWorkspaceExcludeRoot(s.getKnownWorktreeById(s.activeWorktreeId)) : null
   )

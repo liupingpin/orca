@@ -7,7 +7,7 @@ type RegisteredPane = { id: number; leafId?: string; terminal: unknown }
 export type RegisteredPaneManager = {
   resetWebglTextureAtlases(): void
   clearWebglTextureAtlases?: () => void
-  presentViewports?: () => void
+  presentViewports?: (synchronous?: boolean) => void
   fitAllPanes?: () => void
   refreshAllPanes?: () => void
   getRenderingDiagnostics?: () => PaneRenderingDiagnostics[]
@@ -66,7 +66,7 @@ export function notePaneManagerVisibility(manager: RegisteredPaneManager): void 
 
 export function resetAndRefreshAllTerminalWebglAtlases(
   reason?: string,
-  options?: { includeHidden?: boolean }
+  options?: { includeHidden?: boolean; synchronous?: boolean }
 ): void {
   // Record heavy atlas recovery so freeze reports distinguish a missing repaint from a completed post-wake attempt.
   const recoveryManagers = Array.from(liveManagers).filter(
@@ -106,7 +106,7 @@ export function resetAndRefreshAllTerminalWebglAtlases(
   for (const manager of resetManagers) {
     try {
       if (manager.presentViewports) {
-        manager.presentViewports()
+        manager.presentViewports(options?.synchronous)
       } else {
         manager.refreshAllPanes?.()
       }

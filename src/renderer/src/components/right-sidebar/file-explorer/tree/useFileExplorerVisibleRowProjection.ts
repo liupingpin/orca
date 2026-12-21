@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isDotfileRelativePath } from './file-explorer-entries'
 import type { DirCache, TreeNode } from './file-explorer-types'
 import {
   createFileExplorerRowProjectionFromParts,
+  type VisibleExplorerRow,
   type FileExplorerRowProjection
 } from './file-explorer-row-projection'
 import {
@@ -17,13 +18,19 @@ import {
   type FileExplorerNestingOptions
 } from './use-file-explorer-nesting'
 import {
-  groupNestedFileNames,
-  type CompiledFileNestingRule
-} from '../../../../../../shared/file-listing/file-nesting-patterns'
+  getFileExplorerNestedRowGroups,
+  getFileExplorerRowExpandedPaths,
+  pushFileExplorerNestRows
+} from './file-explorer-nested-row-projection'
+import { appStoreActions } from '@/store/actions'
 
 const EMPTY_RELATIVE_PATHS: string[] = []
+const MAX_COMPACT_FOLDERS = 3
+const MAX_COMPACT_NAME_LENGTH = 18
 
 type VisibleFileExplorerRowProjectionOptions = {
+  compactFolders: boolean
+  editingPath?: string
   ignoredSet: Set<string>
   showDotfiles: boolean
   showGitIgnoredFiles: boolean
@@ -78,7 +85,8 @@ export function createVisibleFileExplorerRowProjection(
   options: VisibleFileExplorerRowProjectionOptions
 ): FileExplorerRowProjection {
   const { dirCache, expanded, worktreePath, displayRootPath = worktreePath } = input
-  const visibleFlatRows: TreeNode[] = []
+  const visibleFlatRows: VisibleExplorerRow[] = []
+  const compactedLevels = new Map<string, number>()
   const rowsByPath = new Map<string, TreeNode>()
   if (!worktreePath) {
     return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
@@ -102,7 +110,7 @@ export function createVisibleFileExplorerRowProjection(
     rowsByPath.set(row.path, row)
   }
 
-  const visitChildren = (parentPath: string): void => {
+  const visitChildren = (parentPath: string, levels: number): void => {
     const cached = dirCache[parentPath]
     if (!cached?.children) {
       return
@@ -110,66 +118,74 @@ export function createVisibleFileExplorerRowProjection(
     const rows = cached.children.filter((row) => !shouldHideRow(row))
     // Grouped after hiding, so a hidden child never leaves a dangling chevron.
     const nesting = options.nesting ?? null
-    const nestedRowsByParent = nesting ? getNestedRowsByParent(rows, nesting.rules) : null
-    const nestedChildPaths = nestedRowsByParent
-      ? new Set([...nestedRowsByParent.values()].flat().map((row) => row.path))
-      : null
+    const nestGroups = nesting ? getFileExplorerNestedRowGroups(rows, nesting.rules) : null
     for (const row of rows) {
-      if (nestedChildPaths?.has(row.path)) {
+      if (nestGroups?.nestedChildPaths.has(row.path)) {
         continue
       }
-      const nestedRows = nestedRowsByParent?.get(row.path)
-      if (!nesting || !nestedRows) {
-        pushRow(row)
-        if (row.isDirectory && expanded.has(row.path)) {
-          visitChildren(row.path)
-        }
-        continue
-      }
-      pushRow({ ...row, nestedChildCount: nestedRows.length })
-      const isNestExpanded = nesting.expandedParents.has(row.path)
-      for (const nestedRow of nestedRows) {
-        if (isNestExpanded) {
-          pushRow({ ...nestedRow, depth: nestedRow.depth + 1, isNestedChild: true })
+      if (!row.isDirectory) {
+        const nestedRows = nestGroups?.nestedRowsByParent.get(row.path)
+        if (!nesting || !nestedRows) {
+          pushRow(row)
         } else {
-          nestParentByCollapsedChild.set(nestedRow.path, row.path)
+          pushFileExplorerNestRows(row, nestedRows, nesting, pushRow, nestParentByCollapsedChild)
         }
+        continue
+      }
+      rowsByPath.set(row.path, row)
+
+      let tail = row
+      let segments: TreeNode[] | undefined
+      let nameLength = row.name.length
+      // Bound both the number of targets in a narrow row and work per virtual item.
+      while (
+        options.compactFolders &&
+        expanded.has(tail.path) &&
+        !tail.isSymlink &&
+        tail.path !== options.editingPath &&
+        (segments?.length ?? 1) < MAX_COMPACT_FOLDERS
+      ) {
+        const listing = dirCache[tail.path]
+        if (!listing || listing.more || listing.error || listing.children.length !== 1) {
+          break
+        }
+        const child = listing.children[0]
+        if (
+          !child.isDirectory ||
+          child.isSymlink ||
+          nameLength + child.name.length > MAX_COMPACT_NAME_LENGTH ||
+          child.path === options.editingPath ||
+          shouldHideRow(child)
+        ) {
+          break
+        }
+        nameLength += child.name.length
+        segments ??= [row]
+        segments.push(child)
+        rowsByPath.set(child.path, child)
+        tail = child
+      }
+
+      const hidden = levels + (segments ? segments.length - 1 : 0)
+      if (hidden) {
+        compactedLevels.set(tail.path, hidden)
+      }
+      visibleFlatRows.push(segments ? { ...tail, segments } : tail)
+      if (expanded.has(tail.path)) {
+        visitChildren(tail.path, hidden)
       }
     }
   }
   if (displayRootPath) {
-    visitChildren(displayRootPath)
+    visitChildren(displayRootPath, 0)
   }
 
   return createFileExplorerRowProjectionFromParts(
     visibleFlatRows,
     rowsByPath,
+    compactedLevels,
     nestParentByCollapsedChild
   )
-}
-
-function getNestedRowsByParent(
-  rows: readonly TreeNode[],
-  rules: readonly CompiledFileNestingRule[]
-): Map<string, TreeNode[]> | null {
-  const files = rows.filter((row) => !row.isDirectory)
-  const groups = groupNestedFileNames(
-    files.map((row) => row.name),
-    rules
-  )
-  if (groups.childrenByParent.size === 0) {
-    return null
-  }
-  const fileByName = new Map(files.map((row) => [row.name, row]))
-  const nestedRowsByParent = new Map<string, TreeNode[]>()
-  for (const [parentName, childNames] of groups.childrenByParent) {
-    const parent = fileByName.get(parentName)
-    const children = childNames.flatMap((name) => fileByName.get(name) ?? [])
-    if (parent && children.length > 0) {
-      nestedRowsByParent.set(parent.path, children)
-    }
-  }
-  return nestedRowsByParent.size > 0 ? nestedRowsByParent : null
 }
 
 function relativePathListsEqual(a: readonly string[], b: readonly string[]): boolean {
@@ -206,6 +222,8 @@ export function useFileExplorerVisibleRowProjection(
   activeRepoSupportsGit: boolean,
   showDotfiles: boolean,
   displayRootPath: string | null = worktreePath,
+  compactFolders = true,
+  editingPath?: string,
   excludedPaths: readonly string[] = EMPTY_RELATIVE_PATHS
 ): {
   rowProjection: FileExplorerRowProjection
@@ -216,8 +234,11 @@ export function useFileExplorerVisibleRowProjection(
   toggleGitIgnoredFiles: () => void
 } {
   const nesting = useFileExplorerNesting(activeWorktreeId)
-  const showGitIgnoredFiles = useAppStore((s) => s.settings?.showGitIgnoredFiles ?? true)
-  const updateSettings = useAppStore((s) => s.updateSettings)
+  const showGitIgnoredFiles = useAppStoreKey(
+    'settings',
+    (settings) => settings?.showGitIgnoredFiles ?? true
+  )
+  const updateSettings = appStoreActions.updateSettings
   const rebuiltRelativePaths = useMemo(
     () =>
       activeRepoSupportsGit
@@ -250,6 +271,8 @@ export function useFileExplorerVisibleRowProjection(
       createVisibleFileExplorerRowProjection(
         { dirCache, expanded, worktreePath, displayRootPath },
         {
+          compactFolders,
+          editingPath,
           ignoredSet,
           showDotfiles,
           showGitIgnoredFiles,
@@ -263,6 +286,8 @@ export function useFileExplorerVisibleRowProjection(
       expanded,
       ignoredSet,
       nesting,
+      compactFolders,
+      editingPath,
       showDotfiles,
       showGitIgnoredFiles,
       worktreePath,
@@ -270,8 +295,7 @@ export function useFileExplorerVisibleRowProjection(
     ]
   )
   const rowExpandedPaths = useMemo(
-    () =>
-      nesting?.expandedParents.size ? new Set([...expanded, ...nesting.expandedParents]) : expanded,
+    () => getFileExplorerRowExpandedPaths(expanded, nesting),
     [expanded, nesting]
   )
   const ignoredByRelativePath = useMemo(

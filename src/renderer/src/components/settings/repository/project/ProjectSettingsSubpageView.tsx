@@ -23,6 +23,7 @@ import { RepositoryWorktreeDefaultsSection } from '../worktrees/RepositoryWorktr
 import { WorktreeSymlinksSection } from '../worktrees/WorktreeSymlinksSection'
 import { SparsePresetSettingsSection } from '../worktrees/SparsePresetSettingsSection'
 import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
+import { RepositoryCodeWorkspaceSection } from '../code-workspace/RepositoryCodeWorkspaceSection'
 import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
@@ -63,7 +64,7 @@ type ProjectSettingsSubpageViewProps = {
   ) => void | Promise<unknown>
   writeSourceControlAiSettings?: (patch: SourceControlAiSettingsPatch) => Promise<void>
   refreshRepoWorktrees: (repoId: string) => void | Promise<unknown>
-  onBack: () => void
+  onBack?: () => void
 }
 
 export function ProjectSettingsSubpageView(
@@ -197,6 +198,12 @@ export function ProjectSettingsSubpageView(
           ) : null}
           {!isFolder ? <SparsePresetSettingsSection repoId={repo.id} /> : null}
           <RepositoryFormatterSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
+          <RepositoryCodeWorkspaceSection
+            key={`code-workspace-${repo.id}-${selectedHostId}`}
+            repo={repo}
+            updateRepo={updateSelectedRepo}
+            forceVisible
+          />
         </>
       )
       break
@@ -257,13 +264,15 @@ export function ProjectSettingsSubpageView(
 
   return (
     <div className="space-y-6">
-      <div>
-        <Button type="button" variant="ghost" size="sm" onClick={props.onBack}>
-          <ChevronLeft className="size-4" />
-          {projectName}
-        </Button>
-      </div>
-      <div className="space-y-8">{content}</div>
+      {props.onBack ? (
+        <div>
+          <Button type="button" variant="ghost" size="sm" onClick={props.onBack}>
+            <ChevronLeft className="size-4" />
+            {projectName}
+          </Button>
+        </div>
+      ) : null}
+      <div className="space-y-10">{content}</div>
     </div>
   )
 }

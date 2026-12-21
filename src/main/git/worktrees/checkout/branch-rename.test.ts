@@ -23,24 +23,24 @@ describe('resolveUniqueBranchName', () => {
     [['refs/heads/you'], null]
   ])('picks a name free of local ref conflicts given %j', async (refs, expected) => {
     expect(
-      await resolveUniqueBranchName(listingRefs(...refs), 'fix-auth', compute, 'you/main', 3)
+      await resolveUniqueBranchName([listingRefs(...refs)], 'fix-auth', compute, 'you/main', 3)
     ).toBe(expected)
   })
 
   it('accepts the current branch name but still honors its case-fold aliases', async () => {
     const exec = listingRefs('refs/heads/you/octopus')
-    expect(await resolveUniqueBranchName(exec, 'octopus', compute, 'you/octopus')).toBe(
+    expect(await resolveUniqueBranchName([exec], 'octopus', compute, 'you/octopus')).toBe(
       'you/octopus'
     )
     const aliased = listingRefs('refs/heads/you/fix-auth/topic', 'refs/heads/YOU/FIX-AUTH/TOPIC')
-    expect(await resolveUniqueBranchName(aliased, 'fix-auth', compute, 'you/fix-auth/topic')).toBe(
-      'you/fix-auth-2'
-    )
+    expect(
+      await resolveUniqueBranchName([aliased], 'fix-auth', compute, 'you/fix-auth/topic')
+    ).toBe('you/fix-auth-2')
   })
 
   it('fails closed when the execution host cannot list local refs', async () => {
     const exec: GitExec = vi.fn().mockRejectedValue(new Error('host disconnected'))
-    await expect(resolveUniqueBranchName(exec, 'fix-auth', compute, 'you/main')).rejects.toThrow(
+    await expect(resolveUniqueBranchName([exec], 'fix-auth', compute, 'you/main')).rejects.toThrow(
       'host disconnected'
     )
   })

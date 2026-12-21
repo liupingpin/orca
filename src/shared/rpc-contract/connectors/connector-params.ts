@@ -14,16 +14,22 @@ export const CONNECTOR_REPLY_ERROR_CODES = [
   'connector_not_connected',
   'not_this_hosts_thread',
   'connector_unavailable',
+  // A local chat's reply could not be saved to the reply outbox (e.g. read-only journal).
+  'reply_not_saved',
   // A bot's Chat, which answers whichever direct message wrote last; its final message still posts.
   'bot_chat_reply',
   // The chat's conversation names a bot that is gone, off, or lives in another home.
   'not_this_bots_conversation',
   // Asked with pagesAsFiles: the text holds a whole HTML page, which Slack gets as an .html file.
-  'html_document_as_file'
+  'html_document_as_file',
+  // Asked with files on a cloud conversation: CLI uploads direct to Orca Cloud instead.
+  'cloud_files_redirect'
 ] as const
 
 export const CONNECTOR_REPLY_HTML_PAGE_AS_FILE =
   'html_document_as_file' satisfies (typeof CONNECTOR_REPLY_ERROR_CODES)[number]
+export const CONNECTOR_REPLY_CLOUD_FILES =
+  'cloud_files_redirect' satisfies (typeof CONNECTOR_REPLY_ERROR_CODES)[number]
 
 // What a reply answers when its host can't post for anyone: an SSH relay, an older host, or connectors off or signed out.
 export const CONNECTOR_REPLY_UNAVAILABLE =
@@ -56,10 +62,14 @@ const createReplyText = () => ({
 
 /** An agent's reply to its conversation's thread, from the pane or native chat it runs in; one replyId posts at most once. */
 export const ConnectorReply = lazyZodSchema(() =>
-  z.union([
-    z.object({ paneKey: z.string().min(1, 'Missing pane key'), ...createReplyText() }),
-    z.object({ sessionId: z.string().min(1, 'Missing session id'), ...createReplyText() })
-  ])
+  z
+    .union([
+      z.object({ paneKey: z.string().min(1, 'Missing pane key'), ...createReplyText() }),
+      z.object({ sessionId: z.string().min(1, 'Missing session id'), ...createReplyText() })
+    ])
+    .refine((value) => Boolean(value.text || value.files?.length), {
+      message: 'Missing text or files'
+    })
 )
 
 /** A bot's shared verb in a source, from one of its chats; the cloud reads the ref, the host only who asks. */
@@ -111,3 +121,13 @@ export const ConnectorSlackMirrorPost = lazyZodSchema(() =>
 
 /** What the cloud says of the chat's thread for its menu. */
 export const ConnectorSlackMirrorStatus = lazyZodSchema(() => z.object(createMirrorChat()))
+
+/** `orca bot post --to owner`: post first to a bot's paired owner DM. */
+export const ConnectorPostOwner = lazyZodSchema(() =>
+  z.object({
+    botId: z.string().min(1).optional(),
+    callerSessionId: z.string().min(1).optional(),
+    postId: z.string().min(1, 'Missing post id'),
+    text: z.string().min(1, 'Missing text')
+  })
+)

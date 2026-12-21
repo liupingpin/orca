@@ -1,10 +1,12 @@
 import { Eye, EyeOff } from 'lucide-react'
-import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { ContextMenuItem } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
+import { useShallow } from '@/store/shallow'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getWorkspaceExcludeRoot } from '@/store/workspaces/excluded-paths/workspace-exclude-root'
 import {
   getCodeWorkspaceBinding,
@@ -32,9 +34,12 @@ export function ExcludePathMenuItems({
   isDirectory: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const updateWorktreeMeta = useAppStore((s) => s.updateWorktreeMeta)
-  const updateSettings = useAppStore((s) => s.updateSettings)
-  const globalPatterns = useAppStore((s) => s.settings?.filesExcludePatterns ?? NO_PATTERNS)
+  const updateWorktreeMeta = appStoreActions.updateWorktreeMeta
+  const updateSettings = appStoreActions.updateSettings
+  const globalPatterns = useAppStoreKey(
+    'settings',
+    (settings) => settings?.filesExcludePatterns ?? NO_PATTERNS
+  )
   const codeWorkspaceBinding = useAppStore((s) => getCodeWorkspaceBinding(s, s.activeWorktreeId))
   const codeWorkspaceExcludes = useAppStore(
     (s) => getCodeWorkspaceContent(s, s.activeWorktreeId)?.filesExclude ?? NO_PATTERNS

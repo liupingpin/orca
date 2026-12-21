@@ -23,8 +23,7 @@ import { getLayoutCharacterForCode } from '@/lib/keyboard-layout/layout-base-cha
 import { createTerminalKeyboardReleaseHandlers } from './terminal-keyboard-release-handlers'
 import { synchronizeTerminalKeyboardPane } from './terminal-keyboard-pane-resolution'
 import { isInsideNativeChatCover } from '../../chat/native-chat-covered-pane'
-
-const MAX_OBSERVED_ENTER_KEYDOWNS_PER_CODE = 8
+import { recordObservedWindowsEnterKeydown } from './terminal-observed-enter-keydowns'
 
 type Runtime = ReturnType<typeof createTerminalKeyboardRuntime>
 type EventContext = KeyboardHandlersDeps & {
@@ -95,18 +94,8 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
     // Replace only this key’s stale state; rollover must preserve held native chords awaiting Kitty keyup.
     nativeOnlyShortcutTracker.prepareKeyDown(e)
     // Record before early returns so every observed Enter disqualifies keyup synthesis.
-    if (
-      isWindows &&
-      ((e.key === 'Enter' && e.keyCode === 13) ||
-        (e.keyCode === 229 && (e.code === 'Enter' || e.code === 'NumpadEnter')))
-    ) {
-      const observed = observedEnterKeydownTimeStamps.get(e.code)
-      if (!observed) {
-        observedEnterKeydownTimeStamps.set(e.code, [e.timeStamp])
-      } else if (!e.repeat && observed.length < MAX_OBSERVED_ENTER_KEYDOWNS_PER_CODE) {
-        // Auto-repeat shares one physical release.
-        observed.push(e.timeStamp)
-      }
+    if (isWindows) {
+      recordObservedWindowsEnterKeydown(e, observedEnterKeydownTimeStamps)
     }
     const manager = managerRef.current
     if (!manager) {
@@ -136,9 +125,8 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
       return
     }
 
-    const terminalPaneForImeShortcut = keyboardPane
     const hasPendingImeComposition = hasPendingTerminalImeComposition(
-      terminalPaneForImeShortcut?.terminal.element
+      keyboardPane?.terminal.element
     )
     const imeProcessEnter = isWindows && hasPendingImeComposition && isTerminalImeProcessEnter(e)
     if (isWindows && hasPendingImeComposition && !imeProcessEnter && isTerminalImeConsumedKey(e)) {
@@ -189,7 +177,11 @@ export function createTerminalKeyboardEventHandlers(context: EventContext) {
           focusSearchInput()
         }
       }
-      return
+      // A chat cover's composer is editable, yet Focus next/previous pane must still leave it.
+      const inChatCoverInput = isInsideNativeChatCover(e.target) && !e.isComposing
+      if (!inChatCoverInput || resolveShortcutEvent(e)?.type !== 'focusPane') {
+        return
+      }
     }
 
     if (

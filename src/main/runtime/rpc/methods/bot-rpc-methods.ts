@@ -28,6 +28,8 @@ import { MCP_SERVER_METHODS } from './mcp-servers'
 import { MCP_SERVER_SIGN_IN_METHODS } from './mcp-servers-sign-in'
 import { MCP_SERVER_PASTE_METHODS } from './mcp-servers-paste'
 
+// Fork: Feishu (bots-lark) is the only built-in bot connector, plus the local GitHub connector;
+// Slack, Linear, cloud GitHub, Discord, iMessage and Telegram setup methods are not registered.
 export const BOT_RPC_METHODS = [
   ...BOT_METHODS,
   BOT_TAKE_OVER_METHOD,

@@ -3,10 +3,11 @@ import { app } from 'electron'
 import { SharedBotHostStore } from '../../bots/shared-with-me/shared-bot-host-store'
 import { keptSharedHostRegistry } from '../../bots/shared-with-me/shared-bot-host-key'
 import { setSharedHosts } from '../../../shared/remote-runtime/pairing/shared-host-keys'
-import { installConnectorHost } from '../../connector-cloud/connector-host-install'
+import type { ConnectorHost } from '../../connector-cloud/connector-host-install'
 import { registerSharedBotHostsHandlers } from '../../ipc/shared-bot-hosts'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import { onSystemResume } from '../../power/system-power-lifecycle'
+import { whenBotSubsystemsLoaded } from '../../runtime/construction/bot-subsystems-slot'
 import { mainProcessState as state } from '../main-process-state'
 import {
   isMainProcessCloudFenced,
@@ -25,14 +26,28 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   }
   const runtime = state.core.runtime
   const userDataPath = getProfileUserDataPath()
-  const host = installConnectorHost({
-    runtime,
-    store: state.store,
-    userDataPath,
-    kind: serve ? 'serve' : 'desktop',
-    isFenced: isMainProcessCloudFenced
+  let host: ConnectorHost | null = null
+  // Now for a profile that loaded the bot subsystems before its runtime; else once they load on demand.
+  whenBotSubsystemsLoaded(({ installConnectorHost }) => {
+    if (isMainProcessCloudFenced() || !state.store) {
+      return
+    }
+    const deferred = connectAsked
+    host = installConnectorHost({
+      runtime,
+      store: state.store,
+      userDataPath,
+      kind: serve ? 'serve' : 'desktop',
+      isFenced: isMainProcessCloudFenced
+    })
+    if (deferred) {
+      connectWhenProxyReady()
+      // Shares read while no connector ran found none.
+      refreshSharedBotHosts()
+    }
   })
-  app.once('will-quit', host.stop)
+  // Fork: Google setup is not installed (Feishu is the only built-in bot connector).
+  app.once('will-quit', () => host?.stop())
   if (serve) {
     // Its profile's kept shares, read only, so their mail is never taken for a share that ended.
     const kept = new SharedBotHostStore(userDataPath)
@@ -81,7 +96,14 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
 // At most one focus read a minute: switching windows must not poll the cloud.
 const SHARED_BOT_HOSTS_FOCUS_READ_GAP_MS = 60_000
 
+let connectAsked = false
+
+function connectWhenProxyReady(): void {
+  void state.initialProxyApplicationReady.then(() => mainProcessConnectorCloud()?.connect())
+}
+
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
-  void state.initialProxyApplicationReady.then(() => mainProcessConnectorCloud()?.connect())
+  connectAsked = true
+  connectWhenProxyReady()
 }

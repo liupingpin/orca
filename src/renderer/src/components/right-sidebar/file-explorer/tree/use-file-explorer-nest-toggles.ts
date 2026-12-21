@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import type { FileExplorerRowProjection } from './file-explorer-row-projection'
 import type { TreeNode } from './file-explorer-types'
 
@@ -12,7 +12,7 @@ export function useFileExplorerNestToggles(
   toggleNestedRow: (node: TreeNode) => void
   toggleRowForKeys: (worktreeId: string, path: string) => void
 } {
-  const toggleNestParent = useAppStore((s) => s.toggleNestParent)
+  const toggleNestParent = appStoreActions.toggleNestParent
   const toggleNestedRow = useCallback(
     (node: TreeNode) => {
       if (activeWorktreeId) {

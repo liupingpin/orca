@@ -10,13 +10,7 @@ import { resolveConnectorOrigin } from './connector-origin'
 import type { ConnectorRuntimeKind } from './connector-machine'
 import { connectorBots, displayText, type ConnectorPlacesStore } from './connector-places'
 import { connectorAccount, desktopConnectorCredentials } from './connector-token-mint'
-import {
-  acceptBotShare,
-  answerBotShare,
-  markReachedBotShares,
-  putBotShareOffer,
-  resolveBotShareInvite
-} from '../bots/bot-team-share-deliveries'
+import * as shares from '../bots/bot-team-share-deliveries'
 import { cancelConnectorConnectsForAccountChange } from './connector-connect'
 
 export type ConnectorCloudStore = ConnectorPlacesStore & Pick<RuntimeStore, 'onSettingsChanged'>
@@ -32,7 +26,9 @@ export type ConnectorCloudHost = {
   onHelloAnswered?: () => void
 }
 
-/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config.
+ *  Fork: Feishu is the only built-in bot connector, so Orca Cloud carries only bot shares here:
+ *  no Slack, GitHub, Linear, Google, webhook or automation-trigger traffic. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -95,9 +91,9 @@ export function createConnectorCloud({
       },
       triggers: () => [],
       runTrigger: async () => false,
-      shareResolved: (delivery) => resolveBotShareInvite(runtime.bots, delivery),
+      shareResolved: (delivery) => shares.resolveBotShareInvite(runtime.bots, delivery),
       shareAccept: (delivery) =>
-        acceptBotShare(
+        shares.acceptBotShare(
           {
             bots: runtime.bots,
             mintOffer: async (ask) => {
@@ -108,13 +104,13 @@ export function createConnectorCloud({
             },
             revokeDevices: async (botId, accountId) =>
               (await runtime.botShareDevices?.revokeBotShareDevices(botId, accountId)) ?? false,
-            putOffer: (...offer) => putBotShareOffer(runtime.getConnectorCloud(), ...offer),
-            markAccepted: (answer) => answerBotShare(runtime.bots, answer, Date.now())
+            putOffer: (...offer) => shares.putBotShareOffer(runtime.getConnectorCloud(), ...offer),
+            markAccepted: (answer) => shares.answerBotShare(runtime.bots, answer, Date.now())
           },
           delivery
         ),
       shareDeclined: (delivery) =>
-        answerBotShare(runtime.bots, { ...delivery, answer: 'declined' }, Date.now()),
+        shares.answerBotShare(runtime.bots, { ...delivery, answer: 'declined' }, Date.now()),
       shareSend: {
         hostKey: () =>
           teamSharingOn() ? (runtime.botShareDevices?.getE2EEPublicKey() ?? null) : null,
@@ -125,7 +121,7 @@ export function createConnectorCloud({
       },
       helloAnswered: () => {
         if (teamSharingOn()) {
-          void markReachedBotShares(
+          void shares.markReachedBotShares(
             runtime.bots,
             runtime.botShareDevices?.reachedAccounts() ?? new Map(),
             Date.now()

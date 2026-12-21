@@ -9,7 +9,7 @@ import React, {
 } from 'react'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { joinPath } from '@/lib/path'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useFileExplorerNameFilter } from '../panel/use-file-explorer-name-filter'
 import { useClearNameFilterForReveal } from '../navigation/use-clear-name-filter-for-reveal'
 import { useFileExplorerIgnoredPaths } from '../tree/use-file-explorer-ignored-paths'
@@ -246,7 +246,7 @@ export const FileExplorerSearchPane = React.memo(function FileExplorerSearchPane
   })
   // Why: a new worktree's search starts from the last-used include/exclude patterns; creating
   // the entry once the search opens keeps the fields and the first request reading the same values.
-  const ensureFileSearchState = useAppStore((s) => s.ensureFileSearchState)
+  const ensureFileSearchState = appStoreActions.ensureFileSearchState
   useEffect(() => {
     if (searchOpen && activeWorktreeId) {
       ensureFileSearchState(activeWorktreeId)

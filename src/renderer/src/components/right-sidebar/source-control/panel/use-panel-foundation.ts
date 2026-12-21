@@ -53,7 +53,6 @@ export function useSourceControlPanelFoundation() {
     sourceControlRef,
     sourceControlViewMode,
     updateRepo,
-    updateSettings,
     worktreeMap,
     worktreePath
   } = panelState
@@ -112,7 +111,6 @@ export function useSourceControlPanelFoundation() {
     commitMessage: commitErrorDraft,
     commitError,
     pushRecoveryPrompt: listing.pushRecovery?.prompt ?? null,
-    updateSettings,
     updateSettingsOrThrow,
     updateRepo,
     openSettingsTarget,

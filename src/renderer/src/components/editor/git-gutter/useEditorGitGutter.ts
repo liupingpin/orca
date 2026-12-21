@@ -2,6 +2,7 @@ import { getConnectionIdForFile } from '@/lib/workspace/ownership/connection-con
 import { requireRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
 import { getRuntimeGitDiff } from '@/runtime/source-control/git/runtime-git-diff-client'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { useWorktreeById } from '@/store/workspaces/selection/use-selected-worktree'
@@ -59,19 +60,22 @@ export function useEditorGitGutter({
   fileId,
   content
 }: UseEditorGitGutterArgs): void {
-  const gutterSettingEnabled = useAppStore((state) => state.settings?.editorGitGutter !== false)
-  const file = useAppStore((state) =>
-    state.openFiles ? firstOpenFileById(state.openFiles, fileId) : undefined
+  const gutterSettingEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings?.editorGitGutter !== false
+  )
+  const file = useAppStoreKey('openFiles', (openFiles) =>
+    openFiles ? firstOpenFileById(openFiles, fileId) : undefined
   )
   const worktreeId = file?.worktreeId ?? ''
   const relativePath = file?.relativePath ?? ''
   const filePath = file?.filePath ?? ''
   const runtimeEnvironmentId = file?.runtimeEnvironmentId ?? undefined
-  const statusEntries = useAppStore((state) =>
-    worktreeId ? state.gitStatusByWorktree[worktreeId] : undefined
+  const statusEntries = useAppStoreKey('gitStatusByWorktree', (byWorktree) =>
+    worktreeId ? byWorktree[worktreeId] : undefined
   )
-  const headSha = useAppStore((state) =>
-    worktreeId ? state.gitStatusHeadByWorktree[worktreeId] : undefined
+  const headSha = useAppStoreKey('gitStatusHeadByWorktree', (byWorktree) =>
+    worktreeId ? byWorktree[worktreeId] : undefined
   )
 
   // Why: resolve the repo of the FILE's worktree, not the active one — a background tab may sit in

@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getConnectionIdForFileFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectRepoByIdForActiveWorkspace } from '@/store/repos/active-workspace-repository'
 import { getRepoRowIdentity } from '@/store/repos/repo-host-identity'
 import { getWorkspaceExcludeRoot } from '@/store/workspaces/excluded-paths/workspace-exclude-root'
@@ -101,7 +102,7 @@ function offer({ repoId, repoIdentity, hostId }: ProjectTarget, files: string[])
  * settings, or never ask again for this project.
  */
 export function useCodeWorkspaceBindSuggestion(): void {
-  const worktreeId = useAppStore((s) => s.activeWorktreeId)
+  const worktreeId = useAppStoreKey('activeWorktreeId')
   const worktree = useAppStore((s) =>
     s.activeWorktreeId ? s.getKnownWorktreeById(s.activeWorktreeId) : undefined
   )

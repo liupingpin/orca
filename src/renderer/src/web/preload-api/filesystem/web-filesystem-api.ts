@@ -194,11 +194,15 @@ export function createFileApi(): NonNullable<Partial<PreloadApi>['fs']> {
     onAgentSessionAttachmentUploadProgress: onWebAgentSessionAttachmentUploadProgress,
     // Why: the paired web client watches nothing, so there is no symlinked folder to add a watch for.
     findSymlinkBelowRoot: () => Promise.resolve(null),
+    resolveSymlinkedFiles: ({ filePaths }) => Promise.resolve(filePaths.map(() => null)),
     watchWorktree: () => Promise.resolve(undefined),
     unwatchWorktree: () => Promise.resolve(undefined),
     onFsChanged: () => noopUnsubscribe,
     // Paired-web searches go over runtime RPC, which never streams.
     onSearchProgress: () => noopUnsubscribe,
+    watchFile: () => Promise.resolve({ status: 'unsupported' }),
+    unwatchFile: () => Promise.resolve(),
+    onFileChanged: () => noopUnsubscribe,
     onWatchPaused: () => noopUnsubscribe
   }
 }

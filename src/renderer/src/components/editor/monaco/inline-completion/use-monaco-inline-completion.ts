@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { editor } from 'monaco-editor'
 import { monaco } from '@/lib/editor/monaco/monaco-setup'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { translate } from '@/i18n/i18n'
 import { getInlineCompletionMode } from '../../../../../../shared/editor/inline-completion/inline-completion-types'
 import type { MonacoEditorPropsRef } from '../monaco-editor-mount-params'
@@ -26,7 +27,10 @@ export function useMonacoInlineCompletion({
   readOnly: boolean
   propsRef: MonacoEditorPropsRef
 }): void {
-  const switchedOn = useAppStore((state) => getInlineCompletionMode(state.settings) !== 'off')
+  const switchedOn = useAppStoreKey(
+    'settings',
+    (settings) => getInlineCompletionMode(settings) !== 'off'
+  )
   // Read-only covers live tails and mirrors; the paired web client has no completion API.
   const enabled =
     switchedOn && !readOnly && typeof window.api?.inlineCompletion?.request === 'function'

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Check, CircleUserRound } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { CircleUserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { OrcaProfileSignOutConfirmDialog } from '../../../orca-profiles/OrcaProfileSignOutConfirmDialog'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
 
@@ -35,15 +35,13 @@ export function accountStatusCopy(
   return t('auto.components.settings.orcaAccount.checking', 'Checking account status…')
 }
 
-/** An account's row: who it is, Connected, its status line, then the row's actions. */
+/** An account's row: who it is, its status line, then the row's actions. */
 export function OrcaAccountHeader({
   name,
-  connected,
   line,
   children
 }: {
   name: string | undefined
-  connected: boolean
   line: string
   children: React.ReactNode
 }): React.JSX.Element {
@@ -53,18 +51,10 @@ export function OrcaAccountHeader({
       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <CircleUserRound className="size-5" />
       </div>
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-medium">
-            {name?.trim() || t('feishu.account', 'Feishu account')}
-          </p>
-          {connected ? (
-            <Badge variant="outline" className="text-[11px] text-muted-foreground">
-              <Check />
-              {t('auto.components.settings.orcaAccount.connected', 'Connected')}
-            </Badge>
-          ) : null}
-        </div>
+      <div className="min-w-0 grow basis-48 space-y-1">
+        <p className="text-sm font-medium">
+          {name?.trim() || t('feishu.account', 'Feishu account')}
+        </p>
         <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
       </div>
       {children}
@@ -75,8 +65,8 @@ export function OrcaAccountHeader({
 /** This build signs in with Feishu only. */
 export function OrcaAccountSettingsPane(): React.JSX.Element {
   const t = useTranslate()
-  const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
-  const signOut = useAppStore((state) => state.signOutCurrentOrcaProfile)
+  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const signOut = appStoreActions.signOutCurrentOrcaProfile
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const connected = authStatus?.state === 'connected'
@@ -99,7 +89,6 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
     <>
       <OrcaAccountHeader
         name={connected ? authStatus.cloud?.displayName : undefined}
-        connected={connected}
         line={
           (!connected && authStatus?.credentialError) ||
           accountStatusCopy(authStatus?.state, authStatus?.cloud?.email, t)

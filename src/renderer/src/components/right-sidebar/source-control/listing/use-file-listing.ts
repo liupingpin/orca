@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { deriveSourceControlPushRecovery } from '../sync/push-recovery'
 import { isSourceControlSplitOpenModifier, type SourceControlRowOpenEvent } from './split-open'
-import { useSourceControlSelection } from './use-selection'
+import { useSourceControlSelection, type FlatEntry } from './use-selection'
 import { useSourceControlSubmoduleStatus } from './use-submodule-status'
 import type { SourceControlActionError } from '../sync/action-error'
 import { useSourceControlBulkActions } from '../commit/use-bulk-actions'
@@ -10,6 +10,7 @@ import { useSourceControlGitHistory } from '../sync/use-git-history'
 import type { SourceControlStatusRefresh } from '../sync/use-status-refresh'
 import { useSourceControlFileProjection } from './use-file-projection'
 import { useSourceControlRowOpening } from './use-row-opening'
+import { useVisibleBranchPaths } from './use-visible-branch-paths'
 import type { SourceControlWorktreeContext } from './use-worktree-context'
 import type { GitignoreStyleRule } from '../../../../../../shared/source-control/review/gitignore-style-rules'
 import {
@@ -17,6 +18,13 @@ import {
   type SourceControlChangeScope,
   type SourceControlCommitScopeFiles
 } from '../panel/change-scope'
+
+function useSplitModifier(isMac: boolean) {
+  return useCallback(
+    (event: SourceControlRowOpenEvent) => isSourceControlSplitOpenModifier(event, isMac),
+    [isMac]
+  )
+}
 
 export function useSourceControlFileListing({
   activeRemoteActionSequence,
@@ -142,20 +150,21 @@ export function useSourceControlFileListing({
       worktreeMap
     })
 
-  const visibleBranchRowKeys = useMemo(() => {
-    if (collapsedSections.has('branch') || changeScope.kind === 'commit') {
-      return []
+  const flatEntriesByKey = useMemo(() => {
+    const entries = new Map<string, FlatEntry>()
+    for (const entry of visibleSelectionEntries) {
+      entries.set(entry.key, entry)
     }
-    return sourceControlViewMode === 'tree'
-      ? visibleBranchTreeRows.filter((node) => node.type === 'file').map((node) => node.key)
-      : filteredBranchEntries.map((entry) => `branch::${entry.path}`)
-  }, [
-    changeScope.kind,
+    return entries
+  }, [visibleSelectionEntries])
+
+  const visibleBranchPaths = useVisibleBranchPaths({
+    changeScopeKind: changeScope.kind,
     collapsedSections,
     sourceControlViewMode,
     visibleBranchTreeRows,
     filteredBranchEntries
-  ])
+  })
 
   // Modifier-click opens a right split to preserve the current pane.
   const { resolveSplitTargetGroupId, activeOpenRowKeys, handleOpenDiff, openCommittedDiff } =
@@ -163,18 +172,16 @@ export function useSourceControlFileListing({
       isMac,
       activeWorktreeId,
       worktreePath,
-      visibleSelectionEntries,
-      visibleBranchRowKeys,
+      flatEntriesByKey,
+      visibleBranchPaths,
       branchSummary
     })
 
-  const shouldOpenAsSplit = useCallback(
-    (event: SourceControlRowOpenEvent) => isSourceControlSplitOpenModifier(event, isMac),
-    [isMac]
-  )
+  const shouldOpenAsSplit = useSplitModifier(isMac)
   const { selectedKeys, handleSelect, handleContextMenu, clearSelection } =
     useSourceControlSelection({
       flatEntries: visibleSelectionEntries,
+      flatEntriesByKey,
       onOpenDiff: handleOpenDiff,
       shouldOpenAsSplit,
       containerRef: sourceControlRef
@@ -194,10 +201,6 @@ export function useSourceControlFileListing({
     clearSelection()
   }, [activeWorktreeId, rightSidebarTab, clearSelection])
 
-  const flatEntriesByKey = useMemo(
-    () => new Map(visibleSelectionEntries.map((entry) => [entry.key, entry])),
-    [visibleSelectionEntries]
-  )
   const {
     isExecutingBulk,
     setIsExecutingBulk,

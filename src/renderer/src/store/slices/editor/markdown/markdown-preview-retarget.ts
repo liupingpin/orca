@@ -1,5 +1,4 @@
 import type { AppState } from '../../../types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import {
   afterPendingEntityTabs,
   hasPendingEntityTab
@@ -66,7 +65,8 @@ export function retargetMarkdownPreviewInGroup(
       })
     }
   }
-  if (ORCA_LAYOUT_OWNER_IS_MAIN && hasPendingEntityTab(workspaceId, nextPreviewId)) {
+  // Main owns the layout, so the new preview tab may still be pending there; close the old one after it lands.
+  if (hasPendingEntityTab(workspaceId, nextPreviewId)) {
     afterPendingEntityTabs(workspaceId, nextPreviewId, closeParked)
   } else {
     closeParked()

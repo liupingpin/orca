@@ -57,19 +57,26 @@ function conflictsWithLocalRef(candidate: string, foldedRefs: readonly string[])
   )
 }
 
-/** Apply compute to suffixed leaves (-2, -3, …), excluding currentBranch from collisions. */
+/** Apply compute to suffixed leaves (-2, -3, …) until free in every repo, excluding currentBranch. */
 export async function resolveUniqueBranchName(
-  exec: GitExec,
+  execs: readonly GitExec[],
   leaf: string,
   compute: (leaf: string) => string,
   currentBranch: string,
   maxAttempts = 100
 ): Promise<string | null> {
-  const foldedRefs = await listFoldedLocalBranchRefs(exec, `refs/heads/${currentBranch}`)
+  const first = compute(leaf)
+  if (first === currentBranch) {
+    return first
+  }
+  // Full listing: an ancestor ref (`you`) blocks `you/fix`, which a prefix-narrowed pattern would miss.
+  const ignoredRef = `refs/heads/${currentBranch}`
+  const foldedRefs = (
+    await Promise.all(execs.map((exec) => listFoldedLocalBranchRefs(exec, ignoredRef)))
+  ).flat()
   const isAvailable = (candidate: string): boolean =>
     candidate === currentBranch || !conflictsWithLocalRef(candidate, foldedRefs)
 
-  const first = compute(leaf)
   if (isAvailable(first)) {
     return first
   }
@@ -83,5 +90,5 @@ export async function resolveUniqueBranchName(
 }
 
 export async function renameCurrentBranch(exec: GitExec, newBranch: string): Promise<void> {
-  await exec(['branch', '-m', newBranch])
+  await exec(['branch', '-m', '--', newBranch])
 }

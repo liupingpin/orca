@@ -1,5 +1,10 @@
+import type { IMessageCard } from '../connector-imessage-contract'
+// A bot's connectors as one list. Fork: Feishu is the only built-in bot connector, so the rows are
+// its Feishu apps, the repos its local GitHub connector watches, and the apps it has as tools. The
+// desktop and the phone both list these rows, each from what its own reads say of every service.
 import {
   botLarkApps,
+  botLarkServiceName,
   type Bot,
   type BotDiscordServer,
   type BotLarkApp,
@@ -48,6 +53,7 @@ type UntitledEntry<Connection, Tool extends AppTool> = { key: string; needsOwner
     }
   | { kind: 'linear'; linear: BotLinear }
   | { kind: 'discord'; discord: BotDiscordServer }
+  | { kind: 'imessage'; imessage: IMessageCard }
   | { kind: 'telegram'; telegram: BotTelegramLink }
   | { kind: 'lark'; lark: BotLarkApp }
   | {
@@ -97,6 +103,11 @@ type ConnectorBot = Pick<
 /** URL servers other than Composio's own, which is drawn as its apps. */
 export function isBotAppTool(tool: AppTool): boolean {
   return isBotUrlTool(tool) && !COMPOSIO_SESSION_MCP_URL.test(tool.detail)
+}
+
+/** A tool's connector entry key, which follows its name. */
+export function botToolAppEntryKey(name: string): string {
+  return `app:${name}`
 }
 
 /** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
@@ -154,8 +165,9 @@ export function botConnectorEntries<
         needsOwner: facts.larkNeedsOwner?.(app) ?? false
       },
       {
-        service: app.region === 'feishu' ? 'Feishu' : 'Lark',
-        place: app.tenantName ?? app.botName ?? app.appId
+        service: botLarkServiceName(app),
+        place: app.tenantName ?? null,
+        hints: [app.botName, app.appId]
       }
     )
   }
@@ -168,7 +180,12 @@ export function botConnectorEntries<
   }
   for (const app of facts.tools ? botToolAppsOf(facts.tools.own, facts.tools.problems) : []) {
     add(
-      { kind: 'app', key: `app:${app.tool.name}`, ...app, needsOwner: botToolAppNeedsOwner(app) },
+      {
+        kind: 'app',
+        key: botToolAppEntryKey(app.tool.name),
+        ...app,
+        needsOwner: botToolAppNeedsOwner(app)
+      },
       {
         service: app.app?.name ?? botToolTitle(app.tool.name),
         hints: [botToolSubtitle(app.tool)]

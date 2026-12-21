@@ -139,12 +139,10 @@ export async function listRuntimeFiles(
     ) {
       includeIgnored = undefined
     }
-    if (
-      !(
-        typeof capability?.quickOpenSearchVersion === 'number' &&
-        capability.quickOpenSearchVersion >= (args.candidatePaths === undefined ? 2 : 3)
-      )
-    ) {
+    if (!(
+      typeof capability?.quickOpenSearchVersion === 'number' &&
+      capability.quickOpenSearchVersion >= (args.candidatePaths === undefined ? 2 : 3)
+    )) {
       if (args.candidatePaths !== undefined && includeIgnored !== false && !args.followSymlinks) {
         return validateLegacyQuickOpenRecentCandidates({
           target,

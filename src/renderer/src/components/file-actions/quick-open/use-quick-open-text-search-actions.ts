@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import type { FileSearchResultOwner } from '@/lib/files/search/file-search-result-owner'
 import { openMatchResult } from '@/components/right-sidebar/file-explorer/content-search/search-match-open'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
@@ -22,11 +22,11 @@ export function useQuickOpenTextSearchActions({
   openFile: (file: SearchFileResult) => void
   openInSearchView: () => void
 } {
-  const openFileInStore = useAppStore((s) => s.openFile)
-  const setMarkdownViewMode = useAppStore((s) => s.setMarkdownViewMode)
-  const setPendingEditorReveal = useAppStore((s) => s.setPendingEditorReveal)
-  const showRightSidebarSearch = useAppStore((s) => s.showRightSidebarSearch)
-  const closeModal = useAppStore((s) => s.closeModal)
+  const openFileInStore = appStoreActions.openFile
+  const setMarkdownViewMode = appStoreActions.setMarkdownViewMode
+  const setPendingEditorReveal = appStoreActions.setPendingEditorReveal
+  const showRightSidebarSearch = appStoreActions.showRightSidebarSearch
+  const closeModal = appStoreActions.closeModal
   const closeDialog = useCallback(() => {
     skipReturnFocus()
     closeModal()

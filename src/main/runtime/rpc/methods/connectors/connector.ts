@@ -1,26 +1,51 @@
 /** connector.* conversation handlers act on this host's seam, regardless of caller. */
 
-import { botReplyRefusal } from '../../../../external-conversations/external-conversation-bots'
-import { readFile, stat } from 'node:fs/promises'
-import { basename, isAbsolute } from 'node:path'
 import {
-  CONNECTOR_REPLY_MAX_FILE_BYTES,
+  cloudConversation,
+  CONNECTOR_REPLIES_OUTBOX_FEATURE
+} from '../../../../../shared/connectors/connector-cloud-contract'
+import { botReplyRefusal } from '../../../../external-conversations/external-conversation-bots'
+import {
+  ConnectorPostOwner,
   ConnectorReact,
   ConnectorReply,
-  ConnectorWakeReplyPlace
+  ConnectorWakeReplyPlace,
+  CONNECTOR_REPLY_CLOUD_FILES,
+  CONNECTOR_REPLY_HTML_PAGE_AS_FILE
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { defineMethod, type RpcContext } from '../../core'
+import { defineMethod, InvalidArgumentError } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
 import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
+import { botTurnFor } from '../../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../../orchestration/addressing/orchestration-caller-identity'
+import { CONNECTOR_ACT_METHOD } from '../connector-act'
+import { connectorPostAttempts } from '../../../../external-conversations/connector-post-attempts'
+import {
+  connectorAcknowledgement,
+  observeSlackAction
+} from '../../../../external-conversations/connector-acknowledgement'
+import { CONNECTOR_REACT_METHOD } from '../connector-react'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { CONNECTOR_LEAVE_THREAD_METHOD } from '../connector-leave-thread'
+import { splitSlackHtmlReply } from '../../../../../shared/connectors/slack-html-reply'
+import type { ConnectorCloudFeature } from '../../../../../shared/connector-cloud-features'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
 import { botSessionAgent } from '../../../../bots/bot-preamble'
 import { botBackgroundCompletionStartsTurn } from '../../../../bots/bot-background-completion-wakeup'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { requireStructuredHost } from '../../../../bots/bot-chat-session'
+import {
+  localReplyAccount,
+  queueLocalReply
+} from '../../../../external-conversations/local-connector-replies'
+import { wakeReplyDrainers } from '../../../../external-conversations/connector-replies-filled'
+import { postToOwner } from '../../../../local-connectors/post-to-owner'
+import { sendLocalFiles } from '../../../../local-connectors/outbound-files'
+import { namedOrCallerBot } from '../bots-caller-bot'
+import { localTextOnlyRefusal } from '../connector-act-error'
+import { liveLarkTurn, readReplyFile } from './connector-lark-turn'
 
 export function requireSeam(
   runtime: Pick<OrcaRuntimeService, 'getExternalConversationSeam'>
@@ -32,87 +57,160 @@ export function requireSeam(
   return seam
 }
 
-/** The Feishu conversation the calling bot chat's live turn answers, in a group thread or a direct
- *  message; only that chat itself may post there, as its bot. */
-function liveLarkTurn(sessionId: string | undefined, paneKey: string, context: RpcContext) {
-  const target = requireSeam(context.runtime).replyTarget(paneKey)
-  if (!target) {
-    throw new Error('not_a_cloud_conversation')
-  }
-  // A bot's Chat answers the direct message that woke its turn; a group thread is the bot's own.
-  if (target.bot?.kind !== 'bot-chat') {
-    const botRefusal = botReplyRefusal(
-      target,
-      context.runtime.bots.enabled() ? context.runtime.bots.list() : []
-    )
-    if (botRefusal) {
-      throw new Error(botRefusal)
-    }
-  }
-  if (target.key.source !== 'lark' || !target.bot) {
-    throw new Error('not_a_cloud_conversation')
-  }
-  if (!sessionId || sessionCallerOf(context.orchestrationCaller)?.sessionId !== sessionId) {
-    throw new Error('not_this_bots_conversation')
-  }
-  if (target.turnId === null || !target.answerDeliveryId) {
-    throw new Error('no_current_turn')
-  }
-  const host = context.runtime.larkHost
-  if (!host) {
-    throw new Error('connector_not_connected')
-  }
-  return { host, target, deliveryId: target.answerDeliveryId }
-}
-
-async function readReplyFile(file: { name: string; path: string }) {
-  if (!isAbsolute(file.path)) {
-    throw new Error('invalid_reply_file')
-  }
-  const found = await stat(file.path)
-  if (!found.isFile() || found.size > CONNECTOR_REPLY_MAX_FILE_BYTES) {
-    throw new Error('invalid_reply_file')
-  }
-  return { name: basename(file.name), bytes: await readFile(file.path) }
-}
-
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: words and files from the bot chat handling a Feishu message, mid-turn.
+  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
     share: 'not-shared',
     params: ConnectorReply,
     handler: async (params, context) => {
-      const { replyId, text, files, review } = params
-      if (review || (!text && !files?.length)) {
+      const { replyId, text, review, files } = params
+      const paneKey = 'paneKey' in params ? params.paneKey : chatPaneKey(params.sessionId)
+      const target = requireSeam(context.runtime).replyTarget(paneKey)
+      if (!target) {
         throw new Error('not_a_cloud_conversation')
       }
-      const sessionId = 'sessionId' in params ? params.sessionId : undefined
-      const paneKey = 'paneKey' in params ? params.paneKey : chatPaneKey(params.sessionId)
-      const { host, target, deliveryId } = liveLarkTurn(sessionId, paneKey, context)
-      await host.bridge.postUpdate(
-        target.key.externalId,
-        deliveryId,
-        {
-          ...(text ? { text } : {}),
-          ...(files ? { files: await Promise.all(files.map(readReplyFile)) } : {})
-        },
-        replyId
+      // Fork: upstream refuses a bot's Chat (bot_chat_reply); a Chat answering a Feishu direct
+      // message posts its words and files straight to the message its live turn answers.
+      if (target.key.source === 'lark' && target.bot?.kind === 'bot-chat') {
+        if (review) {
+          throw localTextOnlyRefusal('lark')
+        }
+        const sessionId = 'sessionId' in params ? params.sessionId : undefined
+        const { host, deliveryId } = liveLarkTurn(sessionId, target, context)
+        await host.bridge.postUpdate(
+          target.key.externalId,
+          deliveryId,
+          {
+            ...(text ? { text } : {}),
+            ...(files ? { files: await Promise.all(files.map(readReplyFile)) } : {})
+          },
+          replyId
+        )
+        return { status: 'posted' as const, place: target.place }
+      }
+      const conversation = cloudConversation(target.key)
+      // Cloud file replies go straight to connector.act (even in a bot's Chat), matching prior CLI routing.
+      if (conversation && files?.length) {
+        throw new Error(CONNECTOR_REPLY_CLOUD_FILES)
+      }
+      // A bot posts only into the conversation its chat is bound to, as that bot.
+      const botRefusal = botReplyRefusal(
+        target,
+        context.runtime.bots.enabled() ? context.runtime.bots.list() : []
       )
-      return { status: 'posted' as const, place: target.place }
-    }
-  }),
-  // `orca bot reply --react`: the bot's emoji on the Feishu message its live turn answers.
-  defineMethod({
-    name: 'connector.react',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: ConnectorReact,
-    handler: async ({ sessionId, emoji }, context) => {
-      const { host, target, deliveryId } = liveLarkTurn(sessionId, chatPaneKey(sessionId), context)
-      await host.bridge.react(target.key.externalId, deliveryId, emoji)
-      return { ok: true as const }
+      if (botRefusal) {
+        throw new Error(botRefusal)
+      }
+      if (!conversation && !localReplyAccount(target.key)) {
+        throw new Error('not_a_cloud_conversation')
+      }
+      if (target.turnId === null) {
+        throw new Error('no_current_turn')
+      }
+      if (!conversation) {
+        // Line notes need a pull request. The connector's own drainer posts the words, in order
+        // with the turn's final message.
+        if (review) {
+          throw localTextOnlyRefusal(target.key.source)
+        }
+        const journal = getStructuredAgentSessionHost()?.deps.store.connectorReplies()
+        if (files?.length) {
+          return sendLocalFiles({
+            runtime: context.runtime,
+            journal,
+            paneKey,
+            replyId,
+            target: { ...target, turnId: target.turnId },
+            text,
+            files
+          })
+        }
+        await queueLocalReply(journal, {
+          paneKey,
+          replyId,
+          key: target.key,
+          text: text!,
+          turnId: target.turnId
+        })
+        wakeReplyDrainers(context.runtime)
+        return { status: 'queued' as const, place: target.place, local: true as const }
+      }
+      if (!text) {
+        throw new InvalidArgumentError('Missing text')
+      }
+      const cloud = context.runtime.getConnectorCloud()
+      const acknowledge =
+        cloud && 'sessionId' in params
+          ? connectorAcknowledgement(params.sessionId, target)
+          : undefined
+      const turnFor =
+        'sessionId' in params
+          ? await botTurnFor(context.runtime, params.sessionId, {
+              verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
+            })
+          : // A terminal pane's reply names no chat whose turn Orca can read.
+            'someone_else'
+      // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
+      const features = cloud?.cloudFeatures()
+      if (
+        params.pagesAsFiles &&
+        conversation.source === 'slack' &&
+        'sessionId' in params &&
+        context.runtime.bots.enabled() &&
+        (['actions', 'files.direct', 'reply.files'] satisfies ConnectorCloudFeature[]).every(
+          (feature) => features?.has(feature)
+        ) &&
+        botOfSession(context.runtime.bots, params.sessionId) &&
+        splitSlackHtmlReply(text) !== null
+      ) {
+        throw new Error(CONNECTOR_REPLY_HTML_PAGE_AS_FILE)
+      }
+      // Under replies.outbox a reply naming its turn's request takes that request's answer key.
+      const keyed =
+        target.answerDeliveryId &&
+        cloud?.cloudFeatures()?.has(CONNECTOR_REPLIES_OUTBOX_FEATURE) === true
+          ? { answerDeliveryId: target.answerDeliveryId }
+          : {}
+      const refused = connectorPostAttempts.attempted(paneKey, replyId, target.key.externalId)
+      const refusedAcknowledgement = await acknowledge?.()
+      let observed: ReturnType<typeof observeSlackAction> | undefined
+      const sent = await cloud?.reply(
+        {
+          replyId,
+          conversation,
+          turnId: target.turnId,
+          text,
+          turnFor,
+          ...(review ? { review } : {}),
+          ...keyed
+        },
+        undefined,
+        refusedAcknowledgement
+          ? (transport) => (observed = observeSlackAction(transport)).transport
+          : undefined
+      )
+      // Never sent, or refused outright: nothing reached the thread. A lost answer may have posted.
+      const certain =
+        !sent ||
+        (!sent.ok && sent.status !== null && sent.status < 500 && sent.error !== 'post_uncertain')
+      if (certain) {
+        refused()
+      }
+      // A stopped client's reply never left; only a request that may have reached Slack keeps it.
+      if (!observed?.uncertain() && (certain || (observed && !observed.delivered()))) {
+        await refusedAcknowledgement?.()
+      }
+      if (!sent) {
+        throw new Error('connector_not_connected')
+      }
+      if (!sent.ok) {
+        throw new Error(
+          sent.error === 'not_this_hosts_thread' ? 'not_this_hosts_thread' : 'connector_unavailable'
+        )
+      }
+      return { ...sent.value, place: target.place }
     }
   }),
   // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
@@ -143,7 +241,51 @@ export const CONNECTOR_METHODS = [
       )
       return placed ?? { place: null }
     }
-  })
+  }),
+  // `orca bot post --to owner`: proactive post to the bot's paired owner DM on a desktop connector.
+  defineMethod({
+    name: 'connector.postOwner',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: ConnectorPostOwner,
+    handler: async (params, context) => {
+      const { bot, caller } = namedOrCallerBot(params, context)
+      const posted = await postToOwner(context.runtime, {
+        botId: bot.id,
+        postId: params.postId,
+        text: params.text,
+        sessionId: caller
+      })
+      if (!posted.ok) {
+        if (posted.reason === 'reply_not_saved') {
+          throw new Error('reply_not_saved')
+        }
+        throw new InvalidArgumentError(posted.message)
+      }
+      return { status: 'queued' as const, source: posted.target.source, place: posted.target.label }
+    }
+  }),
+  CONNECTOR_ACT_METHOD,
+  // `orca bot reply --react`: on Feishu (fork) the bot's emoji goes on the message its live turn
+  // answers; every other conversation takes upstream's path.
+  defineMethod({
+    name: CONNECTOR_REACT_METHOD.name,
+    permission: CONNECTOR_REACT_METHOD.permission,
+    share: CONNECTOR_REACT_METHOD.share,
+    params: ConnectorReact,
+    handler: async (params, context) => {
+      const target = context.runtime
+        .getExternalConversationSeam()
+        ?.replyTarget(chatPaneKey(params.sessionId))
+      if (target?.key.source !== 'lark') {
+        return CONNECTOR_REACT_METHOD.handler(params, context)
+      }
+      const { host, deliveryId } = liveLarkTurn(params.sessionId, target, context)
+      await host.bridge.react(target.key.externalId, deliveryId, params.emoji)
+      return { ok: true as const }
+    }
+  }),
+  CONNECTOR_LEAVE_THREAD_METHOD
 ]
 
 /** Whether the chat's running turn answered a message of `conversation`, checked on the journal

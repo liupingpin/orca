@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { RevealInWorkspaceIcon } from '@/components/icons/RevealInWorkspaceIcon'
@@ -11,7 +11,7 @@ export function EditorRevealInWorkspaceButton({
   activeFile: OpenFile
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const revealInExplorer = useAppStore((s) => s.revealInExplorer)
+  const revealInExplorer = appStoreActions.revealInExplorer
   if (!canRevealEditorFileInWorkspace(activeFile)) {
     return null
   }

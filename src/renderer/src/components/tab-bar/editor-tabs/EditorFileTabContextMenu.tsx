@@ -17,6 +17,7 @@ import {
   ContextMenuContent
 } from '@/components/ui/context-menu'
 import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import type { OpenFile } from '../../../store/slices/editor/types/open-file'
 import { useTranslate } from '@/i18n/use-translate'
@@ -103,7 +104,7 @@ export function EditorFileTabContextMenu({
     })
   )
   const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
-  const revealInExplorer = useAppStore((s) => s.revealInExplorer)
+  const revealInExplorer = appStoreActions.revealInExplorer
 
   return (
     <ContextMenuContent
@@ -154,7 +155,7 @@ export function EditorFileTabContextMenu({
         }}
       />
       <ContextMenuSeparator />
-      <ContextMenuItem onSelect={() => !isPinned && onClose()} disabled={isPinned}>
+      <ContextMenuItem onSelect={onClose}>
         <X className="size-3.5" />
         {t('auto.components.tab.bar.EditorFileTabContextMenu.1ba8492c5b', 'Close')}
         {closeShortcut ? <ContextMenuShortcut>{closeShortcut}</ContextMenuShortcut> : null}

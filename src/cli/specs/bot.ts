@@ -27,6 +27,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       'worktree'
     ],
     repeatableFlags: ['worktree'],
+    booleanFlags: ['offer'],
     notes: [
       "Run it from a bot's chat when your owner asks for a new bot, or work fits no bot `orca bot list` shows. Nothing is created until they press Create bot (or Edit it first).",
       '--on names the saved Orca server where the bot would live. Omit it to propose a bot on this chat’s computer. --environment still selects the runtime receiving the command. A remote offer requires remote creation support to accept and cannot include --worktree.',
@@ -49,12 +50,16 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['bot', 'set'],
-    summary: 'Set the model or reasoning effort an existing bot uses',
-    usage: 'orca bot set --bot <name> [--model <id>] [--effort <level>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'bot', 'model', 'effort'],
+    summary:
+      'Set an existing bot’s default agent, model, or reasoning effort for future chats and automations',
+    usage:
+      'orca bot set --bot <name> [--agent <agent>] [--model <id|default>] [--effort <level|default>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'bot', 'agent', 'model', 'effort'],
     notes: [
-      'Pass --model, --effort or both. A choice you leave out keeps its current value.',
-      'On hosts that sync bot settings to open chats, chats using the bot’s defaults pick up the change on their next turn.'
+      'Pass --agent, --model, --effort, or a combination. A choice you leave out keeps its current value unless --agent switches to another agent (which clears the old agent’s model and options) or --model switches to a model that does not support the saved effort (which clears that effort).',
+      'Pass --model default to reset the saved model and options back to defaults (applying any --effort passed in the same call), or --effort default to clear only the saved effort.',
+      'The bot’s host validates the target agent, model, and effort before saving. Use `orca agent models --agent <agent>` to list valid model IDs.',
+      'Changes the bot’s default agent, model, or reasoning effort for future chats and automations. On hosts that sync bot settings to open chats, chats using the bot’s defaults also switch on their next turn.'
     ]
   },
   {
@@ -128,6 +133,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca bot reply [--text <text> | --text-file <path|->] [--file <path>]... [--react <emoji>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'file', 'react'],
+    repeatableFlags: ['file'],
     notes: [
       "Run it from the bot's chat while it answers a Feishu message. Orca posts your final message itself; use this for progress, files or an emoji before then.",
       '--file attaches a file or image (repeat it, up to 10, each up to 30 MB); each goes as its own message after the words.',

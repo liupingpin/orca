@@ -34,6 +34,7 @@ function project(expandedParents: string[] = []) {
       ignoredSet: new Set(),
       showDotfiles: true,
       showGitIgnoredFiles: true,
+      compactFolders: false,
       nesting: { rules: RULES, expandedParents: new Set(expandedParents) }
     }
   )
@@ -82,6 +83,7 @@ describe('file explorer nesting projection', () => {
         ignoredSet: new Set(['foo_test.go']),
         showDotfiles: true,
         showGitIgnoredFiles: false,
+        compactFolders: false,
         nesting: { rules: RULES, expandedParents: new Set() }
       }
     )
@@ -96,7 +98,12 @@ describe('file explorer nesting projection', () => {
         expanded: new Set(),
         worktreePath: '/repo'
       },
-      { ignoredSet: new Set(), showDotfiles: true, showGitIgnoredFiles: true }
+      {
+        ignoredSet: new Set(),
+        showDotfiles: true,
+        showGitIgnoredFiles: true,
+        compactFolders: false
+      }
     )
     expect(projection.getOrderedPaths()).toEqual(['/repo/foo.go', '/repo/foo_test.go'])
   })

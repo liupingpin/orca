@@ -22,6 +22,8 @@ import type {
   StagedRuntimeUploadSource as StagedExternalImportSource,
   RuntimeUploadFileStreamRequest
 } from '../../../shared/file-import/runtime-upload-staging-contract'
+import type { FileWatchApi } from '../../../shared/file-watch/file-watch-types'
+import type { NotebookApi } from './notebook-api'
 import type {
   LocalLogTailChangedPayload,
   LocalLogTailReadArgs,
@@ -38,13 +40,6 @@ import type {
   LocalFileRenameResult
 } from '../../../shared/file-write/file-write-disk-precondition'
 import type {
-  CreateVenvResult,
-  KernelFrameEvent,
-  KernelStartResult,
-  PythonEnvironment,
-  PythonEnvironments
-} from '../../../shared/editor/notebooks/notebook-kernel-types'
-import type {
   AgentSessionAttachmentPathUploadResult,
   AgentSessionAttachmentUploadProgressEvent,
   AgentSessionAttachmentUploadTarget
@@ -60,7 +55,7 @@ export type ExportApi = {
 }
 
 export type FilesystemApi = {
-  fs: {
+  fs: FileWatchApi & {
     getPathForFile?: (file: File) => string
     prepareDroppedPaths: (args: PrepareDroppedPathsRequest) => Promise<PreparedDroppedPaths>
     readFileChunk: (args: {
@@ -199,7 +194,8 @@ export type FilesystemApi = {
       connectionId?: string
       access?: LocalFileAccess
       wakeWslDistro?: boolean
-    }) => Promise<PathStat>
+      includeFileIdentity?: boolean
+    }) => Promise<PathStat & { fileIdentity?: string }>
     /** Saves a JPEG converted from an attached HEIC/HEIF/TIFF where its chat keeps attachments. */
     saveConvertedImage: (args: {
       name: string
@@ -214,6 +210,11 @@ export type FilesystemApi = {
       path: string
       which: 'first' | 'deepest'
     }) => Promise<string | null>
+    /** Local only, per file: where a symlinked file below `rootPath` points when its target is inside the root, in the root's spelling; else null. */
+    resolveSymlinkedFiles: (args: {
+      rootPath: string
+      filePaths: string[]
+    }) => Promise<(string | null)[]>
     pathsExist?: (args: {
       filePaths: string[]
       connectionId?: string
@@ -289,25 +290,6 @@ export type FilesystemApi = {
     /** Local watch roots whose auto-reload paused or resumed; main pushes only on change. */
     onWatchPaused: (callback: (payload: FsWatchPausedPayload) => void) => () => void
   }
-  notebook: {
-    listPythonEnvironments: (args: {
-      filePath: string
-      rootPath: string | null
-      /** False until the notebook is trusted: workspace envs are then listed without running them. */
-      runWorkspaceInterpreters: boolean
-    }) => Promise<PythonEnvironments>
-    describePython: (args: { path: string }) => Promise<PythonEnvironment | null>
-    startKernel: (args: { filePath: string; python: string }) => Promise<KernelStartResult>
-    installIpykernel: (args: { python: string }) => Promise<{ ok: boolean; detail: string }>
-    createVenv: (args: {
-      filePath: string
-      rootPath: string | null
-      python: string
-    }) => Promise<CreateVenvResult>
-    execute: (args: { filePath: string; code: string }) => Promise<void>
-    interrupt: (args: { filePath: string }) => Promise<void>
-    shutdownKernel: (args: { filePath: string }) => Promise<void>
-    onKernelFrame: (callback: (event: KernelFrameEvent) => void) => () => void
-  }
+  notebook: NotebookApi
   export: ExportApi
 }

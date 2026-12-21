@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   compileFileNestingPatterns,
   normalizeFileNestingPatterns,
@@ -17,10 +17,10 @@ const EMPTY_NEST_PARENTS: ReadonlySet<string> = new Set()
 export function useFileExplorerNesting(
   activeWorktreeId: string | null
 ): FileExplorerNestingOptions | null {
-  const enabled = useAppStore((s) => s.settings?.fileNestingEnabled !== false)
-  const patterns = useAppStore((s) => s.settings?.fileNestingPatterns)
-  const expandedParents = useAppStore((s) =>
-    activeWorktreeId ? s.expandedNestParents[activeWorktreeId] : undefined
+  const enabled = useAppStoreKey('settings', (settings) => settings?.fileNestingEnabled !== false)
+  const patterns = useAppStoreKey('settings', (settings) => settings?.fileNestingPatterns)
+  const expandedParents = useAppStoreKey('expandedNestParents', (byWorktree) =>
+    activeWorktreeId ? byWorktree[activeWorktreeId] : undefined
   )
   const rules = useMemo(() => {
     if (!enabled) {

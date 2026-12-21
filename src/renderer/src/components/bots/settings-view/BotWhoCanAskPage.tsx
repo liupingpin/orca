@@ -1,18 +1,27 @@
-import type { Bot } from '../../../../../shared/bot-types'
-import { useLarkPeople } from '../lark/BotLarkCard'
+// Who can ask the bot, every connector at once: each Feishu/Lark app's own whole list.
+import type { Bot, BotLarkApp } from '../../../../../shared/bot-types'
 import { BotNoConnectors } from '../../settings/bots/BotConnectorsSection'
 import { type BotConnectorEntry, useBotConnectorEntries } from '../bot-connector-entries'
 import { botConnectorTitleText } from '../bot-connector-titles'
 import { ACCOUNT_CONNECTORS } from '../bot-connectors'
-import { BotWhoCanAskList } from '../BotWhoCanAskList'
+import { BotWhoCanAskList, type BotWhoCanAskService } from '../BotWhoCanAskList'
+import { useLarkWhoCanAsk } from '../lark/use-lark-who-can-ask'
+
 type PeopleEntry = Extract<BotConnectorEntry, { kind: 'lark' }>
 
-function ConnectorPeople({ bot, entry }: { bot: Bot; entry: PeopleEntry }): React.JSX.Element {
-  const { people } = useLarkPeople(bot, entry.lark)
+function ConnectorPeople({
+  bot,
+  entry,
+  people
+}: {
+  bot: Bot
+  entry: PeopleEntry
+  people: BotWhoCanAskService
+}): React.JSX.Element {
   const connector = ACCOUNT_CONNECTORS.find((candidate) => candidate.id === entry.kind)
   return (
     <section className="flex min-w-0 flex-col gap-2">
-      <h3 className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
+      <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         {connector ? <connector.Icon className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 truncate">{botConnectorTitleText(entry.title)}</span>
       </h3>
@@ -21,6 +30,18 @@ function ConnectorPeople({ bot, entry }: { bot: Bot; entry: PeopleEntry }): Reac
       </div>
     </section>
   )
+}
+
+function LarkPeople({
+  bot,
+  entry,
+  app
+}: {
+  bot: Bot
+  entry: PeopleEntry
+  app: BotLarkApp
+}): React.JSX.Element {
+  return <ConnectorPeople bot={bot} entry={entry} people={useLarkWhoCanAsk(bot, app)} />
 }
 
 export function BotWhoCanAskPage({ bot }: { bot: Bot }): React.JSX.Element {
@@ -33,7 +54,7 @@ export function BotWhoCanAskPage({ bot }: { bot: Bot }): React.JSX.Element {
   return (
     <>
       {entries.map((entry) => (
-        <ConnectorPeople key={entry.key} bot={bot} entry={entry} />
+        <LarkPeople key={entry.key} bot={bot} entry={entry} app={entry.lark} />
       ))}
     </>
   )

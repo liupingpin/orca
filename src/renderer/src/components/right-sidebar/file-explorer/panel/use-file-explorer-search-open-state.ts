@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, useState, type RefObject } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { FileExplorerSearchControl } from '../combined-search/FileExplorerSearchPane'
 import type { OpenExplorerSearchOptions } from '../selection/file-explorer-search-shortcut'
 
@@ -19,8 +19,8 @@ export function useFileExplorerSearchOpenState(
   activeWorktreeId: string | null,
   searchActive: boolean
 ): FileExplorerSearchOpenState {
-  const hasPendingSearchTrigger = useAppStore((s) => {
-    const state = activeWorktreeId ? s.fileSearchStateByWorktree[activeWorktreeId] : undefined
+  const hasPendingSearchTrigger = useAppStoreKey('fileSearchStateByWorktree', (byWorktree) => {
+    const state = activeWorktreeId ? byWorktree[activeWorktreeId] : undefined
     return state?.seedRequestId !== undefined || state?.focusRequestId !== undefined
   })
   const [searchOpenState, setSearchOpenState] = useState<{

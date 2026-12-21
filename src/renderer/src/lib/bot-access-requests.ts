@@ -132,12 +132,15 @@ async function refreshHostAccessRequests(hostId: ExecutionHostId): Promise<void>
   }
   const listed = result.value.map((request) => ({ ...request, hostId }))
   const known = seenByHost.get(hostId)
-  seenByHost.set(hostId, new Set([...(known ?? []), ...listed.map((request) => request.requestId)]))
+  const fresh = known ? listed.filter((request) => !known.has(request.requestId)) : NO_REQUESTS
+  const seen = known ?? new Set<string>()
+  for (const request of known ? fresh : listed) {
+    seen.add(request.requestId)
+  }
+  seenByHost.set(hostId, seen)
   show(hostId, listed)
-  if (known) {
-    announce(
-      requests.filter((request) => request.hostId === hostId && !known.has(request.requestId))
-    )
+  if (fresh.length > 0) {
+    announce(fresh.filter((request) => !decided.has(request.requestId)))
   }
 }
 
@@ -205,7 +208,7 @@ export function takeAccessReview(
   return taken
 }
 
-const readRequests = (): readonly HostAccessRequest[] => requests
+export const readRequests = (): readonly HostAccessRequest[] => requests
 const readReview = (): HostAccessRequest | null => review
 
 const subscribeToNothing = (): (() => void) => () => {}

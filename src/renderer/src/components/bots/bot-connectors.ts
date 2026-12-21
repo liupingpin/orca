@@ -8,10 +8,22 @@ import type { ComponentType } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useBotLark } from '@/lib/bot-lark-state'
 import { botLarkApps, type Bot } from '../../../../shared/bot-types'
+import { localConnectorStartupError } from './bot-connector-status'
 import { LarkIcon } from '../icons/LarkIcon'
 import { GitHubIcon } from '../icons/GitHubIcon'
+
 export type BotConnector = {
-  id: 'slack' | 'discord' | 'telegram' | 'lark' | 'google' | 'linear' | 'github' | 'webhooks'
+  /** Only Feishu (lark) and GitHub are listed; the other ids stay for code that still names them. */
+  id:
+    | 'imessage'
+    | 'slack'
+    | 'discord'
+    | 'telegram'
+    | 'lark'
+    | 'google'
+    | 'linear'
+    | 'github'
+    | 'webhooks'
   label: string
   Icon: ComponentType<{ className?: string }>
   /** False shows the connector as "Coming soon"; see useBotConnectorAvailable for Linear and GitHub. */
@@ -43,14 +55,18 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
 /** The connectors that link an account, for lists of linked accounts across bots. */
 export const ACCOUNT_CONNECTORS = BOT_CONNECTORS.filter((connector) => connector.add === 'link')
 
+/** Whether a connector can be added now on the host: GitHub always (gh on the bot's computer is
+ *  checked by its own dialog), Feishu once the host's Feishu connector answers, or reports why it
+ *  could not start. */
 export function useBotConnectorAvailable(
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): (connector: BotConnector) => boolean {
   const lark = useBotLark(hostId)
   return (connector) =>
-    connector.id === 'github' || (connector.id === 'lark' && lark.status === 'ready')
+    connector.id === 'github' || (connector.id === 'lark' && localConnectorAvailable(lark))
 }
 
+/** The same test the bot's Connectors settings use, for connectors a bot's own record shows. */
 export function connectorAdded(bot: Bot, id: BotConnector['id']): boolean {
   if (id === 'github') {
     return bot.github?.repos !== undefined
@@ -58,14 +74,24 @@ export function connectorAdded(bot: Bot, id: BotConnector['id']): boolean {
   return id === 'lark' && botLarkApps(bot).length > 0
 }
 
-export function useBotConnectorState(bot: Bot) {
+/** One bot's connectors: which can be added and which it has. */
+export function useBotConnectorState(bot: Bot): {
+  catalog: readonly BotConnector[]
+  available: (connector: BotConnector) => boolean
+  added: (connector: BotConnector) => boolean
+} {
   const available = useBotConnectorAvailable(bot.hostId)
+  // Connectors set up on the bot's host; an older one can't from here.
   const supported = useBotHostHas(bot.hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   return {
     catalog: BOT_CONNECTORS,
-    available: (connector: BotConnector) => supported && available(connector),
-    added: (connector: BotConnector) => connectorAdded(bot, connector.id)
+    available: (connector) => supported && available(connector),
+    added: (connector) => connectorAdded(bot, connector.id)
   }
+}
+
+export function localConnectorAvailable(view: { status: string; error?: string }): boolean {
+  return view.status === 'ready' || localConnectorStartupError(view) !== undefined
 }
 
 /** The action that adds access to a connected account connector, on its chat card and its row: GitHub's

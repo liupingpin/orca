@@ -13,7 +13,7 @@ import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktre
 import { assertRemoteWriteFitsOneRequest } from '@/runtime/files/mutations/runtime-file-mutation-client'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import type { EditorFormatResult } from '../../../../../shared/editor/formatting/editor-formatter'
-import { editorTabModelUri } from '@/components/editor/save/queue/editor-save-disk-precondition'
+import { editorTabModelUri } from '@/components/editor/save/queue/editor-code-view-tab'
 import { flushEditorViewsForSave } from '@/components/editor/save/flush/editor-pending-flush'
 import { readDisk } from '@/components/editor/external-changes/reload-from-disk/editor-reload-tab-state'
 import {
@@ -26,7 +26,7 @@ import {
 function editorModelOf(file: OpenFile) {
   const registry = editorModelRegistry.get()
   const model = registry?.editor.getModel(
-    registry.Uri.parse(editorTabModelUri(useAppStore.getState(), file))
+    registry.Uri.parse(editorTabModelUri(useAppStore.getState(), file, registry.Uri))
   )
   return model && !model.isDisposed() ? model : null
 }

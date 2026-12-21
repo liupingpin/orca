@@ -1,17 +1,50 @@
 import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
+import { loadBotSubsystems } from '../../construction/bot-subsystems-slot'
+import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-db-class'
+
+// The sidebar reads these inventories before any bot, connector or webhook is used.
+const inventory = prefixRpcMethodGroup(
+  ['bots.groups.', 'bots.access.'],
+  async () => {
+    const [bots, groups, access, sessions] = await Promise.all([
+      import('./bots-list'),
+      import('./bot-groups'),
+      import('./bots-access'),
+      import('./mcp-stale-sessions')
+    ])
+    return [
+      bots.BOT_LIST_METHOD,
+      ...groups.BOT_GROUP_METHODS,
+      ...access.BOT_ACCESS_METHODS,
+      sessions.MCP_STALE_SESSIONS_METHOD
+    ]
+  },
+  { exactNames: ['bots.list', 'mcpServers.sessions.stale'] }
+)
 
 export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+  inventory,
   prefixRpcMethodGroup(
     ['bots.', 'botShare.', 'sharedBots.', 'mcpServers.', 'webhooks.'],
-    async () => (await import('./bot-rpc-methods')).BOT_RPC_METHODS,
+    async () => {
+      // Bot writes may create the orchestration DB synchronously; connector hosts install with bot subsystems.
+      const [{ BOT_RPC_METHODS }] = await Promise.all([
+        import('./bot-rpc-methods'),
+        loadBotSubsystems(),
+        loadOrchestrationDbClass()
+      ])
+      return BOT_RPC_METHODS.filter((method) => !inventory.matches(method.name))
+    },
     { exactNames: ['worktree.releaseBotHome'] }
   ),
+  // Fork: no Slack, so the Slack mirror methods stay unregistered (as in rpc-method-registry.ts).
   prefixRpcMethodGroup(['connector.'], async () => {
-    const [{ CONNECTOR_METHODS }, { CONNECTOR_SLACK_MIRROR_METHODS }] = await Promise.all([
+    const [{ CONNECTOR_METHODS }] = await Promise.all([
       import('./connectors/connector'),
-      import('./connectors/connector-slack-mirror')
+      loadBotSubsystems(),
+      loadOrchestrationDbClass()
     ])
-    return [...CONNECTOR_METHODS, ...CONNECTOR_SLACK_MIRROR_METHODS]
+    return CONNECTOR_METHODS
   }),
   prefixRpcMethodGroup(['google.'], async () => {
     const [
@@ -26,7 +59,8 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
       import('./google-write')
     ])
     return [
-      ...GOOGLE_METHODS,
+      // Fork: Feishu is the only bot connector, so Google's bot methods stay unregistered.
+      ...GOOGLE_METHODS.filter((method) => !method.name.startsWith('google.bot.')),
       ...GOOGLE_READ_METHODS,
       ...GOOGLE_FILES_METHODS,
       ...GOOGLE_WRITE_METHODS

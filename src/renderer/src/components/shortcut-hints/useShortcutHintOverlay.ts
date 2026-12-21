@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react'
 import type { KeybindingContext } from '../../../../shared/keybindings/types'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindings/floating-workspace-shortcuts-selector'
 import { useEditableRunnablePluginCommands } from '@/lib/plugins/commands/plugin-command-board-alias'
 import { useTranslate } from '@/i18n/use-translate'
@@ -87,9 +88,10 @@ export function useShortcutHintOverlay(platform: NodeJS.Platform): ShortcutHintE
   }, [])
 
   const definitions = useShortcutHintDefinitions(platform, hold.revealed)
-  const overrides = useAppStore((state) => state.keybindings)
-  const terminalShortcutPolicy = useAppStore(
-    (state) => state.settings?.terminalShortcutPolicy ?? 'orca-first'
+  const overrides = useAppStoreKey('keybindings')
+  const terminalShortcutPolicy = useAppStoreKey(
+    'settings',
+    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
   )
 
   return useMemo(() => {
@@ -110,11 +112,12 @@ export function useShortcutHintOverlay(platform: NodeJS.Platform): ShortcutHintE
 /** Same localized, gated definitions as Settings → Shortcuts; built only while the overlay shows. */
 function useShortcutHintDefinitions(platform: NodeJS.Platform, active: boolean) {
   const t = useTranslate()
-  const keybindings = useAppStore((state) => state.keybindings)
+  const keybindings = useAppStoreKey('keybindings')
   const floatingWorkspaceShortcutsActive = useAppStore(selectFloatingWorkspaceShortcutsActive)
-  const workspaceBoardAvailable = useAppStore((state) => isWorkspaceBoardAvailable(state.settings))
-  const disabledTuiAgents = useAppStore(
-    (state) => state.settings?.disabledTuiAgents ?? EMPTY_DISABLED_TUI_AGENTS
+  const workspaceBoardAvailable = useAppStoreKey('settings', isWorkspaceBoardAvailable)
+  const disabledTuiAgents = useAppStoreKey(
+    'settings',
+    (settings) => settings?.disabledTuiAgents ?? EMPTY_DISABLED_TUI_AGENTS
   )
   const pluginCommands = useEditableRunnablePluginCommands()
   return useMemo(

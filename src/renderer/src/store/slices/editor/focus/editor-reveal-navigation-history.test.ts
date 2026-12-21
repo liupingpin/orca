@@ -13,24 +13,29 @@ const origin = {
   mode: 'edit' as const
 }
 
-function openTarget(store: ReturnType<typeof createEditorTabsStore>): string {
-  return store.getState().openFile({
+async function openTarget(store: ReturnType<typeof createEditorTabsStore>): Promise<string> {
+  // openFile may verify local file identity first, so it can resolve asynchronously.
+  const fileId = await store.getState().openFile({
     filePath: '/repo/src/b.ts',
     relativePath: 'src/b.ts',
     worktreeId: 'wt-1',
     language: 'typescript',
     mode: 'edit'
   })
+  if (!fileId) {
+    throw new Error('openFile did not open the target')
+  }
+  return fileId
 }
 
 beforeEach(() => {
   editorNavigationHistory.clear()
 })
 
-it('records a reveal-driven jump so Back returns to the last visited location', () => {
+it('records a reveal-driven jump so Back returns to the last visited location', async () => {
   const store = createEditorTabsStore()
   editorNavigationHistory.record(origin)
-  const fileId = openTarget(store)
+  const fileId = await openTarget(store)
 
   store.getState().setPendingEditorReveal({
     fileId,
@@ -50,9 +55,9 @@ it('records a reveal-driven jump so Back returns to the last visited location', 
   })
 })
 
-it('does not record a second entry when the caller already recorded the same jump', () => {
+it('does not record a second entry when the caller already recorded the same jump', async () => {
   const store = createEditorTabsStore()
-  const fileId = openTarget(store)
+  const fileId = await openTarget(store)
   const destination = { ...origin, filePath: '/repo/src/b.ts', relativePath: 'src/b.ts', line: 40 }
 
   recordNavigationHistoryJump(origin, destination)

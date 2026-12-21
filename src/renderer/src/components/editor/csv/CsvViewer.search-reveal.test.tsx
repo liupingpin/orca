@@ -49,7 +49,7 @@ function viewer(
     <CsvViewer
       content={SOURCE}
       filePath="search.csv"
-      fileId="csv-search-reveal"
+      viewStateOwner={{ fileId: 'csv-search-reveal', tabId: 'csv-search-reveal' }}
       onContentChange={editable ? vi.fn() : undefined}
       reveal={reveal}
       onRevealApplied={onRevealApplied}

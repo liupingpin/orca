@@ -33,7 +33,7 @@ const storeState = {
 vi.mock('@/store', () => ({
   useAppStore: Object.assign(
     (selector: (state: typeof storeState) => unknown) => selector(storeState),
-    { getState: () => storeState }
+    { getState: () => storeState, subscribe: () => () => {} }
   )
 }))
 

@@ -44,6 +44,7 @@ import {
 } from './clipboard-remote-file-copy'
 import { saveClipboardImageBufferInRuntime } from './clipboard-runtime-image-upload'
 import { uploadPasteToAgentSessionAttachments } from '../../ipc/agent-attachments/agent-session-attachment-upload'
+import { translateMain } from '../../i18n/main-i18n'
 import { readClipboardImageSource } from './clipboard-image-source'
 import { readClipboardPlainText } from './clipboard-plain-text-read'
 import { buildClipboardImageThumbnail } from './clipboard-image-thumbnail'
@@ -54,9 +55,8 @@ import {
   publishClipboardText
 } from './clipboard-text-publisher'
 import { clearSecretFromClipboard } from './clipboard-secret-clear'
-import { writeClipboardRichTextAndVerify } from './clipboard-text-write-verify'
 import { registerClipboardHtmlReadHandler } from './clipboard-html-read'
-import { assertRichClipboardPayloadWithinLimitWithYield } from '../../../shared/clipboard/clipboard-rich-text'
+import { registerClipboardRichTextWriteHandler } from './clipboard-rich-text-write-handler'
 import { restoreNativeChatPastes } from '../../native-chat/paste-files/native-chat-paste-files'
 import { savePastedTextAsFile, type SavePastedTextAsFileArgs } from './native-chat-pasted-text-file'
 import { agentSessionPastedImageName } from '../../../shared/agent-session/agent-session-attachments'
@@ -90,7 +90,8 @@ async function saveClipboardImageBufferForTarget(
       runtimeEnvironmentId,
       app.getPath('userData'),
       buffer,
-      named
+      named,
+      translateMain
     )
   }
   // #17679: connectionId belongs to the owning runtime's SSH registry (Remote Server → SSH); only that runtime can save it.
@@ -266,15 +267,7 @@ export function registerClipboardHandlers(
     assertTrustedClipboardTextSender(event)
     return publishClipboardText(text)
   })
-  // Text + HTML in one write so docs paste a real table and plain-text targets get Markdown.
-  ipc.handle('clipboard:writeRichText', async (event, payload: unknown) => {
-    assertTrustedClipboardTextSender(event)
-    const safePayload = await assertRichClipboardPayloadWithinLimitWithYield(payload)
-    const retainedBytes = (safePayload.text.length + safePayload.html.length) * 2
-    return publishClipboardOperation(retainedBytes, () =>
-      writeClipboardRichTextAndVerify(safePayload)
-    )
-  })
+  registerClipboardRichTextWriteHandler(ipc)
   ipc.handle('clipboard:writeSelectionText', async (event, text: string) => {
     assertTrustedClipboardSender(event)
     const safeText = await assertClipboardTextWriteWithinLimitWithYield(text)

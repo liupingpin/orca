@@ -75,7 +75,9 @@ it('posts words then each file, into a group thread or a direct message', async 
     { kind: 'reply', targetId: 'om_grp', msgType: 'image', replyInThread: true },
     { kind: 'reply', targetId: 'om_grp', msgType: 'file', replyInThread: true }
   ])
-  expect(server.uploads.map((upload) => upload.fileName)).toEqual(['shot.png', 'run.log'])
+  // Images go through the image upload endpoint, other files through the file one.
+  expect(server.imageUploads.map((upload) => upload.fileName)).toEqual(['shot.png'])
+  expect(server.uploads.map((upload) => upload.fileName)).toEqual(['run.log'])
 })
 
 it('reacts with Feishu emoji types, from Slack-style names too', async () => {

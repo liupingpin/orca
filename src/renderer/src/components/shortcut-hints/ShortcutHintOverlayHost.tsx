@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { ShortcutHintOverlay } from './ShortcutHintOverlay'
 import { useShortcutHintOverlay } from './useShortcutHintOverlay'
@@ -12,6 +12,6 @@ function ShortcutHintOverlayListener(): React.JSX.Element | null {
 
 /** Mounts the held-modifier listener only while shortcut hints are on, so off costs nothing. */
 export function ShortcutHintOverlayHost(): React.JSX.Element | null {
-  const enabled = useAppStore((state) => state.settings?.shortcutHintsEnabled === true)
+  const enabled = useAppStoreKey('settings', (settings) => settings?.shortcutHintsEnabled === true)
   return enabled ? <ShortcutHintOverlayListener /> : null
 }

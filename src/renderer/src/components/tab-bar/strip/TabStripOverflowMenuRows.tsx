@@ -19,7 +19,7 @@ import type { TerminalTab } from '../../../../../shared/workspace-layout/termina
 import type { PlainShellDisambiguatedLabel } from '../../../../../shared/workspace-layout/tab-groups/tab-title-resolution'
 import { useBotForChatTab } from '../../bots/bot-workspace'
 import { BotAvatar } from '../../bots/BotAvatar'
-import { BotGroupTabIcon, useBotGroupTabMembers } from '../../bots/BotGroupTabIcon'
+import { BotGroupTabIcon, useBotGroupTabInfo } from '../../bots/BotGroupTabIcon'
 import type { EditorFileTabProps } from '../editor-tabs/editor-file-tab-props'
 import { useEditorFileTabPlacement } from '../editor-tabs/use-editor-file-tab-placement'
 import { getBrowserTabLabel } from '../browser-tabs/browser-tab-label'
@@ -199,9 +199,11 @@ function RoomOverflowRow({
   item,
   ...row
 }: RowState & { item: Extract<TabBarItem, { type: 'room' }> }): React.JSX.Element {
+  const t = useTranslate()
   const liveLabel = useLiveTabLabel(item.unifiedTabId, item.data.label)
-  const members = useBotGroupTabMembers(item.data.entityId)
-  const label = item.data.customLabel ?? liveLabel
+  const room = useBotGroupTabInfo(item.data.entityId, liveLabel, t)
+  const members = room.members
+  const label = item.data.customLabel ?? room.label
   return (
     <OverflowRow
       {...row}

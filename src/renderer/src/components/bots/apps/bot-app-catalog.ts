@@ -71,6 +71,8 @@ export function directAppLine(app: BotDirectApp): string {
       return translate('bots.apps.line.slack', 'Messages and mentions')
     case 'discord':
       return translate('bots.apps.line.discord', 'Channels, threads, and direct messages')
+    case 'imessage':
+      return translate('bots.imessage.description', 'Chat through iMessage on a Mac.')
     case 'telegram':
       return translate('bots.apps.line.telegram', 'Groups, topics, and direct messages')
     case 'lark':

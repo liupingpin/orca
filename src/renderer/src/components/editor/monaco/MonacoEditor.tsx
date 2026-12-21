@@ -1,9 +1,10 @@
-import React, { useRef, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import React, { useCallback, useRef, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import type { editor, IRange } from 'monaco-editor'
 import type { MarkdownDocument } from '../../../../../shared/file-listing/file-document'
 import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '@/lib/editor/monaco/monaco-setup'
 import { monacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
 import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typography'
@@ -24,16 +25,17 @@ import { monacoFindOptions } from './monaco-find-options'
 import { MONACO_CARD_INSET_CLASS, MONACO_TOP_PADDING } from './monaco-surface-insets'
 import { buildEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
 import { useMonacoRevealScheduler } from './use-monaco-reveal-scheduler'
-import { modelRevealPosition } from './monaco-reveal-range'
+import { useMonacoPendingReveal } from './use-monaco-pending-reveal'
 import type { MonacoContentSyncMode } from '../model-lifetime/buffer-text/monaco-content-sync'
 import { useMonacoContentSyncBridge } from '../model-lifetime/buffer-text/use-monaco-content-sync-bridge'
 import { useMonacoMarkdownAnnotations } from '../markdown-source-tools/monaco/use-monaco-markdown-annotations'
 import { useMonacoEditorDecorations } from './use-monaco-editor-decorations'
 import { MonacoConflictSummaryPill } from './MonacoConflictSummaryPill'
-import { useMonacoVimStatusBar } from './vim/use-monaco-vim-status-bar'
 import { useMonacoGitBlame } from '../blame/use-monaco-git-blame'
 import { useMonacoEditorMount } from './use-monaco-editor-mount'
 import { snapshotMonacoViewState } from './monaco-view-state-persistence'
+import { useEditorAutoFocusOwnerRef } from '../commands/editor-command-owner-context'
+import { useMountedEditorPendingFocus } from '../commands/pending-editor-focus-request'
 import { MonacoMarkdownAnnotationOverlay } from '../markdown-source-tools/monaco/MonacoMarkdownAnnotationOverlay'
 import { usePluginSyntaxLanguage } from './use-plugin-syntax-language'
 import {
@@ -41,12 +43,14 @@ import {
   applyModelLanguage
 } from '@/lib/monaco-languages/plugin-syntax-editor-options'
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
-import { registerNavigationModelContext } from '@/lib/editor/navigation/monaco-code-navigation'
+import { useMonacoNavigationModelContext } from './use-monaco-navigation-model-context'
 import { useEditorModelRekeyCarry } from '../model-lifetime/identity/editor-model-rekey-carry'
 import { useUnownedEditorModelDisposal } from '../model-lifetime/retention/use-unowned-editor-model-disposal'
 import { useNewModelLineEnding } from '../model-lifetime/buffer-text/editor-new-model-line-ending'
 import { useTranslate } from '@/i18n/use-translate'
 import { JsonSchemaProblems } from './JsonSchemaProblems'
+import { VimStatusBar } from './VimStatusBar'
+import { appStoreActions } from '@/store/actions'
 
 type MonacoEditorProps = {
   fileId: string
@@ -106,8 +110,8 @@ export default function MonacoEditor({
   const language = usePluginSyntaxLanguage(filePath, coreLanguage)
   const languageRef = useRef(language)
   useEffect(
-    () => applyModelLanguage([mountedEditor?.getModel()], language),
-    [mountedEditor, language]
+    () => applyModelLanguage([mountedEditor?.getModel()], language, filePath),
+    [mountedEditor, language, filePath]
   )
   const unregisterFileSearchSelectionRef = useRef<(() => void) | null>(null)
   const { setupCopy, toastNode } = useContextualCopySetup()
@@ -119,19 +123,18 @@ export default function MonacoEditor({
     readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
   const contentSyncModeRef = useRef<MonacoContentSyncMode>(contentSyncMode)
 
-  const editorWordWrap = useAppStore((s) => s.settings?.editorWordWrap)
-  const minimapEnabled = useAppStore((s) => resolveFileEditorMinimapEnabled(s.settings))
-  const inlineBlameEnabled = useAppStore((s) => s.settings?.editorInlineBlame === true)
-  const selectionClipboard = useAppStore(
-    (s) => s.settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
+  const editorWordWrap = useAppStoreKey('settings', (s) => s?.editorWordWrap)
+  const minimapEnabled = useAppStoreKey('settings', resolveFileEditorMinimapEnabled)
+  const inlineBlameEnabled = useAppStoreKey('settings', (s) => s?.editorInlineBlame === true)
+  const selectionClipboard = useAppStoreKey(
+    'settings',
+    (settings) => settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
   )
-  const setPendingEditorReveal = useAppStore((s) => s.setPendingEditorReveal)
-  const setEditorCursorLine = useAppStore((s) => s.setEditorCursorLine)
+  const { setEditorCursorLine } = appStoreActions
   const typography = useEditorTypography()
   const typographyOptions = useMemo(() => monacoTypographyOptions(typography), [typography])
   // Mirrors Monaco's automatic spacing closely enough to size before mount.
   const autoHeightLineHeight = typography.lineHeight || Math.ceil(typography.fontSize * 1.45)
-  const vim = useMonacoVimStatusBar(readOnly, autoHeight)
   const unownedModelOwnerKey = useMemo(
     () => JSON.stringify([null, `unresolved:${fileId}`]),
     [fileId]
@@ -144,30 +147,7 @@ export default function MonacoEditor({
     () => toEditorModelUri(filePath, modelOwnerKey),
     [filePath, modelOwnerKey]
   )
-  useEffect(() => {
-    if (!mountedEditor || !worktreeId) {
-      return
-    }
-    const registerCurrent = (): (() => void) => {
-      const model = mountedEditor.getModel()
-      return model
-        ? registerNavigationModelContext(model.uri.toString(), {
-            worktreeId,
-            filePath,
-            relativePath
-          })
-        : () => {}
-    }
-    let unregister = registerCurrent()
-    const modelSub = mountedEditor.onDidChangeModel(() => {
-      unregister()
-      unregister = registerCurrent()
-    })
-    return () => {
-      modelSub.dispose()
-      unregister()
-    }
-  }, [mountedEditor, modelUri, worktreeId, filePath, relativePath])
+  useMonacoNavigationModelContext({ mountedEditor, modelUri, worktreeId, filePath, relativePath })
   useEditorModelRekeyCarry(fileId, modelUri)
   useUnownedEditorModelDisposal(modelUri, modelOwnerKey === unownedModelOwnerKey)
   useNewModelLineEnding(mountedEditor, modelUri, fileId, language)
@@ -221,6 +201,19 @@ export default function MonacoEditor({
     markdownAnnotationsEnabled
   })
 
+  const autoFocusOwnerRef = useEditorAutoFocusOwnerRef()
+  const focusMountedEditor = useCallback(() => {
+    editorRef.current?.focus()
+  }, [])
+  useMountedEditorPendingFocus({
+    mounted: mountedEditor !== null && !passiveMirror,
+    fileId,
+    worktreeId,
+    viewStateId,
+    autoFocusOwnerRef,
+    focus: focusMountedEditor
+  })
+
   // Layout cleanup precedes the wrapper’s editor disposal, keeping final scroll readable.
   useLayoutEffect(() => {
     return () => {
@@ -229,13 +222,20 @@ export default function MonacoEditor({
         clearTimeout(scrollThrottleTimerRef.current)
         scrollThrottleTimerRef.current = null
       }
-      snapshotMonacoViewState(editorRef, viewStateKey)
+      snapshotMonacoViewState(editorRef, viewStateKey, fileId, viewStateId)
       cancelScheduledReveal()
       clearTransientRevealHighlight()
       unregisterFileSearchSelectionRef.current?.()
       unregisterFileSearchSelectionRef.current = null
     }
-  }, [cancelScheduledReveal, clearTransientRevealHighlight, modelUri, viewStateKey])
+  }, [
+    cancelScheduledReveal,
+    clearTransientRevealHighlight,
+    fileId,
+    modelUri,
+    viewStateId,
+    viewStateKey
+  ])
 
   useMonacoGitBlame({
     mountedEditor,
@@ -253,8 +253,7 @@ export default function MonacoEditor({
     markdownDocuments,
     conflictDecorationsEnabled,
     readOnly,
-    propsRef,
-    vim
+    propsRef
   })
 
   const handleMount = useMonacoEditorMount({
@@ -290,45 +289,16 @@ export default function MonacoEditor({
     }
   })
 
-  useEffect(() => {
-    if (!revealLine || !editorRef.current) {
-      return
-    }
-    const reveal = useAppStore.getState().pendingEditorReveal
-    if (reveal?.viewStateId && (reveal.fileId !== fileId || reveal.viewStateId !== viewStateId)) {
-      return
-    }
-    const target = modelRevealPosition(contentRef.current, {
-      line: revealLine,
-      column: revealColumn ?? 1,
-      lfPosition: reveal?.lfPosition
-    })
-    queueReveal(
-      editorRef.current,
-      target.line,
-      target.column,
-      revealMatchLength ?? 0,
-      () => {
-        reveal?.onApplied?.()
-        // Why: a newer request may arrive during the editor-owned reveal frames.
-        if (useAppStore.getState().pendingEditorReveal === reveal) {
-          setPendingEditorReveal(null)
-        }
-      },
-      reveal?.canApply
-        ? () =>
-            useAppStore.getState().pendingEditorReveal === reveal && reveal.canApply?.() !== false
-        : undefined
-    )
-  }, [
+  useMonacoPendingReveal({
+    editorRef,
+    contentRef,
     queueReveal,
     revealLine,
     revealColumn,
     revealMatchLength,
-    setPendingEditorReveal,
     fileId,
     viewStateId
-  ])
+  })
 
   // Memoize options so @monaco-editor/react does not call editor.updateOptions() on every keystroke.
   const editorOptions = useMemo(
@@ -377,53 +347,57 @@ export default function MonacoEditor({
   return (
     <div
       ref={editorContainerRef}
-      // A column gives the Vim status bar its own row instead of overlaying the editor.
-      className={autoHeight ? 'relative' : `flex h-full flex-col ${MONACO_CARD_INSET_CLASS}`}
+      data-editor-monaco-surface={autoHeight ? undefined : 'true'}
+      className={
+        autoHeight
+          ? 'relative'
+          : `relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] ${MONACO_CARD_INSET_CLASS}`
+      }
       style={renderedEditorHeight === null ? undefined : { height: renderedEditorHeight }}
     >
-      <div className={autoHeight ? 'relative' : 'relative min-h-0 flex-1'}>
-        <MonacoMarkdownAnnotationOverlay
-          shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
-          commentPopover={annotations.commentPopover}
-          setCommentPopover={annotations.setCommentPopover}
-          selectionAnnotationTarget={annotations.selectionAnnotationTarget}
-          setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
-          onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
-        />
-        <Editor
-          key={modelUri}
-          height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
-          language={language}
-          // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
-          defaultValue={content}
-          theme={monacoTheme}
-          loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
-          onMount={handleMount}
-          options={editorOptions}
-          // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
-          path={modelUri}
-          // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
-          saveViewState={false}
-          keepCurrentModel
-        />
+      <MonacoMarkdownAnnotationOverlay
+        shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
+        commentPopover={annotations.commentPopover}
+        setCommentPopover={annotations.setCommentPopover}
+        selectionAnnotationTarget={annotations.selectionAnnotationTarget}
+        setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
+        onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
+      />
+      <Editor
+        key={modelUri}
+        height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
+        language={language}
+        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
+        defaultValue={content}
+        theme={monacoTheme}
+        loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
+        onMount={handleMount}
+        options={editorOptions}
+        // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
+        path={modelUri}
+        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+        saveViewState={false}
+        keepCurrentModel
+      />
+      {!readOnly && !autoHeight && mountedEditor && (
+        <VimStatusBar editor={mountedEditor} onSave={onSave} />
+      )}
 
-        {!readOnly && <MonacoConflictSummaryPill count={decorations.conflictBlockCount} />}
-        {toastNode}
-        {language === 'json' && !autoHeight && <JsonSchemaProblems editor={mountedEditor} />}
-        <MonacoGutterContextMenu
-          open={gutterMenuOpen}
-          onOpenChange={setGutterMenuOpen}
-          onRestoreFocus={() => editorRef.current?.focus()}
-          point={gutterMenuPoint}
-          line={gutterMenuLine}
-          selection={gutterMenuSelection}
-          fileId={fileId}
-          filePath={filePath}
-          relativePath={relativePath}
-          worktreeId={worktreeId}
-        />
-      </div>
-      {vim.statusBar}
+      {!readOnly && <MonacoConflictSummaryPill count={decorations.conflictBlockCount} />}
+      {toastNode}
+      {language === 'json' && !autoHeight && <JsonSchemaProblems editor={mountedEditor} />}
+      <MonacoGutterContextMenu
+        open={gutterMenuOpen}
+        onOpenChange={setGutterMenuOpen}
+        onRestoreFocus={() => editorRef.current?.focus()}
+        point={gutterMenuPoint}
+        line={gutterMenuLine}
+        selection={gutterMenuSelection}
+        fileId={fileId}
+        filePath={filePath}
+        relativePath={relativePath}
+        worktreeId={worktreeId}
+      />
     </div>
   )
 }

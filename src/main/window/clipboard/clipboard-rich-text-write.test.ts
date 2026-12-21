@@ -9,6 +9,8 @@ const { handlers, removeHandler, clipboardReadText, clipboardWrite, isDashboardP
     isDashboardPopoutRenderer: vi.fn(() => false)
   }))
 
+const TRUSTED_WEB_CONTENTS_ID = 17
+
 // Electron 43: write() takes a plain {text, html} object and readText() is synchronous.
 vi.mock('electron', () => ({
   app: { getPath: vi.fn(() => '/tmp'), isPackaged: false, getAppPath: vi.fn(() => '/app') },
@@ -33,7 +35,13 @@ vi.mock('electron', () => ({
   nativeImage: { createFromBuffer: vi.fn() }
 }))
 
-vi.mock('../dashboard-popout-window', () => ({ isDashboardPopoutRenderer }))
+// Sender trust now comes from the window registry: full-trust windows plus the dashboard (text only).
+vi.mock('../../ipc/renderer-requests/main-renderer-sender-trust', () => ({
+  isFullTrustRendererSender: (sender: { id?: number }) => sender.id === TRUSTED_WEB_CONTENTS_ID
+}))
+vi.mock('../app-window-registry', () => ({
+  senderIs: (_sender: unknown, kind: string) => kind === 'dashboard' && isDashboardPopoutRenderer()
+}))
 vi.mock('./clipboard-remote-file-copy', () => ({
   cleanupExpiredRemoteClipboardFiles: vi.fn(async () => undefined),
   scheduleLegacyRemoteClipboardFileCleanup: vi.fn(),
@@ -41,9 +49,6 @@ vi.mock('./clipboard-remote-file-copy', () => ({
 }))
 
 import { registerClipboardHandlers } from './clipboard-ipc-handlers'
-import { setTrustedClipboardRendererWebContentsId } from './clipboard-ipc-sender-trust'
-
-const TRUSTED_WEB_CONTENTS_ID = 17
 
 function makeWindowEvent(id: number): { sender: Record<string, unknown> } {
   return {
@@ -82,7 +87,6 @@ describe('clipboard:writeRichText', () => {
     clipboardWrite.mockReset()
     clipboardReadText.mockReturnValue('stale clipboard text')
     isDashboardPopoutRenderer.mockReturnValue(false)
-    setTrustedClipboardRendererWebContentsId(TRUSTED_WEB_CONTENTS_ID)
     registerClipboardHandlers(async (path) => path)
   })
 

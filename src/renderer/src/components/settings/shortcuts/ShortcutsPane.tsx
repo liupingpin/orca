@@ -1,8 +1,7 @@
-import { shallow } from 'zustand/shallow'
+import { shallow } from '@/store/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import React, { useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { KeybindingsFileActions } from './KeybindingsFileActions'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { ShortcutFilterRail } from './ShortcutFilterRail'
@@ -29,19 +28,23 @@ import type {
   KeybindingInput,
   KeybindingOverrides
 } from '../../../../../shared/keybindings/types'
+import { appStoreActions } from '@/store/actions'
 
 const EMPTY_COMMON_OVERRIDES: KeybindingOverrides = {}
 
 export function ShortcutsPane(): React.JSX.Element {
   const t = useTranslate()
-  useTranslation()
-  const searchQuery = useAppStore((state) => state.settingsSearchQuery)
-  const terminalShortcutPolicy = useAppStore(
-    (state) => state.settings?.terminalShortcutPolicy ?? 'orca-first'
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
+  const terminalShortcutPolicy = useAppStoreKey(
+    'settings',
+    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
   )
-  const updateSettings = useAppStore((state) => state.updateSettings)
-  const shortcutHintsEnabled = useAppStore((state) => state.settings?.shortcutHintsEnabled === true)
-  const disableKeybindingAction = useAppStore((state) => state.disableKeybindingAction)
+  const shortcutHintsEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings?.shortcutHintsEnabled === true
+  )
+  const updateSettings = appStoreActions.updateSettings
+  const disableKeybindingAction = appStoreActions.disableKeybindingAction
   const {
     platform,
     catalog,
@@ -63,8 +66,9 @@ export function ShortcutsPane(): React.JSX.Element {
         policy['mobile-emulator'].state === 'enabled'
       ] as const
     }, shallow)
-  const agentDashboardEnabled = useAppStore(
-    (state) => state.settings?.experimentalAgentDashboardPopout === true
+  const agentDashboardEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings?.experimentalAgentDashboardPopout === true
   )
   const [recordingActionId, setRecordingActionId] = useState<KeybindingActionId | null>(null)
   const [recordingBindingIndex, setRecordingBindingIndex] = useState<number | null>(null)
@@ -182,8 +186,8 @@ export function ShortcutsPane(): React.JSX.Element {
   const showShortcutHints = matchesSettingsSearch(searchQuery, shortcutHintsEntry)
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-6 overflow-hidden">
-      <section className="flex min-h-0 flex-1 flex-col space-y-3">
+    <div className="@container/shortcuts flex h-full min-h-0 flex-col gap-6 overflow-hidden">
+      <section className="flex min-h-0 flex-1 flex-col space-y-3 @max-[720px]/shortcuts:overflow-y-auto @max-[720px]/shortcuts:scrollbar-sleek">
         {showPolicy || showShortcutHints ? (
           <SettingsGroup>
             {showPolicy ? (
@@ -234,8 +238,8 @@ export function ShortcutsPane(): React.JSX.Element {
 
         <KeybindingFileDiagnostics diagnostics={keybindingSnapshot?.diagnostics ?? []} />
 
-        {/* Below xl, give the rail only content height and the list the remaining space; equal auto rows can overlap. */}
-        <div className="grid min-h-0 flex-1 gap-6 max-xl:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
+        {/* Scroll filters and bindings together when stacked so short windows cannot hide the list. */}
+        <div className="grid shrink-0 grid-cols-1 gap-6 @min-[720px]/shortcuts:min-h-0 @min-[720px]/shortcuts:flex-1 @min-[720px]/shortcuts:grid-cols-[16rem_minmax(0,1fr)]">
           <ShortcutFilterRail
             searchInputRef={shortcutSearchRef}
             query={shortcutQuery}
@@ -249,7 +253,7 @@ export function ShortcutsPane(): React.JSX.Element {
 
           <ShortcutRowsList
             // Hide overflow-x to avoid a phantom horizontal scrollbar from overflow-y-auto.
-            className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto pr-1 scrollbar-sleek"
+            className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1 scrollbar-sleek"
             groups={visibleShortcutGroups}
             platform={platform}
             errors={errors}

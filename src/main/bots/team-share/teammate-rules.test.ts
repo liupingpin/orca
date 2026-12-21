@@ -4,7 +4,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { ALL_RPC_METHODS } from '../../runtime/rpc/methods/rpc-method-registry'
 import {
   TEAMMATE_ACCOUNT_WIDE,
@@ -17,9 +16,31 @@ import { TEAMMATE_CLIENT_EVENT_DECISIONS } from './teammate-client-events'
 import { TEAMMATE_BROWSER_METHODS, teammateBrowserBucket } from './teammate-browser-methods'
 import { OWN_LIST_ANSWERED } from '../../runtime/browser/tabs/teammate-own-tab-list'
 
+// Fork: Feishu is the only built-in bot connector, so these upstream families are not registered.
+// teammate-method-classes.json keeps upstream's entries for them (so it merges cleanly), and the
+// census below leaves them out.
+const FORK_UNREGISTERED_PREFIXES = [
+  'bots.composio.',
+  'bots.connect.',
+  'bots.discord.',
+  'bots.github.',
+  'bots.googleSetup.',
+  'bots.linear.',
+  'bots.links.',
+  'bots.slack.',
+  'bots.telegram.',
+  'connector.slackMirror.',
+  'google.bot.',
+  'webhooks.'
+]
+const FORK_UNREGISTERED_NAMES = new Set(['bots.connector.offer', 'bots.imessage.setup'])
+const forkUnregistered = (name: string): boolean =>
+  FORK_UNREGISTERED_NAMES.has(name) ||
+  FORK_UNREGISTERED_PREFIXES.some((prefix) => name.startsWith(prefix))
+
 const classified = TEAMMATE_METHOD_CLASSES.flatMap((kind) =>
   TEAMMATE_METHOD_CLASS_TABLE[kind].map((name: string) => ({ name, kind }))
-)
+).filter(({ name }) => !forkUnregistered(name))
 const classOf = new Map<string, string>(classified.map((entry) => [entry.name, entry.kind]))
 
 describe('the workspace tier’s method table', () => {
@@ -28,11 +49,7 @@ describe('the workspace tier’s method table', () => {
     const unclassified = registered.filter((name) => !classOf.has(name))
     expect(unclassified, 'classify these in teammate-method-classes.json').toEqual([])
     expect(classified.length).toBe(classOf.size)
-    // session.tabs.reopenClosed is registered only when ORCA_LAYOUT_OWNER_IS_MAIN is on, but stays classified for switch-on.
-    const gatedOff = ORCA_LAYOUT_OWNER_IS_MAIN ? [] : ['session.tabs.reopenClosed']
-    expect(
-      [...classOf.keys()].filter((name) => !registered.includes(name) && !gatedOff.includes(name))
-    ).toEqual([])
+    expect([...classOf.keys()].filter((name) => !registered.includes(name))).toEqual([])
   })
 
   it("gives teammates every chat method the owner has, except the host's own restart and tool plumbing", () => {
@@ -42,7 +59,6 @@ describe('the workspace tier’s method table', () => {
       'agentSession.restartResumable',
       'agentSession.restartResumableDismiss',
       'agentSession.restartResume',
-      'agentSession.subscribeTurnCompletions',
       'agentSession.toolCaller'
     ])
     const refusedChat = ALL_RPC_METHODS.filter(
@@ -100,7 +116,7 @@ describe('the workspace tier’s method table', () => {
     const registered = new Set<string>(ALL_RPC_METHODS.map((method) => method.name))
     expect(
       [...TEAMMATE_SHARED_AGENT_ONLY, ...TEAMMATE_ACCOUNT_WIDE].filter(
-        (name) => !registered.has(name) || marked(name) !== 1
+        (name) => !forkUnregistered(name) && (!registered.has(name) || marked(name) !== 1)
       )
     ).toEqual([])
   })
@@ -109,7 +125,9 @@ describe('the workspace tier’s method table', () => {
     const filters = new Set([...TEAMMATE_LISTED_METHODS, ...TEAMMATE_HANDLER_FILTERED])
     const filtered: readonly string[] = TEAMMATE_METHOD_CLASS_TABLE.filtered
     expect(filtered.filter((name) => !filters.has(name))).toEqual([])
-    expect([...filters].filter((name) => classOf.get(name) !== 'filtered')).toEqual([])
+    expect(
+      [...filters].filter((name) => !forkUnregistered(name) && classOf.get(name) !== 'filtered')
+    ).toEqual([])
   })
 
   it('drops the host’s own client events, as the design lists them', () => {
@@ -144,7 +162,9 @@ describe('the workspace tier’s method table', () => {
       (method) => classOf.get(method.name) !== 'refused' || method.share !== 'not-shared'
     ).map((method): string => method.name)
     const { refused, none, conditional } = TEAMMATE_METHOD_CLASS_TABLE.hostWindow
-    const listed: string[] = [...refused, ...none, ...Object.values(conditional).flat()]
+    const listed: string[] = [...refused, ...none, ...Object.values(conditional).flat()].filter(
+      (name: string) => !forkUnregistered(name)
+    )
     expect(listed.filter((name, index) => listed.indexOf(name) !== index)).toEqual([])
     const unlisted = reachable.filter((name) => !listed.includes(name))
     expect(unlisted, 'classify these under hostWindow in teammate-method-classes.json').toEqual([])
@@ -160,15 +180,23 @@ describe('the workspace tier’s method table', () => {
     expect(combined.filter((name, index) => combined.indexOf(name) !== index)).toEqual([])
     for (const name of combined) {
       expect(byName.has(name), `unregistered viewOwnerWindow method: ${name}`).toBe(true)
-      expect(classOf.get(name), `viewOwnerWindow must only classify refused methods: ${name}`).toBe(
-        'refused'
-      )
     }
     for (const name of ownFacts) {
+      expect(
+        classOf.get(name),
+        `viewOwnerWindow.ownFacts must only classify refused methods: ${name}`
+      ).toBe('refused')
       expect(
         byName.get(name)?.permission,
         `viewOwnerWindow.ownFacts must stay workspace-read permission: ${name}`
       ).toBe('workspace')
+    }
+    for (const name of quietStreams) {
+      const method = byName.get(name)
+      expect(
+        method !== undefined && 'stream' in method && method.stream === true,
+        `viewOwnerWindow.quietStreams must name streaming methods: ${name}`
+      ).toBe(true)
     }
   })
 })
@@ -245,7 +273,7 @@ describe('a teammate’s own Home tab list (rule 4)', () => {
       }))
     // The Home tab write API: each takes the person (`person` or `people`) as a required field.
     const writes =
-      /\b(publishStructuredAgentSessionTab|activateMobileSessionTab|closeMobileSessionTab|refuseUnattributedMobileSessionTabClose|closeChatTabs|commitStructuredAgentSessionCreate|createStructuredAgentSessionForWorktree|createStructuredWorkerSession(ForWorktree)?|createMobileSessionTerminal|openPersonFile)\(/g
+      /\b(publishStructuredAgentSessionTab|activateMobileSessionTab|closeMobileSessionTab|refuseUnattributedMobileSessionTabClose|closeChatTabs|commitStructuredAgentSessionCreate|createStructuredAgentSessionForWorktree(?:Lazily)?|createStructuredWorkerSession(ForWorktree)?|createMobileSessionTerminal|openPersonFile)\(/g
     // Sources: the caller's scope at a handler, a chat's stamp, the host's own state, the list a
     // session-tab call names (`resolveSessionTabTarget`, which reads one of those), the teammate the
     // list resolved from the caller's scope at admission names (`listHolder`, `browserTabListOf`);

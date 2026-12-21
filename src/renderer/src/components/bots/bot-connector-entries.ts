@@ -1,18 +1,34 @@
+// The desktop's reads of a bot's connectors, as the shared list (src/shared/bots/bot-connector-entries):
+// its Feishu apps, its local GitHub repos and the apps it has as tools. Settings and the bot page's
+// Connectors tab list these rows; Needs you and the tab count the ones that need the owner.
 import { useMemo } from 'react'
 import { ownBotHost } from '@/lib/bot-hosts'
-import { useBotLark } from '@/lib/bot-lark-state'
-import { useTranslate } from '@/i18n/use-translate'
+import { readBotLark, useBotLark, type BotLarkView } from '@/lib/bot-lark-state'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { translate } from '@/i18n/i18n'
 import type { Bot } from '../../../../shared/bot-types'
 import {
-  botConnectorEntries,
+  botConnectorEntries as sharedBotConnectorEntries,
   type BotConnectorEntry
 } from '../../../../shared/bots/bot-connector-entries'
-import { useBotTools, type BotToolsCheck } from './bot-tool-checks'
+import {
+  readFinishedTools,
+  useBotTools,
+  type BotToolsCheck,
+  type BotToolsView
+} from './bot-tool-checks'
 import { larkCardFace } from './lark/bot-lark-card-face'
+
 export type {
   BotConnectorEntry,
   ComposioProblem
 } from '../../../../shared/bots/bot-connector-entries'
+
+/** What the list is built from: the stores each connector's row reads. */
+export type BotConnectorSources = {
+  lark?: BotLarkView
+  tools: BotToolsView
+}
 
 type BotConnectorInventory = {
   entries: BotConnectorEntry[]
@@ -39,24 +55,40 @@ export function useBotConnectorInventory(
 ): BotConnectorInventory {
   const lark = useBotLark(bot?.hostId ?? ownBotHost().hostId, bot !== null)
   const { view: tools } = useBotTools(bot, appsCheck)
+  // Changes with the UI language, so the translated titles follow a switch.
   const t = useTranslate()
+  // The panel header, tab and toggle all read it, so one list per change of its sources.
   return useMemo(() => {
     if (!bot) {
       return EMPTY_INVENTORY
     }
     return {
-      unresolved: tools.status === 'ready' ? [] : ['app'],
-      entries: botConnectorEntries(bot, {
-        larkNeedsOwner: (app) => {
-          const tone = larkCardFace(app, lark).status?.tone
-          return tone === 'attention' || tone === 'warning'
-        },
-        tools:
-          tools.status === 'ready' && 'own' in tools.tools
-            ? { own: tools.tools.own, problems: tools.problems }
-            : null,
-        words: { titleSeparator: t('bots.connector.titleSeparator', ' · ') }
-      })
+      entries: botConnectorEntries(bot, { lark, tools }, t),
+      unresolved: tools.status === 'ready' ? [] : ['app']
     }
   }, [bot, lark, tools, t])
+}
+
+/** The list itself, from the bot and its sources. */
+export function botConnectorEntries(
+  bot: Bot,
+  { lark = { status: 'off' }, tools }: BotConnectorSources,
+  t: Translate = translate
+): BotConnectorEntry[] {
+  return sharedBotConnectorEntries(bot, {
+    larkNeedsOwner: (app) => larkCardFace(app, lark).status?.tone === 'attention',
+    tools:
+      tools.status === 'ready' && 'own' in tools.tools
+        ? { own: tools.tools.own, problems: tools.problems }
+        : null,
+    words: { titleSeparator: t('bots.connector.titleSeparator', ' · ') }
+  })
+}
+
+/** The rows that need the owner, from what the stores last read, outside React. */
+export function readBotConnectorsNeedingOwner(bot: Bot): BotConnectorEntry[] {
+  return botConnectorEntries(bot, {
+    lark: readBotLark(bot.hostId),
+    tools: readFinishedTools(bot)
+  }).filter((entry) => entry.needsOwner)
 }

@@ -12,12 +12,9 @@ import {
   followWorktreeLifecycleForBots
 } from '../../bots/bot-change-notices'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
-import { botsCloudClient } from '../../connector-cloud/bots-cloud-client'
-import type { ConnectorCloudFeature } from '../../../shared/connectors/connector-cloud-contract'
-import { cloudTriggerPeopleSearch } from '../../automations/bot-trigger-people'
-import { LOCAL_TRIGGERS, localGitHubPeople } from '../../github-triggers/github-trigger-people'
+import { wireConnectorCloudAutomation } from './connector-cloud-automation-wiring'
 import type { ExternalConversationSeam } from '../../external-conversations/external-conversation-seam'
-import { installExternalConversations } from '../../external-conversations/external-conversations-install'
+import { deferredExternalConversations } from './deferred-external-conversations'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -64,7 +61,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     readCooldowns: (provider) => this.getAutomaticSwitchRuntime().readCooldowns(provider),
     now: Date.now
   })
-  private readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
+  protected readonly terminalAgentPhonePush = new TerminalAgentPhonePush({
     // Pending desktop windows seed missed state without announcing it; do not duplicate their phone pushes.
     hasWindow: () =>
       this.authoritativeWindowId === null
@@ -119,7 +116,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     markApprovalReported: (approvalId) => this.terminalWorkerApprovals.markReported(approvalId)
   })
 
-  private readonly externalConversations = installExternalConversations(this.store, this)
+  private readonly externalConversations = deferredExternalConversations(this.store, this)
 
   // The sidebar feed's activity facts already announce row changes when it is on.
   private readonly worktreeRowsChanges = ORCA_SIDEBAR_INPUTS_IS_MAIN
@@ -129,6 +126,8 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
   protected override hasOpenApproval(paneKey?: string): boolean {
     return this.terminalWorkerApprovals.hasOpenApproval(paneKey)
   }
+  readonly reconcileHydratedTerminalLimit = (k: string): void =>
+    this.terminalUsageLimit.reconcileHydratedPane(k)
 
   protected onTitleAgentStatusChanged(): void {
     this.worktreeRowsChanges?.changed()
@@ -176,6 +175,11 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
     this.botChangeNotices.changed({ kinds: ['threads'] })
   }
 
+  /** A Slack conversation link was dropped or reassigned: retire open Slack cards by original cycle. */
+  onConversationUnlinked(dropped: { source: string; externalId: string; botId?: string }): void {
+    void this.botItems.slackDrain?.onUnlinked(dropped)
+  }
+
   private connectorCloud: ConnectorCloud | null = null
 
   declare protected readonly getPairedDeviceAccountFn: PairedDeviceAccountLookup
@@ -191,25 +195,7 @@ export abstract class OrcaRuntimeWithAgentTransitions extends OrcaRuntimeWithTer
 
   setConnectorCloud(cloud: ConnectorCloud | null): void {
     this.connectorCloud = cloud
-    this.automation.takesThreadReplies = () => cloud?.takesThreadReplies() ?? false
-    this.automation.placeRefs = () => cloud?.refResolver() ?? null
-    this.automation.triggerPeople = (bot) =>
-      cloud?.cloudFeatures()?.has('triggers.people' satisfies ConnectorCloudFeature)
-        ? cloudTriggerPeopleSearch(botsCloudClient(cloud), bot)
-        : localGitHubPeople
-    if (!cloud) {
-      this.automation.cloudTriggers = () => LOCAL_TRIGGERS
-      return
-    }
-    const takes = (feature: ConnectorCloudFeature) => cloud.cloudFeatures()?.has(feature) ?? false
-    this.automation.cloudTriggers = () => ({
-      own: takes('triggers.own'),
-      github2: takes('triggers.github2'),
-      workflows: takes('triggers.workflows'),
-      ciFinished: takes('triggers.ci_finished'),
-      except: takes('triggers.except'),
-      project: takes('triggers.project')
-    })
+    wireConnectorCloudAutomation(this.automation, cloud)
   }
 
   constructor(...args: ConstructorParameters<typeof OrcaRuntimeWithTerminalWorkerRestartResume>) {

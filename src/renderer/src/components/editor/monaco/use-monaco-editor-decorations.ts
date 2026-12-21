@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  type MutableRefObject,
-  type RefObject
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import type { editor } from 'monaco-editor'
 import { monaco } from '@/lib/editor/monaco/monaco-setup'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -17,7 +10,6 @@ import {
 import type { MarkdownDocLinkDecorationController } from '../markdown-source-tools/monaco/monaco-markdown-doc-link-decorations'
 import { buildGitConflictDecorations, findGitConflictBlocks } from './monaco-conflict-decorations'
 import { registerConflictAcceptCodeLenses } from './monaco-conflict-accept-actions'
-import { installMonacoVimMode, type VimModeController } from './vim/monaco-vim-mode'
 import { useMonacoInlineCompletion } from './inline-completion/use-monaco-inline-completion'
 import type { MonacoEditorPropsRef } from './monaco-editor-mount-params'
 import { useEditorGitGutter } from '../git-gutter/useEditorGitGutter'
@@ -41,11 +33,6 @@ export function useMonacoEditorDecorations(params: {
   conflictDecorationsEnabled: boolean
   readOnly: boolean
   propsRef: MonacoEditorPropsRef
-  vim: {
-    vimStatusBarRef: RefObject<HTMLDivElement | null>
-    vimModeEnabled: boolean
-    vimImeSuppressionEnabled: boolean
-  }
 }): MonacoEditorDecorations {
   const {
     editorRef,
@@ -58,7 +45,6 @@ export function useMonacoEditorDecorations(params: {
     readOnly,
     propsRef
   } = params
-  const { vimStatusBarRef, vimModeEnabled, vimImeSuppressionEnabled } = params.vim
   const uiLanguageRevision = useUiLanguageRevision()
   useMonacoInlineCompletion({ mountedEditor, language, readOnly, propsRef })
   useEditorGitGutter({ editorInstance: mountedEditor, fileId, content })
@@ -84,34 +70,6 @@ export function useMonacoEditorDecorations(params: {
       clearMarkdownDocCompletionDocuments(model, completionOwnerRef.current)
     }
   }, [editorRef, language, markdownDocuments])
-
-  // Reinstalled per editor and setting flip; the import is async, so an unmount before it settles disposes on arrival.
-  useEffect(() => {
-    const ed = mountedEditor
-    const statusNode = vimStatusBarRef.current
-    if (!ed || !vimModeEnabled || !statusNode) {
-      return
-    }
-    let cancelled = false
-    let controller: VimModeController | null = null
-    installMonacoVimMode(ed, statusNode, () => propsRef.current.onSave(ed.getValue()), {
-      suppressImeInCommandModes: vimImeSuppressionEnabled
-    })
-      .then((installed) => {
-        if (cancelled) {
-          installed.dispose()
-        } else {
-          controller = installed
-        }
-      })
-      .catch((error) => {
-        console.error('Failed to enable Vim keybindings', error)
-      })
-    return () => {
-      cancelled = true
-      controller?.dispose()
-    }
-  }, [mountedEditor, vimModeEnabled, vimImeSuppressionEnabled, vimStatusBarRef, propsRef])
 
   // The controller observes content edits; only language swaps lack that event and need this explicit refresh.
   useEffect(() => {

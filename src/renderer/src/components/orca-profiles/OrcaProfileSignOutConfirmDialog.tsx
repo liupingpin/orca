@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -29,7 +29,7 @@ export function OrcaProfileSignOutConfirmDialog({
   returnFocusTo?: () => HTMLElement | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const feishu = useAppStore((s) => s.orcaProfileAuthStatus?.provider === 'feishu')
+  const feishu = useAppStoreKey('orcaProfileAuthStatus', (status) => status?.provider === 'feishu')
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

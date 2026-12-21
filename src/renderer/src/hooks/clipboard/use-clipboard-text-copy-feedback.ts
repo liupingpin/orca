@@ -2,88 +2,74 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type ClipboardTextCopyStatus = 'idle' | 'copied' | 'failed'
 
-export type ClipboardTextWriter = (text: string) => Promise<void>
-
 const FEEDBACK_MS = 1500
 
 type Feedback = {
+  id: number
   text: string
   status: Exclude<ClipboardTextCopyStatus, 'idle'>
 }
 
-const writePlainClipboardText: ClipboardTextWriter = (text) =>
-  window.api.ui.writeClipboardText(text)
+export type ClipboardCopyOptions = {
+  /** Resolving to false marks a failed copy; void writers (e.g. the rich text + HTML clipboard) count as copied. */
+  writeText?: (text: string) => Promise<boolean | void>
+  onCopyError?: (error: unknown) => void
+}
 
-/** Show brief clipboard feedback, skipping late state writes after the menu/row unmounts. */
+async function writeClipboardText(text: string): Promise<boolean> {
+  await window.api.ui.writeClipboardText(text)
+  return true
+}
+
+/** Show brief feedback only for the latest write to the current control. */
 export function useClipboardTextCopyFeedback(
   text: string,
-  // Swaps the plain-text IPC for another writer (e.g. the rich text + HTML clipboard).
-  options?: { writeText?: ClipboardTextWriter }
+  { writeText = writeClipboardText, onCopyError }: ClipboardCopyOptions = {}
 ): {
   canCopy: boolean
   copyText: () => Promise<boolean>
   status: ClipboardTextCopyStatus
+  feedbackId: number | undefined
 } {
-  const writeText = options?.writeText ?? writePlainClipboardText
-  // Key feedback to content so prop changes clear stale labels without derived-state effects.
   const [feedback, setFeedback] = useState<Feedback | null>(null)
-  const isMountedRef = useRef(true)
-  const resetTimerRef = useRef<number | null>(null)
+  const writes = useRef({ latest: 0 })
   const canCopy = text.trim().length > 0
-  const status: ClipboardTextCopyStatus =
-    feedback != null && feedback.text === text ? feedback.status : 'idle'
-
-  const clearResetTimer = useCallback((): void => {
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current)
-      resetTimerRef.current = null
-    }
-  }, [])
+  if (feedback && feedback.text !== text) {
+    setFeedback(null)
+  }
+  const status = feedback?.status ?? 'idle'
 
   useEffect(() => {
-    isMountedRef.current = true
+    const scope = writes.current
     return () => {
-      isMountedRef.current = false
-      clearResetTimer()
+      scope.latest++
     }
-  }, [clearResetTimer])
+  }, [text])
 
-  // Drop any pending reset timer when the body changes; display status is already idle.
   useEffect(() => {
-    clearResetTimer()
-  }, [clearResetTimer, text])
-
-  const scheduleReset = useCallback((): void => {
-    clearResetTimer()
-    resetTimerRef.current = window.setTimeout(() => {
-      resetTimerRef.current = null
-      if (isMountedRef.current) {
-        setFeedback(null)
-      }
-    }, FEEDBACK_MS)
-  }, [clearResetTimer])
+    if (!feedback) {
+      return
+    }
+    const timer = window.setTimeout(() => setFeedback(null), FEEDBACK_MS)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
 
   const copyText = useCallback(async (): Promise<boolean> => {
     if (!canCopy) {
       return false
     }
+    const current = ++writes.current.latest
+    let copied = false
     try {
-      await writeText(text)
-      if (!isMountedRef.current) {
-        return true
-      }
-      setFeedback({ text, status: 'copied' })
-      scheduleReset()
-      return true
-    } catch {
-      if (!isMountedRef.current) {
-        return false
-      }
-      setFeedback({ text, status: 'failed' })
-      scheduleReset()
-      return false
+      copied = (await writeText(text)) !== false
+    } catch (error) {
+      onCopyError?.(error)
     }
-  }, [canCopy, scheduleReset, text, writeText])
+    if (current === writes.current.latest) {
+      setFeedback({ id: current, text, status: copied ? 'copied' : 'failed' })
+    }
+    return copied
+  }, [canCopy, onCopyError, text, writeText])
 
-  return { canCopy, copyText, status }
+  return { canCopy, copyText, status, feedbackId: feedback?.id }
 }
