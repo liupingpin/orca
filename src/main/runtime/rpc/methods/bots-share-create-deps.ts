@@ -3,6 +3,7 @@
 import { botsRootFolder, localBotHomeFilesystem } from '../../../bots/bot-home'
 import type { BotShareCreateDeps } from '../../../bots/sharing/bot-share-create'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import { fileOrLinkReviewed } from '../../../bots/sharing/bot-share-file'
 
 export function botShareCreateDeps(
   runtime: OrcaRuntimeService,
@@ -12,7 +13,7 @@ export function botShareCreateDeps(
     bots: runtime.bots,
     filesystem: localBotHomeFilesystem,
     botsRoot: () => botsRootFolder(),
-    reviewed: async (reviewId) => (await runtime.botShares()).reviewed(reviewId),
+    reviewed: async (reviewId) => fileOrLinkReviewed(await runtime.botShares(), reviewId),
     createPausedSchedule: async (bot, schedule) => {
       await runtime.createAutomation(
         {

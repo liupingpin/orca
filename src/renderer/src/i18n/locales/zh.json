@@ -32989,7 +32989,8 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "fromFileMenu": "从文件导入…"
       },
       "review": {
         "reviewAgain": "重新检查",
@@ -33055,7 +33056,13 @@
       "ownersComputer": "{{name}} 的电脑",
       "requestFailed": "无法回应此请求。请重试。",
       "accept": "接受",
-      "decline": "拒绝"
+      "decline": "拒绝",
+      "exported": "已导出到 {{path}}",
+      "removeSecretExport": "先移除密钥才能导出",
+      "exportDescription": "别人导入这个文件即可创建一份副本。",
+      "exporting": "正在导出…",
+      "exportFile": "导出到文件",
+      "importFailed": "Orca 无法导入这个文件：{{why}}"
     },
     "automations": {
       "paused": "已暂停",
@@ -33348,7 +33355,8 @@
       "tidyUpShort": {
         "day": "每天",
         "sevenDays": "每 7 天"
-      }
+      },
+      "exportAction": "导出"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "仅按计划运行：未登录 Orca 期间，事件触发已暂停",
@@ -33370,7 +33378,10 @@
       "webhooksHostChat": "Webhook 需要 {{host}} 登录 Orca Cloud。它登录后，我就会创建它",
       "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Orca Cloud。它登录后，我就会保存这条规则",
       "webhooksNotReaching": "Orca Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook",
-      "discord": "Discord 通过 Orca Cloud 连接。请登录 Orca 以继续。"
+      "discord": "Discord 通过 Orca Cloud 连接。请登录 Orca 以继续。",
+      "unavailable": "这项功能需要 Orca Cloud，本版本不使用 Orca Cloud。",
+      "automationScheduledOnlyNoCloud": "只会按计划运行：它的事件触发需要 Orca Cloud，本版本不使用。",
+      "automationNoCloud": "不会运行：它的事件触发需要 Orca Cloud，本版本不使用。"
     },
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",
     "webhooks": {
@@ -36198,5 +36209,38 @@
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL 发行版“{{distro}}”未运行。",
     "startAndRetry": "启动并重试"
+  },
+  "webdavSync": {
+    "title": "同步",
+    "description": "通过 WebDAV 在多台电脑之间同步设置和 bot，端到端加密。",
+    "overview": "设置、bot 及其主目录、bot 自动化和飞书应用凭据，会通过你指定的 WebDAV 文件夹同步（Nextcloud、群晖、坚果云等）。所有内容离开本机前都会用同步密码加密，服务器上只保存密文。",
+    "url": "WebDAV 文件夹地址",
+    "username": "用户名",
+    "password": "密码",
+    "keepSaved": "留空则保留已保存的",
+    "syncPassword": "同步密码",
+    "syncPasswordHint": "每台电脑都要使用同一个同步密码。密码丢失后，服务器上的数据将无法再读取。",
+    "interval": "同步间隔（分钟）",
+    "enabled": "自动同步",
+    "save": "保存",
+    "connect": "连接",
+    "syncNow": "立即同步",
+    "disconnect": "断开",
+    "syncing": "正在同步…",
+    "off": "自动同步已关闭。",
+    "lastSync": "上次同步：{{time}}",
+    "never": "尚未同步。",
+    "result": "收到 {{downloaded}} 项，发送 {{uploaded}} 项，删除 {{deleted}} 项，冲突 {{conflicts}} 项。",
+    "botHost": {
+      "title": "Bot 主机",
+      "restarting": "正在重启 Orca 以完成接管…",
+      "unknown": "由哪台电脑运行 bot，会在下次同步后确定。",
+      "thisComputer": "本机负责运行 bot、飞书连接和 bot 自动化。运行数据上次上传：{{snapshot}}。",
+      "notYet": "尚未上传",
+      "otherComputer": "bot 当前在「{{name}}」上运行（它上次同步：{{seen}}；运行数据时间：{{snapshot}}）。本机的 bot、飞书连接和 bot 自动化处于待命。",
+      "confirm": "接管后 Orca 会重启。bot 事项、工作记录、Look around、GitHub 触发进度和飞书会话状态会一起带过来；bot 聊天记录留在「{{name}}」上。建议先让它同步一次或退出那边的 Orca，以免它最近处理的内容丢失。",
+      "confirmButton": "接管并重启",
+      "takeOver": "在本机运行 bot"
+    }
   }
 }

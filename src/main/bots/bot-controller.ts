@@ -30,6 +30,7 @@ import {
 } from '../../shared/rpc-contract/bots-params'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { botOfferCreation } from './bot-offer-creation'
+import { adoptSyncedBot } from './bot-synced-adoption'
 import { assertBotOwnsHome, type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
 import { type BotSlackIcons, botSlackIconsOf } from './bot-slack-icon-store'
 import { type BotMemoryRecord, hostBotMemoryRecord } from './bot-memory-record'
@@ -219,6 +220,10 @@ export class BotController {
       )
     )
   }
+
+  /** A bot from another computer through WebDAV sync (bot-synced-adoption.ts). */
+  readonly adoptSynced = (synced: unknown) =>
+    this.serialize(() => adoptSyncedBot(this.deps, synced))
 
   /** A function reads the bot as saved, inside the queue, so a concurrent edit is not lost. */
   update(botId: string, edit: BotEdit): Promise<Bot> {

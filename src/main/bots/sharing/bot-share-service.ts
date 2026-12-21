@@ -48,12 +48,13 @@ export type BotSharePublished = { share: BotCloudShare; version: BotCloudVersion
 export type BotSharePrepared = { candidate: BotShareCandidateSummary; last?: BotSharePicks }
 
 export class BotShareService {
-  private readonly reviews = new BotShareReviews()
+  /** Readable for the file export and import (bot-share-file.ts). */
+  readonly reviews = new BotShareReviews()
   /** The skills each open Share dialog listed, so its picks don't walk every skill folder again. */
   private readonly skillReads = new BotShareSkillReads()
 
   constructor(
-    private readonly deps: {
+    readonly deps: {
       client: BotShareClient
       candidates: BotShareCandidates
       /** With a dialog's `session` and `reuseSkills`, the skills as that dialog last listed them. */

@@ -2,6 +2,7 @@ import React from 'react'
 import {
   Bot as BotIcon,
   Download,
+  FileUp,
   FolderPlus,
   LayoutTemplate,
   Link2,
@@ -19,7 +20,8 @@ import {
 import { MenuItemBlockedReason } from '@/components/ui/menu-item-blocked-reason'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { openBotShareLink } from './sharing/bot-share-receive-open'
+import { openBotShareFile, openBotShareLink } from './sharing/bot-share-receive-open'
+import { ORCA_CLOUD_OFF } from '../../../../shared/orca-profiles/orca-cloud-off'
 import { openBotTemplates } from './templates/bot-templates-open'
 
 export function BotSidebarNewMenu({
@@ -103,10 +105,18 @@ export function BotSidebarNewMenu({
           <LayoutTemplate />
           {t('bots.templates.browse', 'Browse templates')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
-          <Link2 />
-          {t('bots.share.receive.fromLinkMenu', 'From a link…')}
-        </DropdownMenuItem>
+        {/* Without Orca Cloud, a bot someone shares arrives as an exported file. */}
+        {ORCA_CLOUD_OFF ? (
+          <DropdownMenuItem onSelect={() => void openBotShareFile()}>
+            <FileUp />
+            {t('bots.share.receive.fromFileMenu', 'From a file…')}
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
+            <Link2 />
+            {t('bots.share.receive.fromLinkMenu', 'From a link…')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={onImport}>
           <Download />
           {t('bots.import.menu', 'Import from another app…')}

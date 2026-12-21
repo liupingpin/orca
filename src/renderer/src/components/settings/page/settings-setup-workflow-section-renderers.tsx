@@ -7,6 +7,7 @@ import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
+import { WebDavSyncPane } from '../webdav-sync/WebDavSyncPane'
 import { OrcaAccountSettingsPane } from '../accounts/orca/OrcaAccountSettingsPane'
 import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
@@ -178,6 +179,26 @@ export function renderMobileSettingsSection(
       {view.isSectionMounted('mobile') ? (
         <MobileSettingsPane hostScope={model.settingsHostScope} />
       ) : null}
+    </SettingsSection>
+  ) : null
+}
+
+export function renderWebDavSyncSettingsSection(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element | null {
+  const { model, navigation, view } = context
+  return model.showDesktopOnlySettings ? (
+    <SettingsSection
+      id="webdav-sync"
+      title={t('webdavSync.title', 'Sync')}
+      description={t(
+        'webdavSync.description',
+        'Sync settings and bots between computers through WebDAV, end-to-end encrypted.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('webdav-sync')}
+    >
+      {view.isSectionMounted('webdav-sync') ? <WebDavSyncPane /> : null}
     </SettingsSection>
   ) : null
 }

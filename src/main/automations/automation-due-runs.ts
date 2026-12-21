@@ -11,6 +11,7 @@ import {
 import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch-cancelled-error'
 import { recordUnevaluableAutomation } from './dispatch/dispatch-refusal'
 import { runScheduledOccurrence, type AutomationTriggerRunContext } from './automation-trigger-runs'
+import { isBotHostStandby } from '../webdav-sync/bot-host-standby'
 
 /** Runs what is due, in list order; a malformed one never stops the rest. */
 export async function runDueAutomations(input: {
@@ -32,6 +33,10 @@ export async function runDueAutomations(input: {
   for (const automation of automations) {
     if (!input.isActive()) {
       break
+    }
+    // Another computer runs the bots: leave their schedules and waits untouched, as it records them.
+    if (automation.bot && isBotHostStandby()) {
+      continue
     }
     const onceRuns = automation.once
       ? waitRuns

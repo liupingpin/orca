@@ -90,6 +90,8 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
       )
       return pairingUnavailable('network_exposure_failed', NETWORK_EXPOSURE_FAILED_GUIDANCE)
     }
+    // This build has no Orca Relay, so every phone pairs over LAN or Tailscale.
+    args = { ...args, connectionMode: 'local-only' }
     const reach = args.reach ?? 'network'
     const offerArgs = { ...args, reach }
     if (args.connectionMode === 'local-only') {

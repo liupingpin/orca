@@ -33518,7 +33518,8 @@
         "origin": "From {{who}}'s link",
         "originAnonymous": "From a shared link",
         "back": "Back",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "fromFileMenu": "From a file…"
       },
       "review": {
         "reviewAgain": "Review again",
@@ -33579,7 +33580,13 @@
         "ownWorkspace": "You get your own chats, terminals and browser tabs on {{owner}}’s computer, using {{owner}}’s accounts.",
         "everyoneSeesChats": "Everyone with access sees all of {{name}}’s chats.",
         "pausesThere": "It pauses while that computer is off."
-      }
+      },
+      "exported": "Exported to {{path}}",
+      "removeSecretExport": "Remove the secret to export",
+      "exportDescription": "Anyone can make a copy by importing the file.",
+      "exporting": "Exporting…",
+      "exportFile": "Export to file",
+      "importFailed": "Orca could not import this file: {{why}}"
     },
     "apps": {
       "close": "Close",
@@ -34047,7 +34054,10 @@
       "webhooksHostChat": "Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.",
       "eventsHostChat": "{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.",
       "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
-      "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue."
+      "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue.",
+      "unavailable": "This needs Orca Cloud, which this build does not use.",
+      "automationScheduledOnlyNoCloud": "Runs on its schedule only: its events need Orca Cloud, which this build does not use",
+      "automationNoCloud": "Won’t run: its events need Orca Cloud, which this build does not use"
     },
     "tabs": {
       "homeDetail": "Home: the bot's main chat. Its memory, automations and requests from others land here.",
@@ -34110,7 +34120,8 @@
       "sharingOn": "On",
       "project": "Project",
       "standaloneBot": "None (standalone)",
-      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs."
+      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs.",
+      "exportAction": "Export"
     },
     "items": {
       "activity": {
@@ -36235,5 +36246,38 @@
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
     "startAndRetry": "Start and retry"
+  },
+  "webdavSync": {
+    "title": "Sync",
+    "description": "Sync settings and bots between computers through WebDAV, end-to-end encrypted.",
+    "overview": "Settings, bots, their homes, automations and Feishu apps sync through a WebDAV folder you choose (Nextcloud, Synology, Jianguoyun…). Everything is encrypted on this computer with your sync password before it leaves; the server only stores ciphertext.",
+    "url": "WebDAV folder address",
+    "username": "User name",
+    "password": "Password",
+    "keepSaved": "Leave blank to keep the saved one",
+    "syncPassword": "Sync password",
+    "syncPasswordHint": "Use the same sync password on every computer. If it is lost, the data on the server cannot be read again.",
+    "interval": "Sync every (minutes)",
+    "enabled": "Sync automatically",
+    "save": "Save",
+    "connect": "Connect",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "syncing": "Syncing…",
+    "off": "Automatic sync is off.",
+    "lastSync": "Last synced {{time}}",
+    "never": "Not synced yet.",
+    "result": "Received {{downloaded}}, sent {{uploaded}}, removed {{deleted}}, conflicts {{conflicts}}.",
+    "botHost": {
+      "title": "Bot host",
+      "restarting": "Restarting Orca to finish taking over the bots…",
+      "unknown": "Which computer runs the bots is decided at the next sync.",
+      "thisComputer": "This computer runs the bots, Feishu and bot automations. Runtime data last sent: {{snapshot}}.",
+      "notYet": "not yet",
+      "otherComputer": "The bots run on “{{name}}” (last synced {{seen}}; runtime data from {{snapshot}}). Here they, Feishu and bot automations wait.",
+      "confirm": "Orca restarts to take over. Bot items, work records, Look around, GitHub trigger progress and Feishu state come along; bot chat history stays on “{{name}}”. Let it sync once first, or quit Orca there, so nothing it did since is lost.",
+      "confirmButton": "Take over and restart",
+      "takeOver": "Run the bots on this computer"
+    }
   }
 }

@@ -74,6 +74,8 @@ import type { SlackHandOffApi } from './api/slack-hand-off-api'
 import type { SharedBotHostsApi } from './api/shared-bot-hosts-api'
 import type { AvatarGenerationApi } from '../shared/avatar-generation/avatar-generation-contract'
 import type { SpeechApi } from './api/speech/speech-api'
+import type { WebDavSyncApi } from './api/webdav-sync/webdav-sync-bridge'
+import type { BotFileApi } from './api/webdav-sync/bot-file-bridge'
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
 import type { LegacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
@@ -228,6 +230,8 @@ export type PreloadApi = {
   agentStatus: AgentStatusApi
   mobile: MobileApi
   speech: SpeechApi
+  webdavSync: WebDavSyncApi
+  botFile: BotFileApi
 }
 
 declare global {

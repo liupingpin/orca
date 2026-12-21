@@ -3,7 +3,7 @@ import { installFakeAppEnvironment } from '../../../../config/scripts/test-runti
 import { hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import {
   allowsPlaintextOrcaCloudSession,
-  getOrcaCloudAuthConfig,
+  readUpstreamOrcaCloudAuthConfig as getOrcaCloudAuthConfig,
   getOrcaPushGatewayUrl,
   isOrcaCloudDevAuthEnabled
 } from './profile-cloud-auth-config'

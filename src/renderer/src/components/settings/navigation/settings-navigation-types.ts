@@ -56,6 +56,7 @@ const SETTINGS_NAV_TARGETS = [
   'setup-guide',
   'servers',
   'mobile',
+  'webdav-sync',
   'mobile-emulator',
   'project-settings',
   'repo'

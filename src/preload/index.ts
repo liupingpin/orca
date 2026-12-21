@@ -106,6 +106,8 @@ import { e2eApi } from './api/diagnostics/e2e-bridge'
 import { mobileApi } from './api/mobile/mobile-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 import { speechApi } from './api/speech/speech-bridge'
+import { webdavSyncApi } from './api/webdav-sync/webdav-sync-bridge'
+import { botFileApi } from './api/webdav-sync/bot-file-bridge'
 
 installBrowserFindListener()
 
@@ -228,7 +230,9 @@ const api = {
   e2e: e2eApi,
   mobile: mobileApi,
   agentStatus: agentStatusApi,
-  speech: speechApi
+  speech: speechApi,
+  webdavSync: webdavSyncApi,
+  botFile: botFileApi
 } satisfies PreloadApi
 
 if (process.contextIsolated) {

@@ -13,6 +13,7 @@ import type {
   ProfileStateStoreFactoryResult
 } from './profile-state-store-factory'
 import { createLiveProfileStateStore } from './profile-state-live-store-factory'
+import { applyStagedBotHostSnapshotAtStartup } from '../../../webdav-sync/bot-host-snapshot'
 
 // Extend the grace period across repeated short reopens.
 export const DESKTOP_PROFILE_WRITER_IDLE_STOP_MS = 20_000
@@ -62,6 +63,10 @@ export async function createProfileStateStoreForStartup(
   }
   if (options.runtime === 'orcad' && !isProfileStateSqliteAvailable()) {
     throw new ProfileStateStartupAuthorityError()
+  }
+  // Before the profile and the bots open anything: a WebDAV bot takeover's staged runtime data.
+  if (options.userDataPath) {
+    applyStagedBotHostSnapshotAtStartup(options.userDataPath)
   }
   // Serve mode uses runtime storage authority even when the Electron desktop binary hosts it.
   const assignOnboardingAgentSurfaceCohort =
