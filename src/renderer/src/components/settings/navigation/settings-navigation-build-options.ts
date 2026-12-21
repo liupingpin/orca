@@ -18,7 +18,6 @@ export type SettingsNavigationBuildOptions = {
   showWorkspaceCardLayout: boolean
   showPluginIconTheme?: boolean
   worktreeCardStyleInSettings: boolean
-  /** Frozen cohort: only profiles from before the new default keep the Floating Workspace section. */
   floatingWorkspaceInSettings: boolean
   /** From the keybinding snapshot, so Shortcuts search matches the listed rows. */
   floatingWorkspaceShortcutsActive: boolean

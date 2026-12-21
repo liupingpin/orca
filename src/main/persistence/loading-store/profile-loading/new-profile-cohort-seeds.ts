@@ -5,6 +5,11 @@ import type { PersistedState } from '../../../../shared/orca-profiles/persisted-
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from '../../../../shared/settings/default-experimental-settings'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 
+export const DESKTOP_FLOATING_WORKSPACE_DEFAULTS = {
+  floatingWorkspaceInSettings: true,
+  floatingTerminalEnabled: true
+} as const
+
 /** What the first load would seed for a new profile; writers that run before it must seed the same. */
 export const NEW_PROFILE_COHORT_SEEDS = {
   tabSwitchKeybindingSeed: 'done',
@@ -14,7 +19,7 @@ export const NEW_PROFILE_COHORT_SEEDS = {
   nativeChatQueueFollowUps: false,
   nativeChatComposerDetails: true,
   nativeChatContinueInTerminalButton: false,
-  floatingWorkspaceInSettings: false,
+  ...DESKTOP_FLOATING_WORKSPACE_DEFAULTS,
   workspaceBoardAvailable: false,
   skillsPageAvailable: false,
   claudeCodeThemeSync: false,

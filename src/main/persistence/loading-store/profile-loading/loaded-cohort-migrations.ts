@@ -15,6 +15,7 @@ import { savedChatUiWithTerminalDefaultView } from '../../applying-settings/term
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import {
+  DESKTOP_FLOATING_WORKSPACE_DEFAULTS,
   EXISTING_PROFILE_ON_COHORT_KEYS,
   isTelemetryOnlyProfile,
   NEW_PROFILE_COHORT_SEEDS,
@@ -60,11 +61,14 @@ export class LoadedCohortMigrationOperations {
     for (const key of EXISTING_PROFILE_ON_COHORT_KEYS) {
       if (typeof state.settings?.[key] !== 'boolean') {
         this.runtime.loadNeedsSave = true
-        state = {
-          ...state,
-          settings: { ...state.settings, [key]: existingProfile || NEW_PROFILE_COHORT_SEEDS[key] }
-        }
+        const value = existingProfile || NEW_PROFILE_COHORT_SEEDS[key]
+        state = { ...state, settings: { ...state.settings, [key]: value } }
       }
+    }
+    // A hidden profile inherited the old off default. Once visible, its saved toggle wins.
+    if (!existingProfile || state.settings.floatingWorkspaceInSettings === false) {
+      this.runtime.loadNeedsSave = true
+      state = { ...state, settings: { ...state.settings, ...DESKTOP_FLOATING_WORKSPACE_DEFAULTS } }
     }
     if (!fileExistedOnLoad) {
       state = {
@@ -154,10 +158,7 @@ export class LoadedCohortMigrationOperations {
     if (!isRecord(savedProfile) || isTelemetryOnlyProfile(savedProfile)) {
       // Why: a new profile starts on Minimal (v2) with no card-style choice, so there is nothing to try or announce.
       this.runtime.loadNeedsSave = true
-      return {
-        ...state,
-        ui: { ...state.ui, ...NEW_PROFILE_UI_SEEDS }
-      }
+      return { ...state, ui: { ...state.ui, ...NEW_PROFILE_UI_SEEDS } }
     }
     const saved = isRecord(savedProfile.settings) ? savedProfile.settings : undefined
     const missingStyle = typeof saved?.experimentalNewWorktreeCardStyle !== 'boolean'

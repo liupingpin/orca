@@ -99,15 +99,41 @@ describe('floating workspace default cohort', () => {
     rmSync(testState.dir, { recursive: true, force: true })
   })
 
-  it('starts new profiles hidden and off, and keeps that across restarts', async () => {
+  it('starts new profiles visible and enabled, and keeps that across restarts', async () => {
     const store = createStore()
     await store.flushAsync()
     await closeTestStores()
-    expect(await loadedCohort()).toEqual([false, false])
+    expect(await loadedCohort()).toEqual([true, true])
     await initializeNewOrcaProfileState('created', undefined, testState.dir)
     const created = readPersistedState(getOrcaProfileDataFile('created', testState.dir), 'created')
-    expect(created.settings.floatingWorkspaceInSettings).toBe(false)
-    expect(created.settings.floatingTerminalEnabled).toBe(false)
+    expect(created.settings.floatingWorkspaceInSettings).toBe(true)
+    expect(created.settings.floatingTerminalEnabled).toBe(true)
+  })
+
+  it('enables a hidden profile once and preserves a later opt-out across restarts', async () => {
+    writePersistedStateJson(
+      dataFile(),
+      JSON.stringify(
+        legacyProfile({
+          floatingWorkspaceInSettings: false,
+          floatingTerminalDefaultedForAllUsers: true,
+          floatingTerminalEnabled: false
+        })
+      )
+    )
+    const store = createStore()
+    expect(store.getSettings()).toMatchObject({
+      floatingWorkspaceInSettings: true,
+      floatingTerminalEnabled: true
+    })
+    await store.flushAsync()
+    await closeTestStores()
+    expect(readPersistedState().settings.floatingWorkspaceInSettings).toBe(true)
+    const reopened = createStore()
+    reopened.updateSettings({ floatingTerminalEnabled: false })
+    await reopened.flushAsync()
+    await closeTestStores()
+    expect(await loadedCohort()).toEqual([true, false])
   })
 
   it('keeps existing profiles in Settings with their saved choice', async () => {
@@ -126,12 +152,12 @@ describe('floating workspace default cohort', () => {
 
   it('treats a never-loaded telemetry-only profile as new', async () => {
     writeDataFile(TELEMETRY_ONLY)
-    expect(await loadedCohort()).toEqual([false, false])
+    expect(await loadedCohort()).toEqual([true, true])
   })
 
   it('seeds new profiles before an offline write expands their settings', async () => {
     updateAgentHookSettingsFromProfileState(offlineLocation(), true)
-    expect(await loadedCohort()).toEqual([false, false])
+    expect(await loadedCohort()).toEqual([true, true])
   })
 
   it('keeps every telemetry-only first-load cohort through an offline hook update', async () => {
@@ -183,8 +209,8 @@ describe('floating workspace default cohort', () => {
       worktreeCardsMinimalDisplayIntroSeen: false,
       nativeChatMarkNewMessages: false,
       nativeChatResumeWorkOnRestart: false,
-      floatingWorkspaceInSettings: false,
-      floatingTerminalEnabled: false,
+      floatingWorkspaceInSettings: true,
+      floatingTerminalEnabled: true,
       claudeCodeThemeSync: false,
       claudeCodeThemeSyncOffer: 'pending',
       deleteOrcaChatsWithWorkspace: true,
@@ -218,8 +244,8 @@ describe('floating workspace default cohort', () => {
     openProfileStateDatabase(profileStateDatabaseFile(testState.dir), 'persistence-test').db.close()
     updateAgentHookSettingsFromProfileState(offlineLocation(), true)
     const store = createStore()
-    expect(store.getSettings().floatingWorkspaceInSettings).toBe(false)
-    expect(store.getSettings().floatingTerminalEnabled).toBe(false)
+    expect(store.getSettings().floatingWorkspaceInSettings).toBe(true)
+    expect(store.getSettings().floatingTerminalEnabled).toBe(true)
     expect(store.getSettings().experimentalNewWorktreeCardStyle).toBe(true)
     expect(store.getUI().worktreeCardsIntroNoticeSeen).toBe(true)
     expect(store.getUI().worktreeCardsUpdateNoticeSeen).toBe(true)
@@ -289,8 +315,8 @@ describe('floating workspace default cohort', () => {
     const store = createStore()
     expect(store.getChatUiLaunchTipVariant()).toBe('chat-ui-on')
     const settings = store.getSettings()
-    expect(settings.floatingWorkspaceInSettings).toBe(false)
-    expect(settings.floatingTerminalEnabled).toBe(false)
+    expect(settings.floatingWorkspaceInSettings).toBe(true)
+    expect(settings.floatingTerminalEnabled).toBe(true)
     expect(settings.theme).toBe('light')
     expect(settings.agentStatusHooksEnabled).toBe(true)
   })
@@ -300,13 +326,13 @@ describe('floating workspace default cohort', () => {
       state: normalizeProfileProjectState({})
     })
     const target = readPersistedState(getOrcaProfileDataFile('target', testState.dir), 'target')
-    expect(target.settings.floatingWorkspaceInSettings).toBe(false)
-    expect(target.settings.floatingTerminalEnabled).toBe(false)
+    expect(target.settings.floatingWorkspaceInSettings).toBe(true)
+    expect(target.settings.floatingTerminalEnabled).toBe(true)
 
     // Inactive-profile JSON arrives untyped, exactly as the transfer reader parses it.
     const fromJson = (root: unknown) =>
       normalizeProfileProjectState(JSON.parse(JSON.stringify(root)))
-    expect(fromJson(TELEMETRY_ONLY).settings.floatingWorkspaceInSettings).toBe(false)
+    expect(fromJson(TELEMETRY_ONLY).settings.floatingWorkspaceInSettings).toBe(true)
     expect(
       fromJson({ ...TELEMETRY_ONLY, repos: [makeRepo()] }).settings.floatingWorkspaceInSettings
     ).toBeUndefined()

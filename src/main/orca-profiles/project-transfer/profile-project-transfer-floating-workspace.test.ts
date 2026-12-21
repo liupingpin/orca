@@ -152,8 +152,8 @@ describe('project transfer into a profile keeps its floating workspace choice', 
       showPluginsButton: true,
       showMobileButton: false,
       nativeChatMarkNewMessages: false,
-      floatingWorkspaceInSettings: false,
-      floatingTerminalEnabled: false
+      floatingWorkspaceInSettings: true,
+      floatingTerminalEnabled: true
     })
     expect(ui).toMatchObject({
       worktreeCardsIntroNoticeSeen: true,
