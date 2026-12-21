@@ -18,6 +18,7 @@ import { useBotWebhooks, WEBHOOK_AGO_TICK_MS } from './use-webhook-data'
 import { webhookSetUpDraft } from './use-webhooks-connector'
 import { WebhookHookRow } from './WebhookHookRow'
 import { signedOutConnectorFace } from '../orca-cloud-sign-in'
+import { ORCA_CLOUD_OFF } from '../../../../../shared/orca-profiles/orca-cloud-off'
 import { useOrcaCloudSignedOut } from '../orca-cloud-signed-out'
 
 function rowFace(
@@ -62,7 +63,7 @@ export function BotWebhooksCard({
   const now = useNow(WEBHOOK_AGO_TICK_MS)
   const signedOut = useOrcaCloudSignedOut(bot.hostId)
   // Without webhooks on the cloud or this Orca, or with none made yet, there is no row.
-  if (read.status !== 'ready' || read.value.length === 0) {
+  if (ORCA_CLOUD_OFF || read.status !== 'ready' || read.value.length === 0) {
     return null
   }
   const hooks = read.value

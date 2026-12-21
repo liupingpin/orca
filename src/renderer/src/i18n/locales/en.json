@@ -33286,7 +33286,10 @@
       "webhooksHostChat": "Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.",
       "eventsHostChat": "{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.",
       "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
-      "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue."
+      "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue.",
+      "unavailable": "This needs Orca Cloud, which this build does not use.",
+      "automationScheduledOnlyNoCloud": "Runs on its schedule only: its events need Orca Cloud, which this build does not use",
+      "automationNoCloud": "Won’t run: its events need Orca Cloud, which this build does not use"
     },
     "tabs": {
       "homeDetail": "Home: the bot's main chat. Its memory, automations and requests from others land here.",

@@ -32679,7 +32679,10 @@
       "webhooksHostChat": "Webhook 需要 {{host}} 登录 Orca Cloud。它登录后，我就会创建它",
       "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Orca Cloud。它登录后，我就会保存这条规则",
       "webhooksNotReaching": "Orca Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook",
-      "discord": "Discord 通过 Orca Cloud 连接。请登录 Orca 以继续。"
+      "discord": "Discord 通过 Orca Cloud 连接。请登录 Orca 以继续。",
+      "unavailable": "这项功能需要 Orca Cloud，本版本不使用 Orca Cloud。",
+      "automationScheduledOnlyNoCloud": "只会按计划运行：它的事件触发需要 Orca Cloud，本版本不使用。",
+      "automationNoCloud": "不会运行：它的事件触发需要 Orca Cloud，本版本不使用。"
     },
     "newAgentChat": "新的 {{agent}} 聊天",
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",

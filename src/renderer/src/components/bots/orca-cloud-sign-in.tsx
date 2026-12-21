@@ -11,6 +11,7 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useOrcaCloudSignedOut } from './orca-cloud-signed-out'
+import { ORCA_CLOUD_OFF } from '../../../../shared/orca-profiles/orca-cloud-off'
 
 /** Runs `work` with `busy` set true until it settles, however it ends. */
 async function whileBusy(setBusy: (busy: boolean) => void, work: () => Promise<unknown>) {
@@ -134,14 +135,21 @@ export function OrcaCloudSignInDialogBody({
         ) : (
           <DialogTitle>{title}</DialogTitle>
         )}
-        <DialogDescription>{reason}</DialogDescription>
+        <DialogDescription>
+          {ORCA_CLOUD_OFF
+            ? t(
+                'bots.cloudSignIn.unavailable',
+                'This needs Orca Cloud, which this build does not use.'
+              )
+            : reason}
+        </DialogDescription>
       </DialogHeader>
-      <OrcaSignInWaitNotice />
+      {ORCA_CLOUD_OFF ? null : <OrcaSignInWaitNotice />}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t('bots.cloudSignIn.cancel', 'Cancel')}
         </Button>
-        <SignInButton autoFocus busy={busy} onClick={start} />
+        {ORCA_CLOUD_OFF ? null : <SignInButton autoFocus busy={busy} onClick={start} />}
       </DialogFooter>
     </>
   )
@@ -209,9 +217,13 @@ export function OrcaCloudSignInLine({
   onSignedIn?: () => unknown
   link?: boolean
   className?: string
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { start, busy } = useSignInThen(onSignedIn)
   const waiting = useAppStore((state) => Boolean(state.orcaProfileSignInProgress?.link))
+  // Signing in would turn nothing on.
+  if (ORCA_CLOUD_OFF) {
+    return null
+  }
   if (waiting) {
     return <OrcaSignInWaitNotice className={className} />
   }

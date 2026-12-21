@@ -1,4 +1,5 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
+import { ORCA_CLOUD_OFF } from '../../../../../shared/orca-profiles/orca-cloud-off'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   automationUnheardSources,
@@ -35,12 +36,22 @@ export function automationWontFire<B extends ListedBot>(
     (owner.hostId ?? LOCAL_EXECUTION_HOST_ID) === LOCAL_EXECUTION_HOST_ID &&
     cloudEventRules(automation.on ?? []).length > 0
   ) {
-    const label = hasAutomationSchedule(automation)
-      ? translate(
-          'bots.cloudSignIn.automationScheduledOnly',
-          'Runs on its schedule only: its events are paused while signed out of Orca'
-        )
-      : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of Orca')
+    const label = ORCA_CLOUD_OFF
+      ? hasAutomationSchedule(automation)
+        ? translate(
+            'bots.cloudSignIn.automationScheduledOnlyNoCloud',
+            'Runs on its schedule only: its events need Orca Cloud, which this build does not use'
+          )
+        : translate(
+            'bots.cloudSignIn.automationNoCloud',
+            'Won’t run: its events need Orca Cloud, which this build does not use'
+          )
+      : hasAutomationSchedule(automation)
+        ? translate(
+            'bots.cloudSignIn.automationScheduledOnly',
+            'Runs on its schedule only: its events are paused while signed out of Orca'
+          )
+        : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of Orca')
     return { bot: owner, label, needsConnector: false }
   }
   const unheard = automationUnheardSources(
