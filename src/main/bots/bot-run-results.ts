@@ -208,6 +208,8 @@ export async function deliverBotRunResult(
     !message ||
     resultsTo === 'none' ||
     resultsTo === 'thread' ||
+    // Sent by withFeishuOwnerResults (lark-owner-direct-message.ts).
+    resultsTo === 'feishu' ||
     (resultsTo === 'chat' && target.runsIn === 'chat')
   ) {
     return completed

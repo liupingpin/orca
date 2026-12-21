@@ -59,6 +59,9 @@ export function formatAutomationResultsTo(
     const closed = inChat && !inChat.homeIfGone ? closedChatText(inChat, thisChat, true, home) : ''
     return `results to: ${placeText(resultsTo)}${closed}`
   }
+  if (resultsTo === 'feishu') {
+    return "results to: the bot owner's Feishu direct message (a copy; the run's conversation keeps it too)"
+  }
   if (resultsTo === 'thread') {
     return "results to: each event's thread, pull request or issue (a reply); its run's conversation when the event has none"
   }

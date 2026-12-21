@@ -16,9 +16,16 @@ export type AutomationBotResultsTo =
   | ({ linearIssue: string } & ResultPlace)
   | 'none'
   | 'thread'
+  /** The bot owner's Feishu direct message, through the bot's own Feishu app. */
+  | 'feishu'
 
 /** The channel or Linear issue a result posts to, by its label where the host saved it as a ref. */
-export function botResultsPlace(resultsTo: Extract<AutomationBotResultsTo, object>): string {
+export function botResultsPlace(
+  resultsTo: Extract<AutomationBotResultsTo, object> | 'feishu'
+): string {
+  if (resultsTo === 'feishu') {
+    return 'Feishu DM'
+  }
   return resultsTo.label ?? ('channel' in resultsTo ? resultsTo.channel : resultsTo.linearIssue)
 }
 

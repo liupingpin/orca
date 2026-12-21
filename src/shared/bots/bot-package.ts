@@ -38,7 +38,13 @@ const PartId = lazyZodSchema(() => z.string().regex(/^[a-z0-9-]{1,32}$/))
 const Prompt = lazyZodSchema(() => z.string().min(1).max(20_000))
 
 /** Where a copy's results go, by kind only: the channel or issue is the recipient's to pick. */
-export const BOT_PACKAGE_RESULTS = ['chat', 'slack-channel', 'linear-issue', 'none'] as const
+export const BOT_PACKAGE_RESULTS = [
+  'chat',
+  'slack-channel',
+  'linear-issue',
+  'none',
+  'feishu'
+] as const
 export const BOT_PACKAGE_EVENT_RESULTS = [...BOT_PACKAGE_RESULTS, 'thread'] as const
 export const BOT_PACKAGE_CONNECTORS = ['github', 'slack', 'linear', 'google', 'composio'] as const
 const EVENT_SOURCES = ['slack', 'github', 'linear', ...GOOGLE_EVENT_SOURCES] as const
