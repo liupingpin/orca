@@ -27,6 +27,8 @@ import { BODY, Contents, Footer, type Phase } from './BotShareFooter'
 import { pageTitle } from './BotShareOverview'
 import { useBotShareCandidate } from './use-bot-share-candidate'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
+import { ORCA_CLOUD_OFF } from '../../../../../shared/orca-profiles/orca-cloud-off'
+import { exportBotToFile } from './bot-share-file-export'
 import { useBotShareLink, type BotShareLink, type BotShareStart } from './use-bot-share-link'
 
 type BotShareFlowProps = {
@@ -42,7 +44,8 @@ export function BotShareFlow({
   ...props
 }: BotShareFlowProps & { link?: BotShareLink | null; shareId?: string }): React.JSX.Element {
   const signedOut = useOrcaCloudSignedOut()
-  const linkState = useBotShareLink(props.bot, link, signedOut, shareId)
+  // Without Orca Cloud there is no link to read: the dialog exports a file instead.
+  const linkState = useBotShareLink(props.bot, link, signedOut || ORCA_CLOUD_OFF, shareId)
   return <BotSharePreview {...props} linkState={linkState} />
 }
 
@@ -96,13 +99,14 @@ function ShareBody({
   onChanged?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { read, setLink, reread } = linkState
+  const { setLink, reread } = linkState
+  const read: typeof linkState.read = ORCA_CLOUD_OFF ? { kind: 'read', link: null } : linkState.read
   const link = read.kind === 'read' ? read.link : null
   // A bot with a live link starts from what it was last published with; one without starts from the
   // defaults (memory off), whatever an older link left behind.
   const state = useBotShareCandidate(
     bot,
-    read.kind === 'read' ? (link ? 'last' : 'defaults') : 'local'
+    ORCA_CLOUD_OFF ? 'local' : read.kind === 'read' ? (link ? 'last' : 'defaults') : 'local'
   )
   const { candidate } = state
   const [phase, setPhase] = useState<Phase>(
@@ -148,6 +152,14 @@ function ShareBody({
     }
     setPhase({ kind: 'busy' })
     setError(null)
+    if (ORCA_CLOUD_OFF) {
+      const failed = await exportBotToFile(bot, shown.candidateId, state.note, t)
+      setPhase({ kind: 'idle' })
+      if (failed) {
+        setError({ message: failed, moved: false })
+      }
+      return
+    }
     const result = await settleBotShare(
       link
         ? updateBotShare(bot, shown.candidateId, state.note, {

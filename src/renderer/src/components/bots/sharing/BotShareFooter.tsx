@@ -1,4 +1,5 @@
-import { Loader2, RefreshCw, Share2 } from 'lucide-react'
+import { Download, Loader2, RefreshCw, Share2 } from 'lucide-react'
+import { ORCA_CLOUD_OFF } from '../../../../../shared/orca-profiles/orca-cloud-off'
 import { OrcaSignInWaitNotice } from '@/components/orca-profiles/OrcaSignInProgress'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -165,7 +166,9 @@ export function Footer({
   const { candidate } = state
   const message = secret ? (
     <span className="min-w-0 flex-1 text-xs leading-4 text-destructive">
-      {t('bots.share.removeSecret', 'Remove the secret to publish')}
+      {ORCA_CLOUD_OFF
+        ? t('bots.share.removeSecretExport', 'Remove the secret to export')
+        : t('bots.share.removeSecret', 'Remove the secret to publish')}
     </span>
   ) : error || state.error ? (
     <span className="min-w-0 flex-1 text-xs leading-4 text-destructive" role="alert">
@@ -176,7 +179,9 @@ export function Footer({
     <span className="min-w-0 grow basis-[max-content] text-xs leading-4 text-muted-foreground">
       {link || read.kind === 'loading'
         ? null
-        : t('bots.share.description', 'Anyone with the link can make a copy.')}
+        : ORCA_CLOUD_OFF
+          ? t('bots.share.exportDescription', 'Anyone can make a copy by importing the file.')
+          : t('bots.share.description', 'Anyone with the link can make a copy.')}
     </span>
   )
   const off = !candidate || candidate.blocked || !state.committed || busy
@@ -235,10 +240,14 @@ export function Footer({
       </OrcaCloudSignInButton>
     ) : (
       <Button type="button" disabled={off || read.kind !== 'read'} onClick={onPublish}>
-        {busy ? <Loader2 className="animate-spin" /> : <Share2 />}
-        {busy
-          ? t('bots.share.publishing', 'Publishing…')
-          : t('bots.share.publishLink', 'Publish link')}
+        {busy ? <Loader2 className="animate-spin" /> : ORCA_CLOUD_OFF ? <Download /> : <Share2 />}
+        {ORCA_CLOUD_OFF
+          ? busy
+            ? t('bots.share.exporting', 'Exporting…')
+            : t('bots.share.exportFile', 'Export to file')
+          : busy
+            ? t('bots.share.publishing', 'Publishing…')
+            : t('bots.share.publishLink', 'Publish link')}
       </Button>
     )
   }

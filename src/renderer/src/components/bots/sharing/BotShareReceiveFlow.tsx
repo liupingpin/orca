@@ -167,9 +167,11 @@ export function BotShareReceiveFlow({
 }): React.JSX.Element | null {
   const bots = useBots()
   const [step, setStep] = useState<Step>(() =>
-    request.shareId
-      ? { kind: 'loading', shareId: request.shareId, again: false }
-      : { kind: 'paste' }
+    request.review
+      ? { kind: 'review', review: request.review, updated: false }
+      : request.shareId
+        ? { kind: 'loading', shareId: request.shareId, again: false }
+        : { kind: 'paste' }
   )
   const [toolIds, setToolIds] = useState<string[]>([])
 
@@ -202,7 +204,9 @@ export function BotShareReceiveFlow({
     }
   }, [bots, step])
 
-  const reviewAgain = (shareId: string) => () => setStep({ kind: 'loading', shareId, again: true })
+  // An imported file has no link to read again: import it again instead.
+  const reviewAgain = (shareId: string) => () =>
+    request.review ? closeBotShareLink() : setStep({ kind: 'loading', shareId, again: true })
 
   switch (step.kind) {
     case 'paste':

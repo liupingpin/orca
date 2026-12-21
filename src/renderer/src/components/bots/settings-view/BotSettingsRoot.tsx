@@ -11,6 +11,7 @@ import {
   Plug,
   Server,
   Share2,
+  Download,
   Shield,
   Smile,
   Trash2,
@@ -51,6 +52,7 @@ import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-b
 import { BotShareFlow } from '../sharing/BotShareFlow'
 import { BotSharedFromLine } from './BotSharedFromLine'
 import { BotSharingGroup } from './BotSharingPage'
+import { ORCA_CLOUD_OFF } from '../../../../../shared/orca-profiles/orca-cloud-off'
 import { useBotComputerName } from './BotComputerPage'
 import type { BotSettingsPage } from './bot-settings-place'
 import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
@@ -282,7 +284,9 @@ export function BotSettingsRoot({
   const permissionValue = useBotPermissionRowValue(bot, computer)
   const deleteBot = useDeleteBot(bot)
   const controlsOff = useContext(SettingsControlsOffContext)
-  const shareLabel = t('bots.settingsView.shareAction', 'Share')
+  const shareLabel = ORCA_CLOUD_OFF
+    ? t('bots.settingsView.exportAction', 'Export')
+    : t('bots.settingsView.shareAction', 'Share')
   const sharingOffered = useTeamSharingOffered()
   const [sharingCopy, setSharingCopy] = useState(false)
   const picture = useBotPictureSetting(bot, update)
@@ -320,9 +324,16 @@ export function BotSettingsRoot({
                     className="size-7"
                     aria-label={shareLabel}
                     disabled={controlsOff}
-                    onClick={() => (sharingOffered ? open('sharing') : setSharingCopy(true))}
+                    onClick={() =>
+                      sharingOffered && !ORCA_CLOUD_OFF ? open('sharing') : setSharingCopy(true)
+                    }
                   >
-                    <Share2 className="size-3.5" />
+                    {/* Without Orca Cloud, sharing is an exported file. */}
+                    {ORCA_CLOUD_OFF ? (
+                      <Download className="size-3.5" />
+                    ) : (
+                      <Share2 className="size-3.5" />
+                    )}
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -370,7 +381,7 @@ export function BotSettingsRoot({
       <BotItemsSettingsGroup bot={bot} update={update} />
       {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
       <AccessGroup bot={bot} open={open} />
-      <BotSharingGroup bot={bot} open={open} />
+      {ORCA_CLOUD_OFF ? null : <BotSharingGroup bot={bot} open={open} />}
       <NotificationsGroup bot={bot} update={update} />
       <div>
         <Button

@@ -32296,7 +32296,8 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "fromFileMenu": "从文件导入…"
       },
       "review": {
         "reviewAgain": "重新检查",
@@ -32359,7 +32360,13 @@
       "ownersComputer": "{{name}} 的电脑",
       "requestFailed": "无法回应此请求。请重试。",
       "accept": "接受",
-      "decline": "拒绝"
+      "decline": "拒绝",
+      "exported": "已导出到 {{path}}",
+      "removeSecretExport": "先移除密钥才能导出",
+      "exportDescription": "别人导入这个文件即可创建一份副本。",
+      "exporting": "正在导出…",
+      "exportFile": "导出到文件",
+      "importFailed": "Orca 无法导入这个文件：{{why}}"
     },
     "automations": {
       "paused": "已暂停",
@@ -32657,7 +32664,8 @@
       "shareAction": "分享",
       "sharingOn": "已开启",
       "memoryFiles_one": "{{count}} 个文件",
-      "youAndOthers_one": "你和另外 {{count}} 人"
+      "youAndOthers_one": "你和另外 {{count}} 人",
+      "exportAction": "导出"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "仅按计划运行：未登录 Orca 期间，事件触发已暂停",
