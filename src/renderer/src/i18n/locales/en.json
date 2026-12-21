@@ -34940,5 +34940,38 @@
   "pullRequestTab": {
     "openAction": "Open pull request",
     "title": "Pull Request"
+  },
+  "webdavSync": {
+    "title": "Sync",
+    "description": "Sync settings and bots between computers through WebDAV, end-to-end encrypted.",
+    "overview": "Settings, bots, their homes, automations and Feishu apps sync through a WebDAV folder you choose (Nextcloud, Synology, Jianguoyun…). Everything is encrypted on this computer with your sync password before it leaves; the server only stores ciphertext.",
+    "url": "WebDAV folder address",
+    "username": "User name",
+    "password": "Password",
+    "keepSaved": "Leave blank to keep the saved one",
+    "syncPassword": "Sync password",
+    "syncPasswordHint": "Use the same sync password on every computer. If it is lost, the data on the server cannot be read again.",
+    "interval": "Sync every (minutes)",
+    "enabled": "Sync automatically",
+    "save": "Save",
+    "connect": "Connect",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "syncing": "Syncing…",
+    "off": "Automatic sync is off.",
+    "lastSync": "Last synced {{time}}",
+    "never": "Not synced yet.",
+    "result": "Received {{downloaded}}, sent {{uploaded}}, removed {{deleted}}, conflicts {{conflicts}}.",
+    "botHost": {
+      "title": "Bot host",
+      "restarting": "Restarting Orca to finish taking over the bots…",
+      "unknown": "Which computer runs the bots is decided at the next sync.",
+      "thisComputer": "This computer runs the bots, Feishu and bot automations. Runtime data last sent: {{snapshot}}.",
+      "notYet": "not yet",
+      "otherComputer": "The bots run on “{{name}}” (last synced {{seen}}; runtime data from {{snapshot}}). Here they, Feishu and bot automations wait.",
+      "confirm": "Orca restarts to take over. Bot items, work records, Look around, GitHub trigger progress and Feishu state come along; bot chat history stays on “{{name}}”. Let it sync once first, or quit Orca there, so nothing it did since is lost.",
+      "confirmButton": "Take over and restart",
+      "takeOver": "Run the bots on this computer"
+    }
   }
 }

@@ -24,6 +24,7 @@ import {
 } from '../../shared/rpc-contract/bots-params'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { botOfferCreation } from './bot-offer-creation'
+import { adoptSyncedBot } from './bot-synced-adoption'
 import { assertBotOwnsHome, type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
 import { type BotSlackIcons, botSlackIconsOf } from './bot-slack-icon-store'
 import { type BotMemoryRecord, hostBotMemoryRecord } from './bot-memory-record'
@@ -199,6 +200,13 @@ export class BotController {
         name,
         agent
       )
+    )
+  }
+
+  /** A bot from another computer through WebDAV sync (bot-synced-adoption.ts). */
+  adoptSynced(synced: unknown): Promise<Bot> {
+    return this.serialize(() =>
+      adoptSyncedBot(this.deps, requireBotStore(this.deps.getStore()), synced)
     )
   }
 

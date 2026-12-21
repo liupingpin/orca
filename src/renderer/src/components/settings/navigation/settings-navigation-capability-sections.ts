@@ -18,6 +18,7 @@ import type { SettingsNavSection } from '@/components/settings/navigation/settin
 import {
   Blocks,
   Bot,
+  FolderSync,
   BrushCleaning,
   CircleUserRound,
   Mic,
@@ -241,6 +242,23 @@ export function buildSetupSettingsSections(
             ),
             icon: Smartphone,
             searchEntries: getMobileSettingsPaneSearchEntries(),
+            group: 'setup'
+          },
+          {
+            id: 'webdav-sync',
+            title: t('webdavSync.title', 'Sync'),
+            description: t(
+              'webdavSync.description',
+              'Sync settings and bots between computers through WebDAV, end-to-end encrypted.'
+            ),
+            icon: FolderSync,
+            searchEntries: [
+              {
+                title: t('webdavSync.title', 'Sync'),
+                description: t('webdavSync.url', 'WebDAV folder address'),
+                keywords: ['webdav', 'sync', 'backup', 'nextcloud', '同步', '坚果云']
+              }
+            ],
             group: 'setup'
           }
         ]

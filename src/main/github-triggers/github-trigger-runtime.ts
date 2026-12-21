@@ -5,6 +5,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { GitHubTriggerChecker } from './github-trigger-checker'
 import { githubRuleTargets } from './github-trigger-match'
+import { isBotHostStandby } from '../webdav-sync/bot-host-standby'
 
 export function bindGitHubTriggersToAutomations(
   service: Pick<AutomationService, 'onTick' | 'stop'>,
@@ -55,7 +56,8 @@ export function bindGitHubTriggersToAutomations(
   const earlier = service.onTick
   service.onTick = () => {
     earlier?.()
-    if (stopped) {
+    // The bot host polls; its cursors arrive here with its runtime data on a takeover.
+    if (stopped || isBotHostStandby()) {
       return
     }
     // The checker drops cursors no rule needs, so once loaded it ticks even with none.

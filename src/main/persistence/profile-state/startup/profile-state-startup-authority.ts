@@ -13,6 +13,7 @@ import type {
   ProfileStateStoreFactoryResult
 } from './profile-state-store-factory'
 import { createLiveProfileStateStore } from './profile-state-live-store-factory'
+import { applyStagedBotHostSnapshotAtStartup } from '../../../webdav-sync/bot-host-snapshot'
 
 /** Reclaims the ~15-20 MB writer isolate inside desktop Main's V8 cage after idle periods (~22 ms reopen). */
 export const DESKTOP_PROFILE_WRITER_IDLE_STOP_MS = 120_000
@@ -58,6 +59,10 @@ export async function createProfileStateStoreForStartup(
   }
   if (options.runtime === 'orcad' && !isProfileStateSqliteAvailable()) {
     throw new ProfileStateStartupAuthorityError()
+  }
+  // Before the profile and the bots open anything: a WebDAV bot takeover's staged runtime data.
+  if (options.userDataPath) {
+    applyStagedBotHostSnapshotAtStartup(options.userDataPath)
   }
   // Serve mode uses runtime storage authority even when the Electron desktop binary hosts it.
   const assignOnboardingAgentSurfaceCohort =
