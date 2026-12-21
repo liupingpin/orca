@@ -20,6 +20,7 @@ const SQLITE_HARNESSES = new Set([
   'structured-agent-session-rest-test-rig',
   'structured-agent-session-queued-message-rig.test-fixture',
   'journal-host-database-test-support',
+  'connector-reply-matrix.test-fixture',
   'terminal-topology-profile-fixture',
   'acknowledged-terminal-tab-retirement-fixture',
   'last-status.test-fixtures',

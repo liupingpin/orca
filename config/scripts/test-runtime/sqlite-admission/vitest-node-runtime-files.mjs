@@ -55,6 +55,8 @@ const NODE_RUNTIME_INCLUDE = [
   'src/**/*allocation*.test.ts',
   'src/**/*expiry*.test.ts',
   'src/main/git/worktrees/removal/worktree-removal-real-git.test.ts',
+  // The release fixture migrates the orchestration database with Node's SQLite.
+  'src/main/runtime/rpc/methods/orchestration/worker/release/terminal-less-worker-release.test.ts',
   'src/main/foreign-sqlite-readers/**/*.test.ts',
   'src/main/browser/*cookie*.test.ts',
   'src/main/browser/cookies/*cookie*.test.ts',

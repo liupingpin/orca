@@ -5,6 +5,11 @@ import { expect, it, onTestFinished } from 'vitest'
 import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test-support'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
+import {
+  journalSqlReaderPath,
+  journalSqlWorkerPath
+} from '../../../native-chat/agent-session-journal/journal-sql-worker-bundle.test-fixture'
+import { stopStructuredAgentSessionRuntime } from '../../agent-session/installation/structured-agent-session-runtime'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { OrcaRuntimeService } from '../../orca-runtime'
 
@@ -27,7 +32,10 @@ function meta(instanceId: string): WorktreeMeta {
 
 it('reports the real branch and workspace name from a cold worktree cache', async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-reference-cold-')))
-  onTestFinished(() => removeTempDirs([root]))
+  onTestFinished(async () => {
+    await stopStructuredAgentSessionRuntime()
+    await removeTempDirs([root])
+  })
   const main = join(root, 'repo')
   const linked = join(root, 'b2')
   const git = (...argv: string[]) => gitExecFileAsync(argv, { cwd: root })
@@ -65,8 +73,18 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
       linkedItems: [{ provider: 'github', type: 'pr', number: 44, url }]
     }
   }
+  class ColdRuntime extends OrcaRuntimeService {
+    protected override recordStoreLocation() {
+      return {
+        ...super.recordStoreLocation(),
+        stateDirectory: root,
+        writerPath: journalSqlWorkerPath(),
+        readerPath: journalSqlReaderPath()
+      }
+    }
+  }
   const coldRuntime = () =>
-    new OrcaRuntimeService(
+    new ColdRuntime(
       partialRuntimeStore({
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),
