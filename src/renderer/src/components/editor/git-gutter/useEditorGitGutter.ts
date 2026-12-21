@@ -216,7 +216,9 @@ export function useEditorGitGutter({
         computeGitGutterHunks(baselineLines, splitGitGutterLines(content))
       )
       // Why: create empty and always paint through set(), so first and later paints share a path.
-      collectionRef.current ??= editorInstance.createDecorationsCollection([])
+      if (collectionRef.current === null) {
+        collectionRef.current = editorInstance.createDecorationsCollection([])
+      }
       collectionRef.current.set(decorations)
       lastPaintAtRef.current = Date.now()
       paintedBaselineRef.current = baselineLines
