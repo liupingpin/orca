@@ -1,7 +1,17 @@
 // The top of a bot's Activity tab: its picture (edited in place), name, what it is doing now or does next,
 // and its settings.
 import { useMemo } from 'react'
-import { Copy, MoreHorizontal, Pause, Play, Settings, Share2, UserPlus } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  MoreHorizontal,
+  Pause,
+  Play,
+  Settings,
+  Share2,
+  UserPlus
+} from 'lucide-react'
+import { ORCA_CLOUD_OFF } from '../../../../shared/orca-profiles/orca-cloud-off'
 import { toast } from 'sonner'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { Button } from '@/components/ui/button'
@@ -306,10 +316,12 @@ function BotPanelHeaderActions({
               {bot.paused ? t('bots.row.resume', 'Resume bot') : t('bots.row.pause', 'Pause bot')}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setSharing('copy')}>
-              <Share2 />
-              {sharingOffered
-                ? t('bots.share.shareCopy', 'Send a copy…')
-                : t('bots.share.shareBot', 'Share bot…')}
+              {ORCA_CLOUD_OFF ? <Download /> : <Share2 />}
+              {ORCA_CLOUD_OFF
+                ? `${t('bots.share.exportFile', 'Export to file')}…`
+                : sharingOffered
+                  ? t('bots.share.shareCopy', 'Send a copy…')
+                  : t('bots.share.shareBot', 'Share bot…')}
             </DropdownMenuItem>
             {folderPath ? (
               <>

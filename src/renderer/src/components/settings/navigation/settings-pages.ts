@@ -113,6 +113,13 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     members: ['mobile', 'mobile-emulator']
   },
   {
+    id: 'webdav-sync',
+    group: 'connections',
+    titleKey: 'webdavSync.title',
+    titleDefault: 'Sync',
+    members: ['webdav-sync']
+  },
+  {
     id: 'integrations',
     group: 'connections',
     titleKey: 'settings.pages.integrations',
