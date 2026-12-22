@@ -31,6 +31,7 @@ import {
   type BotReplyResult,
   type ConnectorReply
 } from './bot-reply-format'
+import { leaveThread } from './bot-reply-leave-thread'
 
 // The host retries an unavailable cloud itself, waiting out Retry-After, so the call can take a while.
 const REPLY_TIMEOUT_MS = 180_000
@@ -161,6 +162,9 @@ async function stageReplyFiles(
 
 export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
   'bot reply': async ({ flags, client, json, cwd }) => {
+    if (flags.has('leave-thread')) {
+      return leaveThread({ client, flags, json })
+    }
     const text = await readMessageText(flags, cwd, false)
     const emoji = getOptionalStringFlag(flags, 'react')
     const paths = getPresentNonBlankRepeatedStringFlag(flags, 'file')

@@ -137,6 +137,7 @@ function FileExplorerFiles(): React.JSX.Element {
     searchToggleRef,
     searchControlRef,
     clearSearch,
+    refreshSearch,
     openSearch,
     closeSearch,
     toggleSearch
@@ -171,7 +172,7 @@ function FileExplorerFiles(): React.JSX.Element {
     excludedFolders.hiddenPaths
   )
   const visibleRowCount = rowProjection.getVisibleCount()
-  const manualRefresh = useFileExplorerManualRefresh(tree.refreshTree)
+  const manualRefresh = useFileExplorerManualRefresh(tree.refreshTree, refreshSearch)
   const canCollapseAll = !searchActive && rowExpandedPaths.size > 0
   const handleCollapseAll = useCallback(() => {
     if (!activeWorktreeId || searchActive) {
@@ -278,7 +279,6 @@ function FileExplorerFiles(): React.JSX.Element {
           workspaceId={activeWorktreeId}
           hostOnly={readOnly}
           refresh={manualRefresh}
-          canRefresh={!searchActive}
           canCollapseAll={canCollapseAll}
           onCollapseAll={handleCollapseAll}
           showGitIgnoredFilesToggle={activeRepoSupportsGit}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import { makeTestBot } from './bot.test-fixture'
 import { botRulesBlock } from './bot-preamble'
+import { botSessionInstructions } from './bot-session-instructions'
+import { createBotTurnContext } from './bot-turn-context'
 import { botLaunchedTurnRules, botRulesKey, withBotRulesUpdate } from './bot-turn-rules-update'
 import { TAKEN } from './bot-turn-rules.test-fixture'
 
@@ -47,5 +51,78 @@ describe('bot turn rules update across preamble layouts', () => {
       rules = next
     })
     expect(nextTurn).toBeNull()
+  })
+
+  it('delivers the 4 wake-only lines on the next turn after an unconnected bot connects Feishu', async () => {
+    const memFs = {
+      readText: async () => null,
+      replaceText: async () => true,
+      writeText: async () => true
+    }
+    const currentBot = makeTestBot({
+      id: 'b1',
+      name: 'Scout',
+      agent: 'claude',
+      folderWorkspaceId: 'home-b1'
+    })
+    const turnContext = createBotTurnContext(
+      memFs,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () => currentBot
+    )
+    const sessionId = 'sess-connect-feishu'
+    const preamble = await botSessionInstructions(
+      turnContext,
+      [currentBot],
+      {
+        sessionId,
+        provider: 'claude',
+        location: { workspaceId: folderWorkspaceKey('home-b1') },
+        providerHandleChain: [],
+        instructionsEachStart: false
+      },
+      '/tmp/bot-home',
+      null,
+      memFs
+    )
+    const hiddenNeedles = [
+      'Where you were woken (a Feishu thread or direct message)',
+      'Feishu / Lark, as yourself: `orca lark find`',
+      'Where woken (a Feishu thread or direct message)',
+      'Leave a Feishu group thread (`orca bot reply --leave-thread`)'
+    ]
+    for (const needle of hiddenNeedles) {
+      expect(preamble).not.toContain(needle)
+    }
+
+    const launchedKey = turnContext.launchedInstructions?.(sessionId)?.key
+    expect(launchedKey).toBeTruthy()
+    const msg = {
+      kind: 'message' as const,
+      role: 'user' as const,
+      blocks: [{ type: 'text' as const, text: 'hello' }]
+    }
+    expect(await turnContext.plan(sessionId, msg, launchedKey)).toBeNull()
+
+    currentBot.larkApps = [{ appId: 'cli_a1', region: 'feishu' }]
+
+    const update = await turnContext.plan(sessionId, msg, launchedKey)
+    expect(update).not.toBeNull()
+    expect(update?.text).toContain('[Orca rules update:')
+    for (const needle of hiddenNeedles) {
+      expect(update?.text).toContain(needle)
+    }
+    expect(update?.instructionsKey).toBe(
+      botRulesKey({ block: botRulesBlock('claude', currentBot), name: currentBot.name })
+    )
+
+    update?.given(TAKEN)
+    expect(await turnContext.plan(sessionId, msg, update?.instructionsKey)).toBeNull()
   })
 })

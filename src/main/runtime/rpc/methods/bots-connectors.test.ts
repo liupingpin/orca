@@ -38,7 +38,9 @@ function readConnectors(ownerOpenId?: string, paused = false) {
 it('reports only Feishu, and waits for the owner of this bot to pair before accepting messages', async () => {
   const unpaired = await readConnectors()
   expect(unpaired.services).toMatchObject([{ source: 'lark', signedIn: false, wakes: false }])
-  expect(unpaired.workspaces).toEqual([{ source: 'lark', ref: 'cli_ada', label: 'Acme' }])
+  expect(unpaired.workspaces).toEqual([
+    { source: 'lark', ref: 'lark:cli_ada:workspace', label: 'Acme' }
+  ])
   expect(formatBotConnectors(unpaired)).not.toMatch(/Slack|GitHub|Google|retired|cli_other/)
   expect((await readConnectors('owner')).services).toMatchObject([{ signedIn: true, wakes: true }])
   expect((await readConnectors('owner', true)).services).toMatchObject([

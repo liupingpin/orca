@@ -17,6 +17,7 @@ import { ENVIRONMENT_COMMAND_SPECS } from './environment'
 import { MANAGED_SERVER_COMMAND_SPECS } from './managed-server'
 import { AGENT_HOOK_COMMAND_SPECS } from './agent-hooks'
 import { AGENT_LAUNCH_COMMAND_SPECS } from './agent-launch'
+import { LARK_COMMAND_SPECS } from './lark'
 import { BOT_COMMAND_SPECS } from './bot'
 import { BOT_POST_COMMAND_SPECS } from './bot-post'
 import { BOT_ITEM_COMMAND_SPECS } from './bot-items'
@@ -65,6 +66,7 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...AGENT_LAUNCH_COMMAND_SPECS,
   ...AGENT_CONVERSATION_COMMAND_SPECS,
   ...CHAT_COMMAND_SPECS,
+  ...LARK_COMMAND_SPECS,
   ...BOT_COMMAND_SPECS,
   ...BOT_POST_COMMAND_SPECS,
   ...BOT_ITEM_COMMAND_SPECS,

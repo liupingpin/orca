@@ -9,6 +9,7 @@ type FileExplorerSearchOpenState = {
   searchToggleRef: RefObject<HTMLButtonElement | null>
   searchControlRef: RefObject<FileExplorerSearchControl | null>
   clearSearch: () => void
+  refreshSearch: () => void
   openSearch: (options?: OpenExplorerSearchOptions) => void
   closeSearch: (restoreFocus?: boolean) => void
   toggleSearch: () => void
@@ -43,6 +44,7 @@ export function useFileExplorerSearchOpenState(
   const searchToggleRef = useRef<HTMLButtonElement>(null)
   const searchControlRef = useRef<FileExplorerSearchControl>(null)
   const clearSearch = useCallback(() => searchControlRef.current?.clear(), [])
+  const refreshSearch = useCallback(() => searchControlRef.current?.refresh(), [])
   const openSearch = useCallback(
     (options?: OpenExplorerSearchOptions) => {
       setSearchOpenState({ worktreeId: activeWorktreeId, open: true })
@@ -73,6 +75,7 @@ export function useFileExplorerSearchOpenState(
     searchToggleRef,
     searchControlRef,
     clearSearch,
+    refreshSearch,
     openSearch,
     closeSearch,
     toggleSearch

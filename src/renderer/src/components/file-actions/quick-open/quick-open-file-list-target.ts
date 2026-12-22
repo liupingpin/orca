@@ -55,7 +55,7 @@ export function getRuntimeFileListTarget(
 }
 
 /** Search-scope workspace exclusions for a listing rooted at `listingRoot`. */
-export function useWorkspaceListingExcludedPaths(
+function useWorkspaceListingExcludedPaths(
   worktreeId: string | null,
   listingRoot: string | null
 ): readonly string[] {
@@ -63,6 +63,18 @@ export function useWorkspaceListingExcludedPaths(
     getWorkspaceSearchExcludedPathsKeyForRoot(state, worktreeId, listingRoot)
   )
   return useMemo(() => parseWorkspaceExcludedPathsKey(key), [key])
+}
+
+export function useRuntimeFileListTarget(
+  worktreeId: string | null,
+  worktreePath: string | null,
+  repoWorktrees: readonly Worktree[]
+): RuntimeFileListTarget {
+  const excludedPaths = useWorkspaceListingExcludedPaths(worktreeId, worktreePath)
+  return useMemo(
+    () => getRuntimeFileListTarget(worktreeId, worktreePath, repoWorktrees, excludedPaths),
+    [excludedPaths, repoWorktrees, worktreeId, worktreePath]
+  )
 }
 
 /** Drops listed files an exclude pattern hides; identical on local, SSH and runtime hosts. */

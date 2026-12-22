@@ -131,13 +131,15 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'reply'],
     summary: 'Post to the Feishu thread or direct message that started this turn, before it ends',
     usage:
-      'orca bot reply [--text <text> | --text-file <path|->] [--file <path>]... [--react <emoji>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'file', 'react'],
+      'orca bot reply [--text <text> | --text-file <path|->] [--file <path>]... [--react <emoji>] [--json]\n       orca bot reply --leave-thread [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-file', 'file', 'react', 'leave-thread'],
     repeatableFlags: ['file'],
+    booleanFlags: ['leave-thread'],
     notes: [
       "Run it from the bot's chat while it answers a Feishu message. Orca posts your final message itself; use this for progress, files or an emoji before then.",
       '--file attaches a file or image (repeat it, up to 10, each up to 30 MB); each goes as its own message after the words.',
       '--react puts an emoji on the message that woke you: a Feishu emoji type such as THUMBSUP, DONE or OK (:thumbsup: and :white_check_mark: work too).',
+      '--leave-thread stops Orca waking you in the group thread that woke you, until someone @mentions you there. Only you and only that thread; Orca posts the confirmation. Use it alone, when the person asking wants you to leave.',
       TEXT_FILE
     ]
   },

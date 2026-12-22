@@ -72,5 +72,18 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     name: 'bot-connectors',
     keys: ['bot connectors'],
     load: async () => (await import('./bot-connectors.js')).BOT_CONNECTORS_HANDLERS
+  },
+  {
+    name: 'lark',
+    keys: [
+      'lark find',
+      'lark read',
+      'lark post',
+      'lark attach',
+      'lark react',
+      'lark edit',
+      'lark delete'
+    ],
+    load: async () => (await import('../lark/lark.js')).LARK_HANDLERS
   }
 ]

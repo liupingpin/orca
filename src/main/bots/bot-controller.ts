@@ -14,15 +14,13 @@ import {
   requireStoredBot,
   saveBotHomeChange
 } from './bot-controller-store'
+import { saveClearedHome, type ClearedBotChat } from './bot-home-clear'
 // The bots on this computer, each homed in a folder workspace of the hidden Bots project group.
-import { BOT_IMPORT_REPLY_FILE } from '../../shared/bots/bot-import'
-import { join } from 'node:path'
 import type { BotPictureRevision } from '../../shared/bot-avatar'
 import type { Bot } from '../../shared/bot-types'
 import { botFolderName } from '../../shared/bots/bot-folder-name'
 import { assertBotNameFree, freeBotName } from './bot-free-name'
 import { areHostBotsEnabled, assertHostBotsEnabled } from './bot-team-policy'
-import { type BotRosterEntry, botRosterFields, soulSpecialty } from '../../shared/bot-roster'
 import {
   applyBotUpdates,
   type BotCreateParams,
@@ -31,7 +29,14 @@ import {
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { botOfferCreation } from './bot-offer-creation'
 import { adoptSyncedBot } from './bot-synced-adoption'
-import { assertBotOwnsHome, type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
+import {
+  assertBotOwnsHome,
+  type BotHomeFilesystem,
+  type BotSpecialty,
+  botHomeFolder,
+  readBotRoster,
+  writeBotHome
+} from './bot-home'
 import { type BotSlackIcons, botSlackIconsOf } from './bot-slack-icon-store'
 import { type BotMemoryRecord, hostBotMemoryRecord } from './bot-memory-record'
 import { stampBotLinkOwners } from '../../shared/bot-link-owners'
@@ -41,7 +46,12 @@ import {
   knownBotPicture,
   readBotHomePicture
 } from './bot-avatar-revision'
-import { allocateBotHome, makeBotsHome, type BotsHomeCreateInput } from './bot-home-allocation'
+import {
+  allocateBotHome,
+  makeBotsHome,
+  type BotsHomeCreateInput,
+  writeBotImportReply
+} from './bot-home-allocation'
 import { withoutBotHandover } from './bot-side-chat-handover'
 import { suspendBotOwnSkillsSync } from './bot-own-skills-suspend'
 import { newBotRecord } from './bot-new-record'
@@ -129,9 +139,8 @@ export class BotController {
     const home = await readBotHomePicture(this.deps, listed)
     return this.serialize(async () => {
       const currentStore = requireBotStore(this.deps.getStore())
-      const current = requireStoredBot(currentStore, botId)
       if (
-        current !== listed ||
+        requireStoredBot(currentStore, botId) !== listed ||
         (listed.avatarRevision ?? 0) !== seen ||
         listed.avatarRevisionEpoch !== epoch
       ) {
@@ -155,16 +164,10 @@ export class BotController {
     }
   }
 
-  /** Each bot with what it is for, read from its SOUL.md now, so an edit shows at once. */
-  async roster(): Promise<BotRosterEntry[]> {
-    const soul = (bot: Bot) =>
-      this.deps.filesystem.readText(join(botHomeFolder(bot, this.deps.botsRoot()), 'SOUL.md'))
-    return Promise.all(
-      this.list().map(async (bot) => ({
-        ...botRosterFields(bot),
-        specialty: soulSpecialty(await soul(bot))
-      }))
-    )
+  private readonly specialties = new Map<string, BotSpecialty>()
+
+  async roster() {
+    return readBotRoster(this.list(), this.deps.filesystem, this.deps.botsRoot(), this.specialties)
   }
 
   /** `origin`: made from a link (with its sharer's SOUL.md) or a built-in template; its first turn runs
@@ -198,13 +201,7 @@ export class BotController {
     const name = freeBotName(store.getBotsIncludingPending?.() ?? store.getBots(), input.name)
     const draft = { ...newBotRecord({ ...input, name }, Date.now()), ...origin }
     const bot = { ...draft, ...(await allocateBotHome(this.deps, store, draft, input, checkpoint)) }
-    const reply = input.importFrom?.reply?.trim()
-    if (reply) {
-      // The old bot's own words: read as data by the import, never sent as a turn.
-      const home = botHomeFolder(bot, this.deps.botsRoot())
-      await this.deps.filesystem.makeDirectory(join(home, 'import'))
-      await this.deps.filesystem.writeText(join(home, BOT_IMPORT_REPLY_FILE), `${reply}\n`)
-    }
+    await writeBotImportReply(this.deps, bot, input.importFrom?.reply)
     return bot
   }
 
@@ -256,6 +253,7 @@ export class BotController {
       const next = stampBotLinkOwners(bot, updated, () => this.deps.accountUserId?.() ?? null)
       if (home.known || pictureChoice) {
         await writeBotHome(this.deps.filesystem, botHomeFolder(next, this.deps.botsRoot()), next)
+        this.specialties.delete(bot.id)
       }
       if (next.name !== bot.name) {
         store.updateFolderWorkspace(bot.folderWorkspaceId, { name: next.name })
@@ -307,6 +305,9 @@ export class BotController {
     })
   }
 
+  /** Not a user edit: a chat was cleared in place, which begins again the Home it is. */
+  homeCleared = (chat: ClearedBotChat) => this.serialize(() => saveClearedHome(this.deps, chat))
+
   /** Not a user edit: the mode each of Default bots' Home chats now follows, by bot. */
   setHomePermissionFollowed(changes: ReadonlyMap<string, BotHomeFollowChanges>): Promise<void> {
     return this.serialize(async () => saveHomePermissionFollowed(this.deps, changes))
@@ -351,6 +352,7 @@ export class BotController {
         }
         store.removeBot(bot)
       })
+      this.specialties.delete(bot.id)
       this.avatarUploads.forget(bot.id)
       await persistBotStore(store)
       notifyLocalBotOwnershipGone(bot.folderWorkspaceId)

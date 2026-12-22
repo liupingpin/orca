@@ -6,6 +6,8 @@ import { BotAvatarSync } from './bot-avatar-sync'
 import { createConnectorCloud } from './connector-cloud-install'
 import { connectorAccountCloudCall } from './connector-token-mint'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
+import { installLocalThreadMute } from '../local-connectors/admission'
+import { localLinkThreadMute } from './connector-thread-mute-saves'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import type { ConnectorRuntimeKind } from './connector-machine'
@@ -80,6 +82,7 @@ export function installConnectorHost({
       runtime.notifyBotsChanged({ kinds: ['settings'] })
     }
   })
+  installLocalThreadMute('lark', localLinkThreadMute(store, 'lark'))
   const larkInstall = installLarkHost({
     isEnabled: () => runtime.bots.enabled() && !isFenced() && larkConnectorOn(),
     deps: {
@@ -120,6 +123,7 @@ export function installConnectorHost({
       offPolicy()
       unwatch()
       larkInstall.stop()
+      installLocalThreadMute('lark', null)
     }
   }
 }
