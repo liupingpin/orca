@@ -16,6 +16,13 @@ import { prepareCodexConnectionLaunch as prepareLaunch } from '../acquisition/co
 import { CODEX_STRUCTURED_AGENT } from './codex-structured-agent-definition'
 import { codexStructuredLaunchPart } from './codex-structured-launch-resolution'
 
+// The worker entry exists only as build output, so a source run cannot spawn it.
+vi.mock('../../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))
+
 let root: string
 afterEach(async () => {
   vi.unstubAllEnvs()
