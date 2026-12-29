@@ -7,6 +7,7 @@ import type {
   ReadClipboardPasteContentOptions
 } from '../../../shared/clipboard/clipboard-paste-content'
 import type { TitleBarOverlayColors } from '../../../shared/app-lifecycle/windows/title-bar-overlay-colors'
+import type { AppMenuSelectionAction } from '../../../shared/ui-chrome/app-menu-selection-action'
 import type {
   RichMarkdownContextMenuCommandPayload,
   RichMarkdownContextMenuTableTarget
@@ -61,7 +62,7 @@ export type UiWindowApi = {
   writeClipboardImage: (dataUrl: string) => Promise<void>
   performNativePaste: (options?: { mode?: 'paste' | 'paste-and-match-style' }) => void
   /** Reports native action dispatch, not clipboard delivery. */
-  performNativeSelectionAction: (action: 'copy' | 'select-all') => Promise<boolean>
+  performNativeSelectionAction: (action: AppMenuSelectionAction) => Promise<boolean>
   writeClipboardFile: (
     args:
       | {

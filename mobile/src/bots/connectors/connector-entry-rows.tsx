@@ -121,20 +121,11 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
       )
     }
   }
+  const manageOn = t('bots.connectors.manageOn', 'Manage on {{host}}', { host: input.hostName })
   const rows: ReactNode[] = []
   for (const entry of phoneConnectorEntries(input)) {
     const title = botConnectorTitleLine(entry.title, separator)
     switch (entry.kind) {
-      case 'lark':
-        rows.push(
-          <ListRow
-            key={entry.key}
-            title={title}
-            leading={<MobileConnectorLogo source="lark" size={ICON} />}
-            subtitle={t('feishu.manageDesktop', 'Manage in Orca on your computer')}
-          />
-        )
-        break
       case 'slack': {
         const face = entry.teamId
           ? slackRowFace(input.slack, entry.teamId, input.hostName, t)
@@ -146,7 +137,8 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
             title={title}
             subtitle={face?.description}
             subtitleLines={1}
-            value={face?.status?.label}
+            // An unfinished setup's description says it already.
+            value={face?.next === 'finish' ? undefined : face?.status?.label}
             navigates
             onPress={() => setPage({ kind: 'slack', teamId: entry.teamId })}
           />
@@ -206,6 +198,33 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
         if (input.webhooksRow) {
           rows.push(<Fragment key={entry.key}>{input.webhooksRow}</Fragment>)
         }
+        break
+      case 'discord':
+      case 'telegram':
+      case 'lark':
+        rows.push(
+          <ListRow
+            key={entry.key}
+            leading={<MobileConnectorLogo source={entry.kind} size={ICON} />}
+            title={title}
+            subtitle={manageOn}
+            subtitleLines={1}
+            navigates
+            onPress={() => setPage({ kind: 'people', key: entry.key })}
+          />
+        )
+        break
+      case 'imessage':
+        // Only the owner can ask there, so it has no people to open.
+        rows.push(
+          <ListRow
+            key={entry.key}
+            leading={<MobileConnectorLogo source="imessage" size={ICON} />}
+            title={title}
+            subtitle={manageOn}
+            subtitleLines={1}
+          />
+        )
         break
       case 'composio': {
         const { connection, problem } = entry
@@ -279,6 +298,9 @@ export function connectorRows(input: ConnectorRowsInput): ReactNode[] {
           />
         )
         break
+      // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- a new connector must fail the type check here, not vanish.
+      default:
+        entry satisfies never
     }
   }
   return rows

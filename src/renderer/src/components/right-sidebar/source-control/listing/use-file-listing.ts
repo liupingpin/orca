@@ -158,8 +158,9 @@ export function useSourceControlFileListing({
     return entries
   }, [visibleSelectionEntries])
 
+  const scopeCommitOid = changeScope.kind === 'commit' ? changeScope.commit.id : null
   const visibleBranchPaths = useVisibleBranchPaths({
-    changeScopeKind: changeScope.kind,
+    scopeCommitOid,
     collapsedSections,
     sourceControlViewMode,
     visibleBranchTreeRows,
@@ -174,7 +175,8 @@ export function useSourceControlFileListing({
       worktreePath,
       flatEntriesByKey,
       visibleBranchPaths,
-      branchSummary
+      branchSummary,
+      scopeCommitOid
     })
 
   const shouldOpenAsSplit = useSplitModifier(isMac)

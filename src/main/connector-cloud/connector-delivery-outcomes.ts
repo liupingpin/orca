@@ -1,5 +1,6 @@
 import type { ConnectorDeliveryResult } from '../../shared/connectors/connector-cloud-contract'
 import type { DispatchedDelivery } from './connector-deliveries'
+import { resultOfError } from './connector-deliver-again'
 
 export function settle(
   call: () => Promise<ConnectorDeliveryResult>
@@ -10,10 +11,7 @@ export function settle(
   } catch (error) {
     running = Promise.reject(error)
   }
-  return running.catch((error: unknown): ConnectorDeliveryResult => ({
-    outcome: 'refused',
-    reason: error instanceof Error && error.message ? error.message : 'failed'
-  }))
+  return running.catch(resultOfError)
 }
 
 /** A delivery the machine handles as a whole, confirmed only by its done; false is `refusal`. */

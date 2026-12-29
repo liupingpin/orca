@@ -4,10 +4,8 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
 import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
-import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
-import { normalizeCodeWorkspaceFileUpdate } from '../../../../shared/workspace/code-workspace/code-workspace-binding'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
-import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
+import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -16,28 +14,15 @@ import {
   normalizeWorktreeVisibilitySourcePreferences
 } from '../../../../shared/worktree/visibility/visibility-sources'
 import type { RepoSlice, RepoUpdate } from './repo-state'
+import { sanitizeRepoReferenceUpdates } from './repo-update-references'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
 import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-identity'
+import { repoUpdateForRuntimeRpc } from '../../../../shared/rpc-contract/projects/repo-update-params'
 
 export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   const sanitized = { ...updates }
-  if ('defaultJiraProject' in sanitized) {
-    const reference = normalizeJiraProjectReference(sanitized.defaultJiraProject)
-    if (reference === undefined) {
-      delete sanitized.defaultJiraProject
-    } else {
-      sanitized.defaultJiraProject = reference
-    }
-  }
-  if ('codeWorkspaceFile' in sanitized) {
-    const binding = normalizeCodeWorkspaceFileUpdate(sanitized.codeWorkspaceFile)
-    if (binding === undefined) {
-      delete sanitized.codeWorkspaceFile
-    } else {
-      sanitized.codeWorkspaceFile = binding
-    }
-  }
+  sanitizeRepoReferenceUpdates(sanitized)
   if ('badgeColor' in sanitized) {
     const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
     if (!badgeColor) {
@@ -138,6 +123,15 @@ export function createRepoUpdateActions(
       const ownerTarget = getProjectSetupRuntimeTarget(ownerHostId)
       const updateChainKey = getRepoHostIdentityForParts(projectId, ownerHostId)
       const applyRepoUpdate = async () => {
+        if (options?.expectedRepo) {
+          // A paired server accepts only a bare repo ID. Refuse ambiguous or replaced registrations.
+          const matches = get().repos.filter((r) =>
+            repoMatchesHostIdentity(r, projectId, ownerHostId)
+          )
+          if (matches.length !== 1 || !isSameRepoTarget(matches[0], options.expectedRepo)) {
+            return false
+          }
+        }
         // Why at dispatch: an earlier queued update (an account change) may legitimately replace the owner.
         const sourceOwner = get().githubSourceCollections?.capture(
           get().repos.find((r) => repoMatchesHostIdentity(r, projectId, ownerHostId)) ?? ownerRepo
@@ -156,7 +150,7 @@ export function createRepoUpdateActions(
                   await callRuntimeRpc<{ repo: Repo }>(
                     target,
                     'repo.update',
-                    { repo: projectId, updates: sanitizedUpdates },
+                    { repo: projectId, updates: repoUpdateForRuntimeRpc(sanitizedUpdates) },
                     { timeoutMs: 15_000 }
                   )
                 ).repo

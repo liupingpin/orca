@@ -2,6 +2,7 @@ import { ConnectorBotPurposes } from './connector-bot-purposes'
 import { onTeamSharingSwitched, teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { runtimeConversationHost } from '../external-conversations/external-conversation-runtime-host'
+import { takesSharePhones } from './connector-share-phones'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
@@ -109,6 +110,7 @@ export function createConnectorCloud({
           },
           delivery
         ),
+      takesSharePhones: () => takesSharePhones(runtime, kind),
       shareDeclined: (delivery) =>
         shares.answerBotShare(runtime.bots, { ...delivery, answer: 'declined' }, Date.now()),
       shareSend: {

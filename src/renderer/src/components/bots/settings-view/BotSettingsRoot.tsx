@@ -34,7 +34,11 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import type { BotHome } from '../../settings/bots/bot-home-files'
 import { useBotMemoryTopicCount } from '../../settings/bots/use-bot-memory-topics'
 import { useBotNotificationToggles } from '../../settings/bots/use-bot-notification-toggles'
-import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bot-skill-projects'
+import {
+  botSkillSourceNames,
+  useBotHostRepos,
+  useBotOwnSkills
+} from '../../settings/bots/use-bot-skill-projects'
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
@@ -171,7 +175,7 @@ function AccessGroup({
   const t = useTranslate()
   const values = useAccessValues(bot)
   const { view } = useBotTools(bot, 'finished')
-  const repos = useAppStoreKey('repos')
+  const repos = useBotHostRepos(bot)
   const own = useBotOwnSkills(bot)
   const skills = countValue(
     botSkillSourceNames(
@@ -292,6 +296,8 @@ export function BotSettingsRoot({
   const shareLabel = ORCA_CLOUD_OFF
     ? t('bots.settingsView.exportAction', 'Export')
     : t('bots.settingsView.shareAction', 'Share')
+  // Without Orca Cloud, sharing is an exported file.
+  const ShareIcon = ORCA_CLOUD_OFF ? Download : Share2
   const sharingOffered = useTeamSharingOffered()
   const [sharingCopy, setSharingCopy] = useState(false)
   const picture = useBotPictureSetting(bot, update)
@@ -333,12 +339,7 @@ export function BotSettingsRoot({
                       sharingOffered && !ORCA_CLOUD_OFF ? open('sharing') : setSharingCopy(true)
                     }
                   >
-                    {/* Without Orca Cloud, sharing is an exported file. */}
-                    {ORCA_CLOUD_OFF ? (
-                      <Download className="size-3.5" />
-                    ) : (
-                      <Share2 className="size-3.5" />
-                    )}
+                    <ShareIcon className="size-3.5" />
                   </Button>
                 </span>
               </TooltipTrigger>

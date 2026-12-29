@@ -29,7 +29,8 @@ async function harness() {
     appId: APP,
     botName: 'Scout',
     chatId: isGroup ? 'oc_group' : 'oc_dm',
-    replyToMessageId: ask,
+    // As a real turn: a direct message is answered with a new message, a group in its thread.
+    ...(isGroup ? { replyToMessageId: ask } : {}),
     isGroup,
     deliveryIds: [ask],
     lastPatchedAt: 0,

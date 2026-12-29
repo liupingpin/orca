@@ -1,17 +1,16 @@
 import { useMemo } from 'react'
 import type { SourceControlPanelViewState } from '../panel/use-panel-view-state'
-import type { SourceControlChangeScope } from '../panel/change-scope'
 import type { SourceControlFileProjection } from './use-file-projection'
 
-/** Paths of the branch-compare rows the user can currently see. */
+/** Paths of the branch-compare or picked commit's rows the user can currently see. */
 export function useVisibleBranchPaths({
-  changeScopeKind,
+  scopeCommitOid,
   collapsedSections,
   sourceControlViewMode,
   visibleBranchTreeRows,
   filteredBranchEntries
 }: {
-  changeScopeKind: SourceControlChangeScope['kind']
+  scopeCommitOid: string | null
   collapsedSections: Set<string>
   sourceControlViewMode: SourceControlPanelViewState['sourceControlViewMode']
   visibleBranchTreeRows: SourceControlFileProjection['visibleBranchTreeRows']
@@ -19,7 +18,7 @@ export function useVisibleBranchPaths({
 }): Set<string> {
   return useMemo(() => {
     const paths = new Set<string>()
-    if (collapsedSections.has('branch') || changeScopeKind === 'commit') {
+    if (collapsedSections.has(scopeCommitOid ? 'commit' : 'branch')) {
       return paths
     }
     if (sourceControlViewMode === 'tree') {
@@ -35,7 +34,7 @@ export function useVisibleBranchPaths({
     }
     return paths
   }, [
-    changeScopeKind,
+    scopeCommitOid,
     collapsedSections,
     sourceControlViewMode,
     visibleBranchTreeRows,

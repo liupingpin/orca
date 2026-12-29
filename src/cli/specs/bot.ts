@@ -1,6 +1,7 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { TEXT_FILE } from './slack'
+import { BOT_CHATS_CLOSE_COMMAND_SPEC } from './bot-chats-close'
 
 const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.orca/bots/<name>.']
 
@@ -82,6 +83,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca bot asks [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
   },
+  BOT_CHATS_CLOSE_COMMAND_SPEC,
   {
     path: ['bot', 'chats', 'open'],
     summary: "Open one of a bot's chats in its tab bar, by the id `orca bot chats` prints",

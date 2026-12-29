@@ -23,7 +23,7 @@ import {
 import { getMonacoAutoHeightForContent, isMonacoAutoHeightCapped } from './monaco-auto-height'
 import { monacoFindOptions } from './monaco-find-options'
 import { MONACO_CARD_INSET_CLASS, MONACO_TOP_PADDING } from './monaco-surface-insets'
-import { buildEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
+import { useEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
 import { useMonacoRevealScheduler } from './use-monaco-reveal-scheduler'
 import { useMonacoPendingReveal } from './use-monaco-pending-reveal'
 import type { MonacoContentSyncMode } from '../model-lifetime/buffer-text/monaco-content-sync'
@@ -123,6 +123,7 @@ export default function MonacoEditor({
     readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
   const contentSyncModeRef = useRef<MonacoContentSyncMode>(contentSyncMode)
 
+  const unicodeHighlight = useEditorUnicodeHighlightOptions(language)
   const editorWordWrap = useAppStoreKey('settings', (s) => s?.editorWordWrap)
   const minimapEnabled = useAppStoreKey('settings', resolveFileEditorMinimapEnabled)
   const inlineBlameEnabled = useAppStoreKey('settings', (s) => s?.editorInlineBlame === true)
@@ -315,7 +316,7 @@ export default function MonacoEditor({
       lineNumbers: 'on' as const,
       renderLineHighlight: 'line' as const,
       automaticLayout: true,
-      unicodeHighlight: buildEditorUnicodeHighlightOptions(language),
+      unicodeHighlight,
       tabSize: 2,
       readOnly,
       linkedEditing: !readOnly,
@@ -336,7 +337,7 @@ export default function MonacoEditor({
       autoHeight,
       autoHeightUsesInternalScroll,
       editorWordWrap,
-      language,
+      unicodeHighlight,
       minimapEnabled,
       readOnly,
       selectionClipboard,

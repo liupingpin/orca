@@ -50,7 +50,8 @@ const WORKTREE_ID_KEYED_MAP_KEYS = [
   'expandedDirs',
   'expandedNestParents',
   'defaultTerminalTabsAppliedByWorktreeId',
-  'recentlyClosedTabKindsByWorktree'
+  'recentlyClosedTabKindsByWorktree',
+  'recentlyClosedChatTabsByWorktree'
 ] as const satisfies readonly (keyof AppState)[]
 
 /** Rekey worktree maps and valued pointers, preserving tab/file IDs; main counterpart is Store.migrateWorktreeIdentity in persistence.ts. */

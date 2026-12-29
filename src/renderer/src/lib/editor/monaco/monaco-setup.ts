@@ -34,6 +34,7 @@ import { installMonacoDiffEditorDisposalGuard } from './monaco-diff-editor-dispo
 import { installMonacoDiffViewportTokenization } from './monaco-diff-viewport-tokenization'
 import { installMonacoPeekReferencesPreviewOptions } from './monaco-peek-preview-options'
 import { installMonacoContextMenuPaste } from '@/components/editor/monaco/install-monaco-context-menu-paste'
+import { installMonacoAppMenuActions } from '@/components/editor/monaco/install-monaco-app-menu-actions'
 import { runMonacoSetupSteps } from './monaco-setup-steps'
 import { installMonacoTsWorkerIdleStop } from './monaco-ts-worker-idle-stop'
 import { installMonacoCodeNavigation } from '../navigation/monaco-code-navigation'
@@ -141,11 +142,13 @@ loader.config({ monaco })
 const unregisterEditorModelRegistry = editorModelRegistry.register(monaco)
 const unregisterJsonSchemas = installMonacoJsonSchemas(monaco)
 const disposeCodeNavigation = installMonacoCodeNavigation(monaco)
+const disposeAppMenuActions = installMonacoAppMenuActions(monaco)
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     unregisterEditorModelRegistry()
     unregisterJsonSchemas()
     disposeCodeNavigation()
+    disposeAppMenuActions()
   })
 }
 export { monaco }

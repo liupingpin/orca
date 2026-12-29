@@ -237,6 +237,6 @@ export function createTerminalPaneCreatedHandler(
     syncPaneOutputCadences(deps.panePtyBindingsRef.current)
     context.syncPaneCount()
     scheduleRuntimeGraphSync()
-    context.queueResizeAll(true)
+    context.queueResizeAll()
   }
 }

@@ -1,12 +1,13 @@
 // `orca bot reply` for Feishu: words, files and an emoji from the live turn, before its answer.
 import { extname } from 'node:path'
+import { deliverLarkAnswer } from './lark-answer-delivery'
 import {
-  deliverLarkAnswer,
   deliverLarkMessage,
   type ActiveLarkTurnUi,
   type LarkDeliveryTarget
 } from './lark-bridge-delivery'
 import { asLarkRecord, asLarkString } from './lark-http-transport'
+import { larkMentionText } from './lark-mentions'
 import type { LarkRestClient } from './lark-rest-client'
 
 export type LarkReplyFile = { name: string; bytes: Buffer }
@@ -48,7 +49,8 @@ export async function postLarkUpdate(
   options: { replyInThreadDisabled: Set<string>; uuid: string }
 ): Promise<void> {
   if (update.text) {
-    await deliverLarkAnswer(client, turn, update.text, turn.botName, options)
+    const words = await larkMentionText(client, turn, update.text)
+    await deliverLarkAnswer(client, turn, { ...words, footerText: turn.botName }, options)
   }
   if (update.files?.length) {
     await deliverLarkReplyFiles(client, turn, update.files, options)

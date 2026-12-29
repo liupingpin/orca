@@ -14,7 +14,12 @@ import {
 import { hostReadClient } from '../../query/host-read-client'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { HOST_OFFLINE, slackCall } from './bot-slack-operations'
-import { gitHubStateRead, linearStateRead } from './bot-connector-people-operations'
+import type { ConnectorDiscordState } from '../../../../src/shared/connector-bot-discord-contract'
+import {
+  discordStateRead,
+  gitHubStateRead,
+  linearStateRead
+} from './bot-connector-people-operations'
 import { ghStatusRead, type PhoneLocalGitHub } from './bot-connector-account-operations'
 import {
   connectorReadCells,
@@ -141,6 +146,30 @@ export function usePhoneGitHubAccount(
     client,
     gitHubCells(connectorReadKey(hostKey, 'github')),
     readGitHub,
+    enabled,
+    again
+  )
+}
+
+const discordCells = accountCells<ConnectorDiscordState>()
+
+function readDiscord(client: RpcClient): Promise<Answer<ConnectorDiscordState>> {
+  return slackCall(
+    () => discordStateRead.request(hostReadClient(client)),
+    discordStateRead.interpret
+  )
+}
+
+export function usePhoneDiscordAccount(
+  client: RpcClient | null,
+  hostKey: string,
+  enabled: boolean,
+  again: number
+) {
+  return useConnectorAccount(
+    client,
+    discordCells(connectorReadKey(hostKey, 'discord')),
+    readDiscord,
     enabled,
     again
   )

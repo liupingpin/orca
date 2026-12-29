@@ -27,6 +27,7 @@ import type { SettingsFeature } from '../MobileBotSettingsRoot'
 import { MobileBotConnectorAccountPage } from './MobileBotConnectorAccountPages'
 import { usePhoneGoogleStatus } from './phone-google-accounts'
 import { usePhoneLinearAccount, usePhoneLocalGitHub } from './use-phone-connector-account'
+import { MobileBotWhoCanAskPage } from '../MobileBotWhoCanAskPage'
 import { connectorNames, connectorRows } from './connector-entry-rows'
 import { MobileBotSlackPage } from './MobileBotSlackPage'
 import { MobileBotSlackSetup } from './MobileBotSlackSetup'
@@ -38,7 +39,7 @@ import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
 
 type ConnectorsContext = {
   client: RpcClient | null
-  routeBot: { reads: number; bot: PhoneBot; hostKey: string }
+  routeBot: { reads: number; bot: PhoneBot; hostKey: string; applyBot: (bot: PhoneBot) => void }
   showToast: (message: string, durationMs?: number) => void
   online: boolean
   hostName: string
@@ -51,6 +52,9 @@ type ConnectorsActions = {
   accessBot: Parameters<typeof MobileBotSlackPage>[0]['accessBot']
   /** Settings' own save: a connector's page stops one person asking, turns it on or removes it. */
   save: (updates: BotUpdateParams['updates']) => Promise<boolean>
+  /** Settings' own save state, so a pending save locks the people page too. */
+  locked: boolean
+  setSaving: (saving: boolean) => void
   /** The page Connectors opens on, from outside Settings; read as it mounts. */
   initialPage?: ConnectorPage
 }
@@ -106,9 +110,9 @@ function ConnectorsPage(
   const [page, setPage] = useState<Page>(props.initialPage ?? { kind: 'list' })
   const list = () => setPage({ kind: 'list' })
   useBackClaim(
-    page.kind === 'list'
+    page.kind === 'list' || page.kind === 'people'
       ? () => {
-          props.onBack()
+          ;(page.kind === 'list' ? props.onBack : list)()
           return true
         }
       : null
@@ -119,7 +123,7 @@ function ConnectorsPage(
     hostKey,
     bot.id,
     reads,
-    slackApps.length > 0 || page.kind === 'slack-setup'
+    slackApps.length > 0 || bot.slackPending !== undefined || page.kind === 'slack-setup'
   )
   const linearPages = page.kind === 'linear' || page.kind === 'linear-setup'
   const linear = usePhoneLinearAccount(
@@ -198,6 +202,25 @@ function ConnectorsPage(
           hostName={props.hostName}
           online={props.online}
           banner={props.banner}
+          showToast={props.showToast}
+        />
+      )
+    }
+    if (page.kind === 'people') {
+      return (
+        <MobileBotWhoCanAskPage
+          bot={{ ...bot, ...props.accessBot }}
+          client={props.client}
+          access={props.accessRequests}
+          online={props.online}
+          locked={props.locked}
+          banner={props.banner}
+          hostName={props.hostName}
+          only={page.key}
+          routeBot={props.routeBot}
+          onBack={{ label: t('settings.bots.connectors', 'Connectors'), onPress: list }}
+          save={props.save}
+          setSaving={props.setSaving}
           showToast={props.showToast}
         />
       )

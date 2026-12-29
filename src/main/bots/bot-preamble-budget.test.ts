@@ -25,6 +25,7 @@ const SHARING_HEADROOM = 100
 const WAKE_ONLY_LINE_PREFIXES = [
   '- Where you were woken (',
   '- Feishu / Lark, as yourself:',
+  '- On Feishu / Lark, writing `<@ou_…>` notifies',
   '- Where woken (a Feishu thread or direct message)',
   '- Leave a Feishu group thread (`orca bot reply --leave-thread`)'
 ] as const
@@ -112,7 +113,7 @@ describe('bot preamble size, placement and safety budget', () => {
     }
   })
 
-  it('shows the 4 wake-only lines only to a bot on Feishu', () => {
+  it('shows the 5 wake-only lines only to a bot on Feishu', () => {
     const unconnectedBot = makeTestBot({ name: 'Example bot' })
     for (const agent of BOT_AGENTS) {
       const input = {
@@ -131,7 +132,7 @@ describe('bot preamble size, placement and safety budget', () => {
         )
       }
 
-      // Without any wake connection, the block fits the tighter budget and removes only the 4 lines.
+      // Without any wake connection, the block fits the tighter budget and removes only the 5 lines.
       const unconnectedBlock = botRulesBlock(agent, unconnectedBot)
       expect(
         unconnectedBlock.length,
@@ -142,7 +143,7 @@ describe('bot preamble size, placement and safety budget', () => {
       const removed = baseline
         .split('\n')
         .filter((line) => WAKE_ONLY_LINE_PREFIXES.some((prefix) => line.startsWith(prefix)))
-      expect(removed).toHaveLength(4)
+      expect(removed).toHaveLength(5)
       const expectedUnconnected = baseline
         .split('\n')
         .filter((line) => !WAKE_ONLY_LINE_PREFIXES.some((prefix) => line.startsWith(prefix)))

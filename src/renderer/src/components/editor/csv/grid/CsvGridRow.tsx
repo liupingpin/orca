@@ -1,49 +1,20 @@
-import { Fragment, type CSSProperties } from 'react'
-import type { VirtualItem } from '@tanstack/react-virtual'
-import { useTranslate } from '@/i18n/use-translate'
+import type { ComponentProps, CSSProperties } from 'react'
 import { cn } from '@/lib/class-names'
-import { CsvColumnResizeHandle } from './columns/CsvColumnResizeHandle'
-import { CsvGridCell } from './CsvGridCell'
-import { CSV_FROZEN_COLUMN_COUNT } from './csv-grid-frozen-layout'
-import type { CsvGridInteraction } from './csv-grid-interaction'
+import { CsvGridRowCells } from './CsvGridCell'
 
-/** One grid row: the header (index 0), a pinned leading data row, or a virtualized body row. */
+/** One grid row: the header (row 0), a pinned leading data row, or a virtualized body row. */
 export function CsvGridRow({
-  row,
-  index,
-  columns,
-  firstScrollable,
-  gridId,
-  frozen = false,
   style,
-  interaction,
-  focusGrid,
-  onOpenUrl,
-  onResize,
-  onReset
-}: {
-  row: string[] | undefined
-  /** 0 is the header; data row N is index N. */
-  index: number
-  columns: VirtualItem[]
-  firstScrollable: number | undefined
-  gridId: string
-  frozen?: boolean
-  style: CSSProperties
-  interaction?: CsvGridInteraction
-  focusGrid: () => void
-  onOpenUrl?: (url: string, event: React.MouseEvent<HTMLAnchorElement>) => void
-  onResize?: (column: number, width: number) => void
-  onReset?: (column: number) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const header = index === 0
+  ...cells
+}: ComponentProps<typeof CsvGridRowCells> & { style: CSSProperties }): React.JSX.Element {
+  const { row, values, frozen = false } = cells
+  const header = row === 0
   return (
     <div
       role="row"
-      aria-rowindex={index + 1}
-      aria-busy={row === undefined}
-      data-index={header ? undefined : index - 1}
+      aria-rowindex={row + 1}
+      aria-busy={values === undefined}
+      data-index={header ? undefined : row - 1}
       className={frozen ? 'grid' : 'group absolute left-0 top-0 grid hover:bg-accent/40'}
       style={style}
     >
@@ -57,34 +28,9 @@ export function CsvGridRow({
             : 'z-10 border-border/40 bg-background group-hover:bg-accent'
         )}
       >
-        {header ? '#' : index}
+        {header ? '#' : row}
       </div>
-      {columns.map((column) => (
-        <Fragment key={column.key}>
-          {column.index === firstScrollable ? <div aria-hidden="true" /> : null}
-          <CsvGridCell
-            id={`${gridId}-${index}-${column.index}`}
-            header={header}
-            frozenRow={frozen && !header}
-            value={row ? (row[column.index] ?? '') : t('csv.loadingCell', 'Loading…')}
-            row={index}
-            column={column.index}
-            stickyLeft={column.index < CSV_FROZEN_COLUMN_COUNT ? column.start : undefined}
-            interaction={interaction}
-            focusGrid={focusGrid}
-            onOpenUrl={header ? undefined : onOpenUrl}
-          >
-            {header && onResize && onReset ? (
-              <CsvColumnResizeHandle
-                index={column.index}
-                width={column.size}
-                onResize={onResize}
-                onReset={onReset}
-              />
-            ) : null}
-          </CsvGridCell>
-        </Fragment>
-      ))}
+      <CsvGridRowCells {...cells} />
       <div aria-hidden="true" />
     </div>
   )

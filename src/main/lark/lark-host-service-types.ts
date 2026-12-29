@@ -5,9 +5,7 @@ import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-o
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import type { LarkAppCredential, LarkCredentialStore } from './lark-credential-store'
-import type { LarkApiErrorRecord, LarkRestClient } from './lark-rest-client'
-import type { LarkRouter } from './lark-router'
-import type { LarkSendOutcome } from './lark-send-permission'
+import type { LarkApiErrorRecord } from './lark-rest-client'
 import type { LarkStateStore } from './lark-state-store'
 import type { LarkWsConnectionState, LarkWsHistoryEntry } from './lark-ws-manager'
 
@@ -50,23 +48,4 @@ export type LarkHostServiceDeps = {
     metadata?: LarkOwnerPairedMetadata
   ) => Promise<void>
   onStateChanged?: () => void
-}
-
-export type LarkBridgeDeps = {
-  seam: () => ExternalConversationSeam | null
-  host: () => ExternalConversationHost
-  stateStore: LarkStateStore
-  getClient: (appId: string) => LarkRestClient | null
-  listConnectedAppIds: () => string[]
-  getBotNameForApp: (appId: string) => string
-  resolveLocalBotName?: (appId: string) => string | undefined
-  resolveActorName?: (appId: string, openId: string) => string
-  getRouter: () => LarkRouter
-  getInstallationId?: (appId: string) => string | undefined
-  replyJournal?: () => ConnectorReplyJournal | null
-  onSendOutcome?: (appId: string, outcome: LarkSendOutcome) => void
-  now?: () => number
-  patchThrottleMs?: number
-  outboxRetryBaseMs?: number
-  topicHistoryTimeoutMs?: number
 }

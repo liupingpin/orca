@@ -1,6 +1,11 @@
 // Per-bot chat app tool lines rendered outside the shared bot-preamble rules cache.
 import { CHAT_APPS, type ChatAppSource } from '../../shared/connectors/chat-app-registry'
 
+// The ids come beside each name in the waking message.
+const TAG_LINES: Partial<Record<ChatAppSource, string>> = {
+  lark: '- On Feishu / Lark, writing `<@ou_…>` notifies that person or bot in the chat: use it only when they need to see it.'
+}
+
 /** Short lines for connected non-Slack chat apps with an available entry point, built per bot outside the shared cache. */
 export function buildNonSlackChatAppLines(
   cli: string,
@@ -31,6 +36,10 @@ export function buildNonSlackChatAppLines(
       lines.push(
         `- ${app.label}: paired owner only via \`${cli} bot post --to owner\` when routed there.`
       )
+    }
+    const tagLine = TAG_LINES[source]
+    if (tagLine) {
+      lines.push(tagLine)
     }
   }
   if (availableCount >= 2) {

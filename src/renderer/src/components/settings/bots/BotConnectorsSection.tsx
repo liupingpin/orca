@@ -9,6 +9,7 @@ import {
 } from '@/components/bots/bot-connector-entries'
 import { ACCOUNT_CONNECTORS, useBotConnectorAvailable } from '@/components/bots/bot-connectors'
 import { Button } from '@/components/ui/button'
+import { DelayedLoadingStatus } from '@/components/ui/DelayedLoadingStatus'
 import { BotLarkCard } from '@/components/bots/lark/BotLarkCard'
 import { BotLocalGitHubCard } from '@/components/bots/github/BotLocalGitHubCard'
 import {
@@ -150,7 +151,8 @@ export function BotConnectorsSection({
   readOnly?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const { entries, unresolved } = useBotConnectorInventory(bot, 'apps')
+  const inventory = useBotConnectorInventory(bot, 'apps')
+  const { entries, unresolved } = inventory
   const page = useBotConnectorPage(bot, entries, unresolved)
   // Keyed by host and bot too, so showing another bot gives each of its rows a fresh mount.
   const rows = entries.map((entry) => (
@@ -173,7 +175,7 @@ export function BotConnectorsSection({
     <AddConnectorButton
       bot={bot}
       trigger={(open) =>
-        entries.length === 0 ? (
+        entries.length === 0 && !inventory.loading ? (
           <section className="flex flex-col gap-0.5">
             <NoConnectors bot={bot} onAdd={readOnly ? null : open} />
           </section>
@@ -184,6 +186,12 @@ export function BotConnectorsSection({
               onAdd={readOnly ? null : open}
               page={page}
             >
+              {entries.length === 0 ? (
+                <DelayedLoadingStatus
+                  label={t('common.loading', 'Loading…')}
+                  className="my-4 justify-center"
+                />
+              ) : null}
               <BotConnectorPageShown.Provider value={page}>{rows}</BotConnectorPageShown.Provider>
             </BotConnectorList>
           </section>

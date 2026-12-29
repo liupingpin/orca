@@ -90,6 +90,7 @@ type ConnectorBot = Pick<
   Bot,
   | 'slack'
   | 'slackApps'
+  | 'slackPending'
   | 'linear'
   | 'linearWorkspaces'
   | 'discordServers'

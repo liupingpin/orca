@@ -152,6 +152,12 @@ export function SearchFilters({
       </span>
       <CollapsibleContent id={regionId} animation="height">
         <div className="space-y-1.5 pt-1.5">
+          <p className="text-2xs text-muted-foreground">
+            {t(
+              'fileSearch.filters.textOnlyNote',
+              'Filters and match options apply to Text results, not Files.'
+            )}
+          </p>
           <FilterPatternField
             kind="include"
             label={t('auto.components.right.sidebar.SearchFilters.a69ee1bd0e', 'files to include')}

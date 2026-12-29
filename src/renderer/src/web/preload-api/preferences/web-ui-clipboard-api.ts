@@ -43,7 +43,7 @@ export const WEB_UI_CLIPBOARD_API = {
   },
   performNativeSelectionAction: async (action) => {
     try {
-      return document.execCommand?.(action === 'copy' ? 'copy' : 'selectAll') === true
+      return document.execCommand?.(action === 'select-all' ? 'selectAll' : action) === true
     } catch {
       return false
     }
