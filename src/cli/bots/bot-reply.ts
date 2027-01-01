@@ -56,14 +56,14 @@ const REPLY_REFUSALS: Readonly<Record<string, string>> = {
 type ReplyCaller = { paneKey: string } | { sessionId: string }
 
 function replyCaller(): ReplyCaller {
-  const paneKey = readCallerPaneKey(process.env)
-  // A native chat's agent has no pane; its session id names the chat.
+  // A chat can inherit its launching terminal's pane, but only its session identifies the live turn.
   const sessionId = readInjectedAgentSessionId()
-  if (paneKey) {
-    return { paneKey }
-  }
   if (sessionId) {
     return { sessionId }
+  }
+  const paneKey = readCallerPaneKey(process.env)
+  if (paneKey) {
+    return { paneKey }
   }
   throw new RuntimeClientError(
     'invalid_argument',
@@ -181,14 +181,14 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
       )
     }
     const caller = replyCaller()
-    const sessionId = readInjectedAgentSessionId()
+    const sessionId = 'sessionId' in caller ? caller.sessionId : undefined
     if ((emoji || paths.length > 0) && !sessionId) {
       throw new RuntimeClientError(
         'invalid_argument',
         "--react and --file work only in a bot's chat."
       )
     }
-    // All read before anything posts, so a missing or oversized file posts nothing.
+    // Check every local path before sending a reaction or requesting a reply.
     const files = await Promise.all(
       paths.map(async (path) => {
         const file = await localFile(cwd, path)

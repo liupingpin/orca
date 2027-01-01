@@ -12,6 +12,7 @@ import {
 export const CONNECTOR_REPLY_ERROR_CODES = [
   'not_a_cloud_conversation',
   'no_current_turn',
+  'invalid_reply_file',
   'connector_not_connected',
   'not_this_hosts_thread',
   'connector_unavailable',

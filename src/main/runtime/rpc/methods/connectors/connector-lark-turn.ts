@@ -1,5 +1,8 @@
 // Fork: `orca bot reply` from a bot's Chat answering a Feishu direct message, straight to its live turn.
-import { readFile, stat } from 'node:fs/promises'
+import {
+  openLocalRegularFile,
+  readLocalFileBounded
+} from '../../../../filesystem/local-file-io/local-regular-file-read'
 import { basename, isAbsolute } from 'node:path'
 import { CONNECTOR_REPLY_MAX_FILE_BYTES } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import { botReplyRefusal } from '../../../../external-conversations/external-conversation-bots'
@@ -44,9 +47,18 @@ export async function readReplyFile(file: { name: string; path: string }) {
   if (!isAbsolute(file.path)) {
     throw new Error('invalid_reply_file')
   }
-  const found = await stat(file.path)
-  if (!found.isFile() || found.size > CONNECTOR_REPLY_MAX_FILE_BYTES) {
+  try {
+    const { handle, stats } = await openLocalRegularFile(file.path)
+    try {
+      if (stats.size > CONNECTOR_REPLY_MAX_FILE_BYTES) {
+        throw new Error('invalid_reply_file')
+      }
+      const bytes = await readLocalFileBounded(handle, CONNECTOR_REPLY_MAX_FILE_BYTES, stats.size)
+      return { name: basename(file.name), bytes }
+    } finally {
+      await handle.close()
+    }
+  } catch {
     throw new Error('invalid_reply_file')
   }
-  return { name: basename(file.name), bytes: await readFile(file.path) }
 }
